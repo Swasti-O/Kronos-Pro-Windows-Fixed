@@ -1,3 +1,18 @@
+$ErrorActionPreference = "Stop"
+$localLib = Join-Path $PSScriptRoot "lib"
+if (-not (Test-Path (Join-Path $localLib "Microsoft.Web.WebView2.Wpf.dll"))) {
+    New-Item -ItemType Directory -Path $localLib -Force | Out-Null
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $tmpZip = Join-Path $env:TEMP "wv2_pkg.zip"
+    $tmpExt = Join-Path $env:TEMP "wv2_pkg"
+    Invoke-WebRequest -Uri "https://nuget.org" -OutFile $tmpZip -UseBasicParsing
+    if (Test-Path $tmpExt) { Remove-Item $tmpExt -Recurse -Force }
+    Expand-Archive -Path $tmpZip -DestinationPath $tmpExt -Force
+    Get-ChildItem $tmpExt -Filter "Microsoft.Web.WebView2.*.dll" -Recurse | Where-Object { $_.FullName -match "net45|net462|netcoreapp3" } | Copy-Item -Destination $localLib -Force
+}
+Get-ChildItem $PSScriptRoot -Recurse | Unblock-File -ErrorAction SilentlyContinue
+Add-Type -Path (Join-Path $localLib "Microsoft.Web.WebView2.Core.dll")
+Add-Type -Path (Join-Path $localLib "Microsoft.Web.WebView2.Wpf.dll")
 Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
@@ -25,8 +40,6 @@ $wv2Dir = "$env:LOCALAPPDATA\KronosProWeb\wv2pkg"
 $nativeSub = if ([Environment]::Is64BitProcess) { "win-x64" } else { "win-x86" }
 $env:PATH = "$wv2Dir\runtimes\$nativeSub\native;" + $env:PATH
 
-Add-Type -Path "$wv2Dir\lib\net462\Microsoft.Web.WebView2.Core.dll"
-Add-Type -Path "$wv2Dir\lib\net462\Microsoft.Web.WebView2.Wpf.dll"
 
 Add-Type @"
 using System;
