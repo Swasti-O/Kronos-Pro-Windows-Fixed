@@ -49,7 +49,13 @@
   <label class="row"><span>Click-Through Lock (Ctrl+Alt+L)</span><input type="checkbox" id="cLock"></label>
   <div class="col"><div class="col-head"><span>Widget Opacity</span><span id="vOpacity">100%</span></div><input type="range" id="rOpacity" min="0.25" max="1.00" step="0.05" value="1.00"></div>
   <div class="sec-title">Theme Presets &amp; Typography</div>
-  <div class="row"><span>Preset</span><select id="sPreset"><option value="">-- Choose Theme --</option><option value="default">Default Kronos</option><option value="bugatti">Bugatti Orange</option><option value="cyber">Cyberpunk Neon</option><option value="matrix">Matrix Terminal</option><option value="mono">Minimal Monochrome</option><option value="swiss">Classic Swiss</option></select></div>
+  <div class="row"><span>Preset</span><select id="sPreset"><option value="">-- Choose Theme --</option><option value="default">Default Kronos</option><option value="bugatti">Bugatti Orange</option><option value="cyber">Cyberpunk Neon</option><option value="matrix">Matrix Terminal</option><option value="mono">Minimal Monochrome</option><option value="swiss">Classic Swiss</option>
+          <option value="daytona">Rolex Daytona</option>
+          <option value="ferrari">Ferrari Corsa</option>
+          <option value="martini">Porsche Martini</option>
+          <option value="aurora">Arctic Aurora</option>
+          <option value="stealthgold">Stealth Gold</option>
+          <option value="tokyosunset">Tokyo Sunset</option></select></div>
   <div class="row"><span>Font Family</span><select id="sFont"><option value="Segoe UI">Segoe UI</option><option value="Consolas">Consolas</option><option value="Cascadia Code">Cascadia Code</option><option value="Trebuchet MS">Trebuchet MS</option><option value="Georgia">Georgia</option><option value="Impact">Impact</option></select></div>
   <div class="col"><div class="col-head"><span>Arc Thickness</span><span id="vArcW">4.0px</span></div><input type="range" id="rArcW" min="2" max="9" step="0.5" value="4"></div>
   <div class="col"><div class="col-head"><span>Track Opacity</span><span id="vTrkOp">0.28</span></div><input type="range" id="rTrkOp" min="0.05" max="0.80" step="0.03" value="0.28"></div>
@@ -213,7 +219,13 @@ const presets = {
   cyber:   { dial:4, bezel:3, font:"Consolas", arcW:5, trkOp:0.35, glow:18, colHr:"#06b6d4", colMin:"#ec4899", colSec:"#facc15", colHero:"#f472b6", colCpu:"#ec4899", colRam:"#8b5cf6", colBat:"#22d3ee", colTemp:"#f59e0b", colNet:"#38bdf8", colDisk:"#a3e635" },
   matrix:  { dial:2, bezel:1, font:"Cascadia Code", arcW:3.5, trkOp:0.45, glow:16, colHr:"#22c55e", colMin:"#4ade80", colSec:"#86efac", colHero:"#22c55e", colCpu:"#16a34a", colRam:"#22c55e", colBat:"#4ade80", colTemp:"#84cc16", colNet:"#10b981", colDisk:"#a3e635" },
   mono:    { dial:5, bezel:2, font:"Segoe UI", arcW:3, trkOp:0.20, glow:6, colHr:"#f8fafc", colMin:"#cbd5e1", colSec:"#94a3b8", colHero:"#ffffff", colCpu:"#e2e8f0", colRam:"#cbd5e1", colBat:"#94a3b8", colTemp:"#64748b", colNet:"#f1f5f9", colDisk:"#475569" },
-  swiss:   { dial:3, bezel:1, font:"Georgia", arcW:4.5, trkOp:0.36, glow:8, colHr:"#ef4444", colMin:"#f8fafc", colSec:"#dc2626", colHero:"#ffffff", colCpu:"#ef4444", colRam:"#f8fafc", colBat:"#22c55e", colTemp:"#f97316", colNet:"#94a3b8", colDisk:"#eab308" }
+  swiss: { c1: "#ffffff", c2: "#e63946", c3: "#2a9d8f", text: "#ffffff", bg: "#0d0f12", track: "swiss" },
+  daytona: { c1: "#00c875", c2: "#f5c451", c3: "#e8fff4", text: "#f4fbf7", bg: "#07140e", track: "tachymeter" },
+  ferrari: { c1: "#ff1e27", c2: "#ffd000", c3: "#ff7b54", text: "#fff5f5", bg: "#140708", track: "tachymeter" },
+  martini: { c1: "#00b4ff", c2: "#ff2a4b", c3: "#3a86ff", text: "#f2f8ff", bg: "#08101c", track: "altimeter" },
+  aurora: { c1: "#00f5d4", c2: "#9b5de5", c3: "#00bbf9", text: "#effdfa", bg: "#071318", track: "eclipse" },
+  stealthgold: { c1: "#e5a93c", c2: "#f3d299", c3: "#b87d28", text: "#fbf6ec", bg: "#0c0b09", track: "compass" },
+  tokyosunset: { c1: "#ff2e93", c2: "#ff9e00", c3: "#8338ec", text: "#fff0f7", bg: "#130714", track: "orbital" }
 };
 document.getElementById("sPreset").addEventListener("change", e => {
   if (!presets[e.target.value]) return;
