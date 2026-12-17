@@ -1,6 +1,16 @@
 Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
+public class KronosRegion {
+    [DllImport("gdi32.dll")] public static extern IntPtr CreateEllipticRgn(int nLeftRect, int nTopRect, int nRightRect, int nBottomRect);
+    [DllImport("gdi32.dll")] public static extern IntPtr CreateRoundRectRgn(int nLeftRect, int nTopRect, int nRightRect, int nBottomRect, int nWidthEllipse, int nHeightEllipse);
+    [DllImport("gdi32.dll")] public static extern int CombineRgn(IntPtr hrgnDest, IntPtr hrgnSrc1, IntPtr hrgnSrc2, int fnCombineMode);
+    [DllImport("user32.dll")] public static extern int SetWindowRgn(IntPtr hWnd, IntPtr hRgn, bool bRedraw);
+}
+"@
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
 public class KronosWin32 {
     [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr hWnd, int nIndex);
     [DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
@@ -34,11 +44,11 @@ $win.WindowStyle = [System.Windows.WindowStyle]::None
 $win.ResizeMode = [System.Windows.ResizeMode]::NoResize
 $win.Background = [System.Windows.Media.Brushes]::Transparent
 $win.ShowInTaskbar = $false
-$win.Width = 660
-$win.Height = 660
+$win.Width = 560
+$win.Height = 560
 $workArea = [System.Windows.SystemParameters]::WorkArea
-$win.Left = $workArea.Right - 700
-$win.Top = 30
+$win.Left = [System.Windows.SystemParameters]::WorkArea.Width - 575
+$win.Top = 20
 
 $wv = New-Object Microsoft.Web.WebView2.Wpf.WebView2
 $wv.DefaultBackgroundColor = [System.Drawing.Color]::Transparent
@@ -65,8 +75,8 @@ $menu.Items.Add("Toggle Drag & Drop Layout Mode", $null, {
 $menu.Items.Add("Configure Kronos Pro", $null, {
     if ($wv.CoreWebView2) { $wv.CoreWebView2.ExecuteScriptAsync("document.getElementById('btnCfg').click()") }
 }) | Out-Null
-$menu.Items.Add("Move to Top-Right", $null, { $win.Left = $workArea.Right - 700; $win.Top = 30 }) | Out-Null
-$menu.Items.Add("Move to Center", $null, { $win.Left = ($workArea.Width - 660) / 2; $win.Top = ($workArea.Height - 660) / 2 }) | Out-Null
+$menu.Items.Add("Move to Top-Right", $null, { $win.Left = [System.Windows.SystemParameters]::WorkArea.Width - 575; $win.Top = 20 }) | Out-Null
+$menu.Items.Add("Move to Center", $null, { $win.Left = ([System.Windows.SystemParameters]::WorkArea.Width - 575) / 2; $win.Top = ([System.Windows.SystemParameters]::WorkArea.Height - 575) / 2 }) | Out-Null
 $menu.Items.Add("Quit Kronos Pro", $null, { $tray.Visible = $false; $tray.Dispose(); $win.Close() }) | Out-Null
 $tray.ContextMenuStrip = $menu
 
@@ -142,8 +152,7 @@ $web.CoreWebView2.Add_WebMessageReceived({
         if ($cmd.locked) { [KronosWin32]::SetWindowLong($hwnd, -20, ($ex -bor 0x20)) | Out-Null }
         else { [KronosWin32]::SetWindowLong($hwnd, -20, ($ex -band (-bnot 0x20))) | Out-Null }
     } elseif ($cmd.type -eq "setOpacity") {
-        $win.Opacity = [double]$cmd.value
-    } elseif ($cmd.type -eq "setStartup") {
+        $win.Opacity = [double]$cmd.value } elseif ($cmd.type -eq "setStartup") {
         if ($cmd.enabled) {
             $ws = New-Object -ComObject WScript.Shell
             $sc = $ws.CreateShortcut($lnkPath)
@@ -159,4 +168,6 @@ $web.CoreWebView2.Add_WebMessageReceived({
         $web.CoreWebView2.PostWebMessageAsString("{`"type`":`"startupState`",`"enabled`":$exists}")
     }
 })
+
+
 $win.ShowDialog() | Out-Null

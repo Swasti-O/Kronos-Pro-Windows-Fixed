@@ -72,15 +72,15 @@
   <div class="row"><span>Second Ring</span><input type="color" id="colSec" value="#34d399"></div>
   <div class="row"><span>Center Hero Text</span><input type="color" id="colHero" value="#4ade80"></div>
   <div class="sec-title">Clock &amp; Sensor Geometry</div>
-  <div class="col"><div class="col-head"><span>Clock Diameter</span><span id="vClkDia">0.30</span></div><input type="range" id="rClkDia" min="0.16" max="0.46" step="0.01" value="0.30"></div>
-  <div class="col"><div class="col-head"><span>Sensor Diameter</span><span id="vSenDia">0.43</span></div><input type="range" id="rSenDia" min="0.16" max="0.50" step="0.01" value="0.43"></div>
+  <div class="col"><div class="col-head"><span>Clock Diameter</span><span id="vClkDia">0.30</span></div><input type="range" id="rClkDia" min="0.06" max="0.85" step="0.01" value="0.30"></div>
+  <div class="col"><div class="col-head"><span>Sensor Diameter</span><span id="vSenDia">0.43</span></div><input type="range" id="rSenDia" min="0.08" max="0.95" step="0.01" value="0.43"></div>
   <div class="col"><div class="col-head"><span>Clock Spacing</span><span id="vClkSp">20px</span></div><input type="range" id="rClkSp" min="8" max="36" step="1" value="20"></div>
   <div class="col"><div class="col-head"><span>Sensor Spacing</span><span id="vSenSp">12px</span></div><input type="range" id="rSenSp" min="6" max="30" step="1" value="12"></div>
   <div class="col"><div class="col-head"><span>Clock Arc Sweep</span><span id="vClkArc">234&deg;</span></div><input type="range" id="rClkArc" min="40" max="360" step="2" value="234"></div>
   <div class="col"><div class="col-head"><span>Sensor Arc Sweep</span><span id="vSenArc">234&deg;</span></div><input type="range" id="rSenArc" min="40" max="360" step="2" value="234"></div>
   <div class="col"><div class="col-head"><span>Rotation Angle</span><span id="vRot">135&deg;</span></div><input type="range" id="rRot" min="0" max="360" step="5" value="135"></div>
-  <div class="col"><div class="col-head"><span>Hero Digit Size</span><span id="vHero">1.00x</span></div><input type="range" id="rHero" min="0.5" max="1.8" step="0.05" value="1.00"></div>
-  <div class="col"><div class="col-head"><span>Date Text Size</span><span id="vDate">1.00x</span></div><input type="range" id="rDate" min="0.5" max="1.8" step="0.05" value="1.00"></div>
+  <div class="col"><div class="col-head"><span>Hero Digit Size</span><span id="vHero">1.00x</span></div><input type="range" id="rHero" min="0.30" max="3.50" step="0.05" value="1.00"></div>
+  <div class="col"><div class="col-head"><span>Date Text Size</span><span id="vDate">1.00x</span></div><input type="range" id="rDate" min="0.40" max="3.00" step="0.05" value="1.00"></div>
       <div class="sec-title">Center Hub &amp; Date</div>
   <label class="row"><span>Show Center Hero</span><input type="checkbox" id="cShowHero" checked></label>
   <div class="row"><span>Date Format</span><select id="sDateFmt"><option value="MY">DEC 2026</option><option value="DMY">17 DEC 2026</option><option value="ISO">2026-12-17</option><option value="SLASH">17/12/2026</option></select></div>
@@ -109,6 +109,18 @@
 <script>
 const telem = { cpu: 0.24, ram: 0.48, bat: 0.85, has_bat: true, temp: 46, net_bytes: 180000, disk_bytes: 420000 };
 let isLocked = false;
+
+function updateTightWindow() {
+  if (dragMode) return;
+  const maxDia = Math.max(cfg.clkDia || 0.22, cfg.senDia || 0.26);
+  const maxOff = Math.max(Math.abs(cfg.clkOff.x), Math.abs(cfg.clkOff.y), Math.abs(cfg.senOff.x), Math.abs(cfg.senOff.y));
+  const tightSz = Math.round((maxDia * 920 + maxOff + 58) * 2);
+  if (Math.abs(tightSz - lastWinSz) > 6) {
+    lastWinSz = tightSz;
+    postHost({ type: "setWindowSize", size: tightSz });
+  }
+}
+
 function postHost(obj) { if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage(JSON.stringify(obj)); }
 function applyLockUI(locked) {
   isLocked = locked;
@@ -130,7 +142,7 @@ if (window.chrome && window.chrome.webview) {
     else if (d.type === "lockState") applyLockUI(d.locked);
     else if (d.type === "startupState") document.getElementById("cStartup").checked = d.enabled;
   });
-  setTimeout(() => { postHost({ type: "queryStartup" }); postHost({ type: "setOpacity", value: cfg.opacity || 1.0 }); }, 400);
+  setTimeout(() => { postHost({ type: "queryStartup" }); postHost({ type: "setOpacity", value: cfg.opacity || 1.0 });  }, 400);
 }
 
 const defaults = {
@@ -185,7 +197,7 @@ function syncUI() {
   document.getElementById("cCapRot").checked = cfg.capRot;
     document.getElementById("rOpacity").value = cfg.opacity || 1.0;
   document.getElementById("vOpacity").textContent = Math.round((cfg.opacity || 1.0) * 100) + "%";
-  document.getElementById("donePill").style.display = dragMode ? "block" : "none";
+  document.getElementById("donePill").style.display = dragMode ? "block" : "none"; 
 }
 
 function bind(id, key, isNum, isBool) {
@@ -225,7 +237,7 @@ function setDragMode(v) { dragMode = v; syncUI(); }
 document.getElementById("cDrag").addEventListener("change", e => setDragMode(e.target.checked));
 document.getElementById("btnDrag").addEventListener("click", () => setDragMode(!dragMode));
 document.getElementById("donePill").addEventListener("click", () => setDragMode(false));
-document.getElementById("btnCfg").addEventListener("click", () => document.getElementById("drawer").classList.toggle("open"));
+document.getElementById("btnCfg").addEventListener("click", () => { document.getElementById("drawer").classList.toggle("open"); updateRingRegion(); });
 document.getElementById("btnCloseCfg").addEventListener("click", () => document.getElementById("drawer").classList.remove("open"));
 document.getElementById("btnExport").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: "application/json" });
@@ -373,16 +385,16 @@ canvas.addEventListener("wheel", e => {
   const distDate = Math.hypot(e.clientX - (cx + cfg.dateOff.x), e.clientY - (cy + cfg.dateOff.y));
   const distClk = Math.hypot(e.clientX - (cx + cfg.clkOff.x), e.clientY - (cy + cfg.clkOff.y));
   if (distDate < 75) {
-    if (e.shiftKey) cfg.hero = Math.min(1.8, Math.max(0.5, cfg.hero + dir * 0.05));
-    else cfg.dateSz = Math.min(1.8, Math.max(0.5, cfg.dateSz + dir * 0.05));
+    if (e.shiftKey) cfg.hero = Math.min(3.50, Math.max(0.30, cfg.hero + dir * 0.05));
+    else cfg.dateSz = Math.min(3.00, Math.max(0.40, cfg.dateSz + dir * 0.05));
   } else if (distClk < canvas.width * cfg.clkDia) {
     if (e.ctrlKey) cfg.clkArc = Math.min(360, Math.max(40, cfg.clkArc + dir * 10));
     else if (e.shiftKey) cfg.clkSp = Math.min(36, Math.max(8, cfg.clkSp + dir * 2));
-    else cfg.clkDia = Math.min(0.46, Math.max(0.16, cfg.clkDia + dir * 0.01));
+    else cfg.clkDia = Math.min(0.85, Math.max(0.06, cfg.clkDia + dir * 0.01));
   } else {
     if (e.ctrlKey) cfg.senArc = Math.min(360, Math.max(40, cfg.senArc + dir * 10));
     else if (e.shiftKey) cfg.senSp = Math.min(30, Math.max(6, cfg.senSp + dir * 2));
-    else cfg.senDia = Math.min(0.50, Math.max(0.16, cfg.senDia + dir * 0.01));
+    else cfg.senDia = Math.min(0.95, Math.max(0.08, cfg.senDia + dir * 0.01));
   }
   saveCfg(); syncUI();
 }, { passive: false });
@@ -723,6 +735,13 @@ function render() {
   }
   requestAnimationFrame(render);
 }
+// Keep rings centered & sized to fit cleanly inside the 560x560 top-right yellow box
+
+
+
+
+
+saveCfg();
 syncUI(); requestAnimationFrame(render);
 </script>
 </body>
