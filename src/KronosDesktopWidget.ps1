@@ -1,18 +1,29 @@
 $ErrorActionPreference = "Stop"
-$localLib = Join-Path $PSScriptRoot "lib"
-if (-not (Test-Path (Join-Path $localLib "Microsoft.Web.WebView2.Wpf.dll"))) {
-    New-Item -ItemType Directory -Path $localLib -Force | Out-Null
-    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    $tmpZip = Join-Path $env:TEMP "wv2_pkg.zip"
-    $tmpExt = Join-Path $env:TEMP "wv2_pkg"
-    Invoke-WebRequest -Uri "https://nuget.org" -OutFile $tmpZip -UseBasicParsing
-    if (Test-Path $tmpExt) { Remove-Item $tmpExt -Recurse -Force }
-    Expand-Archive -Path $tmpZip -DestinationPath $tmpExt -Force
-    Get-ChildItem $tmpExt -Filter "Microsoft.Web.WebView2.*.dll" -Recurse | Where-Object { $_.FullName -match "net45|net462|netcoreapp3" } | Copy-Item -Destination $localLib -Force
+Add-Type -AssemblyName PresentationFramework
+trap {
+    [System.Windows.MessageBox]::Show("Kronos Pro startup error:`n`n$($_.Exception.Message)`n`nAt line $($_.InvocationInfo.ScriptLineNumber)", "Kronos Pro Error", "OK", "Error") | Out-Null
+    break
 }
+
+# Verify Edge WebView2 Runtime is installed on this Windows PC
+$wv2Keys = @(
+    "HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}",
+    "HKLM:\SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}",
+    "HKCU:\Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+)
+$hasRuntime = $false
+foreach ($k in $wv2Keys) { if (Test-Path $k) { $hasRuntime = $true; break } }
+if (-not $hasRuntime) {
+    [System.Windows.MessageBox]::Show("Microsoft Edge WebView2 Runtime is missing on this PC.`n`nPlease install 'Microsoft Edge WebView2 Runtime (Evergreen Bootstrapper)' from Microsoft and relaunch Kronos Pro.", "Kronos Pro - Missing WebView2 Runtime", "OK", "Warning") | Out-Null
+    exit 1
+}
+
+$localLib = Join-Path $PSScriptRoot "lib"
+$env:PATH = "$localLib;$env:PATH"
 Get-ChildItem $PSScriptRoot -Recurse | Unblock-File -ErrorAction SilentlyContinue
 Add-Type -Path (Join-Path $localLib "Microsoft.Web.WebView2.Core.dll")
 Add-Type -Path (Join-Path $localLib "Microsoft.Web.WebView2.Wpf.dll")
+)
 Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
