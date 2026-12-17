@@ -149,10 +149,10 @@ $win.Add_SourceInitialized({
             $isLocked = ($ex -band 0x20) -ne 0
             if ($isLocked) {
                 [KronosWin32]::SetWindowLong($hwnd, -20, ($ex -band (-bnot 0x20))) | Out-Null
-                $web.CoreWebView2.PostWebMessageAsString('{"type":"lockState","locked":false}')
+                $wv.CoreWebView2.PostWebMessageAsString('{"type":"lockState","locked":false}')
             } else {
                 [KronosWin32]::SetWindowLong($hwnd, -20, ($ex -bor 0x20)) | Out-Null
-                $web.CoreWebView2.PostWebMessageAsString('{"type":"lockState","locked":true}')
+                $wv.CoreWebView2.PostWebMessageAsString('{"type":"lockState","locked":true}')
             }
             $handled = $true
         }
@@ -160,7 +160,7 @@ $win.Add_SourceInitialized({
     })
 })
 
-$web.CoreWebView2.Add_WebMessageReceived({
+$wv.CoreWebView2.Add_WebMessageReceived({
     param($s, $e)
     $cmd = $e.TryGetWebMessageAsString() | ConvertFrom-Json
     $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle
@@ -183,7 +183,7 @@ $web.CoreWebView2.Add_WebMessageReceived({
         }
     } elseif ($cmd.type -eq "queryStartup") {
         $exists = (Test-Path $lnkPath).ToString().ToLower()
-        $web.CoreWebView2.PostWebMessageAsString("{`"type`":`"startupState`",`"enabled`":$exists}")
+        $wv.CoreWebView2.PostWebMessageAsString("{`"type`":`"startupState`",`"enabled`":$exists}")
     }
 })
 
