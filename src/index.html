@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kronos Pro</title>
+<style>
+  * { box-sizing: border-box; user-select: none; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: transparent !important; overflow: hidden; font-family: "Segoe UI", system-ui, sans-serif; color: #fff; }
+  #canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #hud { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 6px; opacity: 0.25; transition: opacity 0.2s; z-index: 20; }
+  body:hover #hud, #hud.active { opacity: 1; }
+  .pill { background: rgba(14,18,26,0.88); border: 1px solid rgba(255,255,255,0.22); color: #fff; padding: 5px 10px; border-radius: 14px; font-size: 11px; font-weight: 600; cursor: pointer; }
+  .pill:hover { border-color: #38bdf8; color: #38bdf8; }
+  #donePill { display: none; position: absolute; top: 14px; left: 50%; transform: translateX(-50%); background: rgba(14,18,26,0.92); border: 1.5px solid #38bdf8; color: #38bdf8; padding: 6px 14px; border-radius: 16px; font-size: 11px; font-weight: 700; cursor: pointer; z-index: 25; }
+  #drawer { position: absolute; top: 12px; right: 12px; bottom: 48px; width: 270px; background: rgba(12,16,24,0.95); border: 1px solid rgba(255,255,255,0.2); border-radius: 14px; padding: 12px; overflow-y: auto; display: none; flex-direction: column; gap: 9px; z-index: 30; }
+  #drawer.open { display: flex; }
+  #drawer::-webkit-scrollbar { width: 5px; }
+  #drawer::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.25); border-radius: 4px; }
+  .sec-title { font-size: 10px; font-weight: 800; letter-spacing: 1px; color: #38bdf8; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 3px; margin-top: 4px; }
+  .row { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; gap: 8px; }
+  .col { display: flex; flex-direction: column; gap: 2px; font-size: 11px; }
+  .col-head { display: flex; justify-content: space-between; color: #cbd5e1; }
+  select, input[type="color"] { background: #1e293b; color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; padding: 3px 6px; font-size: 11px; }
+  input[type="color"] { width: 28px; height: 22px; padding: 0; cursor: pointer; }
+  input[type="range"] { width: 100%; accent-color: #38bdf8; cursor: pointer; }
+  input[type="checkbox"] { accent-color: #38bdf8; cursor: pointer; }
+  .btn-reset { background: rgba(239,68,68,0.2); border: 1px solid rgba(239,68,68,0.5); color: #fca5a5; padding: 6px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; margin-top: 4px; }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="senTip" style="display:none; position:fixed; pointer-events:none; background:rgba(10,14,22,0.95); border:1.5px solid #38bdf8; color:#f8fafc; padding:5px 10px; border-radius:10px; font-size:11px; font-weight:700; letter-spacing:0.4px; box-shadow:0 6px 18px rgba(0,0,0,0.55); z-index:50; white-space:nowrap;"></div>
+<button id="donePill">&#10003; DONE EDITING</button><div id="lockToast" style="display:none; position:absolute; top:14px; left:50%; transform:translateX(-50%); background:rgba(14,18,26,0.92); border:1px solid #f59e0b; color:#fbbf24; padding:5px 12px; border-radius:14px; font-size:11px; font-weight:700; z-index:40;">&#128274; CLICK-THROUGH LOCKED &bull; PRESS CTRL+ALT+L TO UNLOCK</div>
+<div id="modeBar" style="display:none; position:absolute; bottom:46px; right:14px; background:rgba(14,18,26,0.92); border:1px solid rgba(255,255,255,0.22); border-radius:14px; padding:6px 10px; gap:6px; align-items:center; z-index:22;"></div>
+<div id="hud">
+  <button class="pill" id="btnDrag">&#10021; Layout</button>
+  <select class="pill" id="selMode" style="outline:none;">
+    <option value="clock">&#128338; Clock</option>
+    <option value="pomo">&#9201; Pomodoro</option>
+    <option value="sw">&#9202; Stopwatch</option>
+    <option value="cal">&#128197; Calendar</option>
+  </select>
+  <button class="pill" id="btnLock">&#128274; Lock</button><button class="pill" id="btnCfg">&#9881; Settings</button>
+</div>
+<div id="drawer">
+  <div class="row" style="font-weight:800;font-size:13px;"><span>Kronos Pro v3.1</span><button class="pill" id="btnCloseCfg" style="padding:2px 8px;">&#10005;</button></div>
+      <div class="sec-title">Window &amp; Startup</div>
+  <label class="row"><span>Auto-Start on Windows Boot</span><input type="checkbox" id="cStartup"></label>
+  <label class="row"><span>Click-Through Lock (Ctrl+Alt+L)</span><input type="checkbox" id="cLock"></label>
+  <div class="col"><div class="col-head"><span>Widget Opacity</span><span id="vOpacity">100%</span></div><input type="range" id="rOpacity" min="0.25" max="1.00" step="0.05" value="1.00"></div>
+  <div class="sec-title">Theme Presets &amp; Typography</div>
+  <div class="row"><span>Preset</span><select id="sPreset"><option value="">-- Choose Theme --</option><option value="default">Default Kronos</option><option value="bugatti">Bugatti Orange</option><option value="cyber">Cyberpunk Neon</option><option value="matrix">Matrix Terminal</option><option value="mono">Minimal Monochrome</option><option value="swiss">Classic Swiss</option></select></div>
+  <div class="row"><span>Font Family</span><select id="sFont"><option value="Segoe UI">Segoe UI</option><option value="Consolas">Consolas</option><option value="Cascadia Code">Cascadia Code</option><option value="Trebuchet MS">Trebuchet MS</option><option value="Georgia">Georgia</option><option value="Impact">Impact</option></select></div>
+  <div class="col"><div class="col-head"><span>Arc Thickness</span><span id="vArcW">4.0px</span></div><input type="range" id="rArcW" min="2" max="9" step="0.5" value="4"></div>
+  <div class="col"><div class="col-head"><span>Track Opacity</span><span id="vTrkOp">0.28</span></div><input type="range" id="rTrkOp" min="0.05" max="0.80" step="0.03" value="0.28"></div>
+    <div class="col"><div class="col-head"><span>Neon Glow</span><span id="vGlow">10px</span></div><input type="range" id="rGlow" min="0" max="24" step="1" value="10"></div>
+  <div class="col"><div class="col-head"><span>Capsule Size</span><span id="vCapSz">1.00x</span></div><input type="range" id="rCapSz" min="0.70" max="1.50" step="0.05" value="1.00"></div>
+  <label class="row"><span>Tangent-Rotated Capsules</span><input type="checkbox" id="cCapRot" checked></label>
+  <div class="sec-title">Dial &amp; Bezel Style</div>
+  <label class="row"><span>Triple-Ring Mode</span><input type="checkbox" id="cTriple" checked></label>
+  <label class="row"><span>24-Hour Format</span><input type="checkbox" id="c24h"></label>
+  <label class="row"><span>Moving Symbol Pills</span><input type="checkbox" id="cPills" checked></label>
+    <label class="row"><span>Rotating Dial Ring</span><input type="checkbox" id="cRotDial" checked></label>
+  <label class="row"><span>Counter-Clockwise Sweep</span><input type="checkbox" id="cCcw"></label>
+  <label class="row"><span>Quartz 1-Second Tick</span><input type="checkbox" id="cQuartz"></label>
+  <label class="row"><span>Drag &amp; Scroll-Resize</span><input type="checkbox" id="cDrag"></label>
+  <div class="row"><span>Dial Track</span><select id="sDial"><option value="0">Original Kronos</option><option value="1">Classic Vernier</option><option value="2">Minimalist Dots</option><option value="3">Swiss Railway</option><option value="4">Radar Crosshair</option><option value="5">Solid Arc</option></select></div>
+  <div class="row"><span>Capsule Bezel</span><select id="sBezel"><option value="0">Double Chronograph</option><option value="1">Single Border</option><option value="2">Minimalist Pill</option><option value="3">Solid Accent Badge</option></select></div>
+  <div class="sec-title">Colors &amp; Glow</div>
+  <div class="row"><span>Hour Ring</span><input type="color" id="colHr" value="#38bdf8"></div>
+  <div class="row"><span>Minute Ring</span><input type="color" id="colMin" value="#818cf8"></div>
+  <div class="row"><span>Second Ring</span><input type="color" id="colSec" value="#34d399"></div>
+  <div class="row"><span>Center Hero Text</span><input type="color" id="colHero" value="#4ade80"></div>
+  <div class="sec-title">Clock &amp; Sensor Geometry</div>
+  <div class="col"><div class="col-head"><span>Clock Diameter</span><span id="vClkDia">0.30</span></div><input type="range" id="rClkDia" min="0.16" max="0.46" step="0.01" value="0.30"></div>
+  <div class="col"><div class="col-head"><span>Sensor Diameter</span><span id="vSenDia">0.43</span></div><input type="range" id="rSenDia" min="0.16" max="0.50" step="0.01" value="0.43"></div>
+  <div class="col"><div class="col-head"><span>Clock Spacing</span><span id="vClkSp">20px</span></div><input type="range" id="rClkSp" min="8" max="36" step="1" value="20"></div>
+  <div class="col"><div class="col-head"><span>Sensor Spacing</span><span id="vSenSp">12px</span></div><input type="range" id="rSenSp" min="6" max="30" step="1" value="12"></div>
+  <div class="col"><div class="col-head"><span>Clock Arc Sweep</span><span id="vClkArc">234&deg;</span></div><input type="range" id="rClkArc" min="40" max="360" step="2" value="234"></div>
+  <div class="col"><div class="col-head"><span>Sensor Arc Sweep</span><span id="vSenArc">234&deg;</span></div><input type="range" id="rSenArc" min="40" max="360" step="2" value="234"></div>
+  <div class="col"><div class="col-head"><span>Rotation Angle</span><span id="vRot">135&deg;</span></div><input type="range" id="rRot" min="0" max="360" step="5" value="135"></div>
+  <div class="col"><div class="col-head"><span>Hero Digit Size</span><span id="vHero">1.00x</span></div><input type="range" id="rHero" min="0.5" max="1.8" step="0.05" value="1.00"></div>
+  <div class="col"><div class="col-head"><span>Date Text Size</span><span id="vDate">1.00x</span></div><input type="range" id="rDate" min="0.5" max="1.8" step="0.05" value="1.00"></div>
+      <div class="sec-title">Center Hub &amp; Date</div>
+  <label class="row"><span>Show Center Hero</span><input type="checkbox" id="cShowHero" checked></label>
+  <div class="row"><span>Date Format</span><select id="sDateFmt"><option value="MY">DEC 2026</option><option value="DMY">17 DEC 2026</option><option value="ISO">2026-12-17</option><option value="SLASH">17/12/2026</option></select></div>
+  <label class="row"><span>Show Weekday</span><input type="checkbox" id="cShowDay" checked></label>
+    <label class="row"><span>Show AM/PM Badge</span><input type="checkbox" id="cShowAmpm" checked></label>
+  <label class="row"><span>Pomodoro Audio Chime</span><input type="checkbox" id="cPomoChime" checked></label>
+  <label class="row"><span>Auto Focus / Break Cycle</span><input type="checkbox" id="cPomoAuto" checked></label>
+  <div class="sec-title">System Telemetry Rings</div>
+  <div class="col"><div class="col-head"><span>Sensor Rotation</span><span id="vSenRot">135&deg;</span></div><input type="range" id="rSenRot" min="0" max="360" step="5" value="135"></div>
+  <label class="row"><span>Sensor Counter-Clockwise</span><input type="checkbox" id="cSenCcw"></label>
+  <label class="row"><span>Sensor Scale Numbers</span><input type="checkbox" id="cSenNums"></label>
+  <div class="row"><label><input type="checkbox" id="sCpu" checked> CPU Load</label><input type="color" id="colCpu" value="#f43f5e"></div>
+  <div class="row"><label><input type="checkbox" id="sRam" checked> RAM Memory</label><input type="color" id="colRam" value="#a855f7"></div>
+  <div class="row"><label><input type="checkbox" id="sBat" checked> Battery</label><input type="color" id="colBat" value="#22c55e"></div>
+  <div class="row"><label><input type="checkbox" id="sTemp" checked> CPU Temp</label><input type="color" id="colTemp" value="#f97316"></div>
+  <div class="row"><label><input type="checkbox" id="sNet" checked> Network I/O</label><input type="color" id="colNet" value="#06b6d4"></div>
+  <div class="row"><label><input type="checkbox" id="sDisk" checked> Disk I/O</label><input type="color" id="colDisk" value="#eab308"></div>
+    <div class="sec-title">Profile Backup &amp; Sharing</div>
+  <div class="row" style="gap:6px;">
+    <button class="pill" id="btnExport" style="flex:1; text-align:center;">&#11015; Export JSON</button>
+    <button class="pill" id="btnImport" style="flex:1; text-align:center;">&#11014; Import JSON</button>
+    <input type="file" id="fileImport" accept=".json,application/json" style="display:none;">
+  </div>
+  <button class="btn-reset" id="btnReset">Reset All Settings &amp; Layout</button>
+</div>
+<script>
+const telem = { cpu: 0.24, ram: 0.48, bat: 0.85, has_bat: true, temp: 46, net_bytes: 180000, disk_bytes: 420000 };
+let isLocked = false;
+function postHost(obj) { if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage(JSON.stringify(obj)); }
+function applyLockUI(locked) {
+  isLocked = locked;
+  document.getElementById("cLock").checked = locked;
+  document.getElementById("hud").style.display = locked ? "none" : "flex";
+  document.getElementById("modeBar").style.display = (locked || widgetMode === "clock") ? "none" : "flex";
+  if (locked) {
+    document.getElementById("drawer").classList.remove("open");
+    const t = document.getElementById("lockToast");
+    t.style.display = "block";
+    setTimeout(() => t.style.display = "none", 3200);
+  }
+}
+if (window.chrome && window.chrome.webview) {
+  window.chrome.webview.addEventListener("message", e => {
+    const d = typeof e.data === "string" ? JSON.parse(e.data) : e.data;
+    if (!d) return;
+    if (typeof d.cpu === "number") Object.assign(telem, d);
+    else if (d.type === "lockState") applyLockUI(d.locked);
+    else if (d.type === "startupState") document.getElementById("cStartup").checked = d.enabled;
+  });
+  setTimeout(() => { postHost({ type: "queryStartup" }); postHost({ type: "setOpacity", value: cfg.opacity || 1.0 }); }, 400);
+}
+
+const defaults = {
+  triple: true, h24: false, pills: true, rotDial: true, ccw: false, quartz: false, dial: 0, bezel: 0, font: "Segoe UI", arcW: 4, trkOp: 0.28, glow: 10, capSz: 1.0, capRot: true, opacity: 1.0,
+  colHr: "#38bdf8", colMin: "#818cf8", colSec: "#34d399", colHero: "#4ade80",
+  clkDia: 0.30, senDia: 0.43, clkSp: 20, senSp: 12, clkArc: 234, senArc: 234, rot: 135, senRot: 135, senCcw: false, senNums: false, hero: 1.0, dateSz: 1.0, showHero: true, dateFmt: "MY", showDay: true, showAmpm: true, pomoChime: true, pomoAutoBreak: true,
+  sCpu: true, colCpu: "#f43f5e", sRam: true, colRam: "#a855f7", sBat: true, colBat: "#22c55e",
+  sTemp: true, colTemp: "#f97316", sNet: true, colNet: "#06b6d4", sDisk: true, colDisk: "#eab308",
+  clkOff: { x: 0, y: 0 }, senOff: { x: 0, y: 0 }, dateOff: { x: 0, y: 0 }
+};
+
+let cfg = Object.assign({}, defaults, JSON.parse(localStorage.getItem("kronos_win_cfg") || "{}"));
+function saveCfg() { localStorage.setItem("kronos_win_cfg", JSON.stringify(cfg)); }
+
+let dragMode = false, widgetMode = "clock", activeDrag = null, dragStart = { x: 0, y: 0 };
+let pomoMins = 25, pomoSec = 1500, pomoRun = false, pomoIsBreak = false;
+let swMs = 0, swRun = false, swLast = 0, swLaps = [];
+let calOffset = 0, capHits = [], senHits = [], mousePos = { x: -999, y: -999 };
+const canvas = document.getElementById("canvas"), ctx = canvas.getContext("2d");
+
+function syncUI() {
+  document.getElementById("cTriple").checked = cfg.triple;
+  document.getElementById("c24h").checked = cfg.h24;
+  document.getElementById("cPills").checked = cfg.pills;
+  document.getElementById("cRotDial").checked = cfg.rotDial; document.getElementById("cCcw").checked = cfg.ccw; document.getElementById("cQuartz").checked = cfg.quartz;
+  document.getElementById("cDrag").checked = dragMode;
+  document.getElementById("sDial").value = cfg.dial;
+  document.getElementById("sBezel").value = cfg.bezel;
+  ["colHr","colMin","colSec","colHero","colCpu","colRam","colBat","colTemp","colNet","colDisk"].forEach(k => document.getElementById(k).value = cfg[k]);
+  ["sCpu","sRam","sBat","sTemp","sNet","sDisk"].forEach(k => document.getElementById(k).checked = cfg[k]);
+  document.getElementById("rClkDia").value = cfg.clkDia; document.getElementById("vClkDia").textContent = cfg.clkDia.toFixed(2);
+  document.getElementById("rSenDia").value = cfg.senDia; document.getElementById("vSenDia").textContent = cfg.senDia.toFixed(2);
+  document.getElementById("rClkSp").value = cfg.clkSp; document.getElementById("vClkSp").textContent = cfg.clkSp + "px";
+  document.getElementById("rSenSp").value = cfg.senSp; document.getElementById("vSenSp").textContent = cfg.senSp + "px";
+  document.getElementById("rClkArc").value = cfg.clkArc; document.getElementById("vClkArc").textContent = cfg.clkArc + "\u00B0";
+  document.getElementById("rSenArc").value = cfg.senArc; document.getElementById("vSenArc").textContent = cfg.senArc + "\u00B0";
+    document.getElementById("rRot").value = cfg.rot; document.getElementById("vRot").textContent = cfg.rot + "\u00B0";
+  document.getElementById("rSenRot").value = cfg.senRot; document.getElementById("vSenRot").textContent = cfg.senRot + "\u00B0";
+  document.getElementById("cSenCcw").checked = cfg.senCcw;
+  document.getElementById("cSenNums").checked = cfg.senNums;
+  document.getElementById("rHero").value = cfg.hero; document.getElementById("vHero").textContent = cfg.hero.toFixed(2) + "x";
+    document.getElementById("rDate").value = cfg.dateSz; document.getElementById("vDate").textContent = cfg.dateSz.toFixed(2) + "x";
+  document.getElementById("cShowHero").checked = cfg.showHero;
+  document.getElementById("sDateFmt").value = cfg.dateFmt;
+  document.getElementById("cShowDay").checked = cfg.showDay;
+  document.getElementById("cShowAmpm").checked = cfg.showAmpm; document.getElementById("cPomoChime").checked = cfg.pomoChime; document.getElementById("cPomoAuto").checked = cfg.pomoAutoBreak;
+    document.getElementById("sFont").value = cfg.font;
+  document.getElementById("rArcW").value = cfg.arcW; document.getElementById("vArcW").textContent = cfg.arcW.toFixed(1) + "px";
+  document.getElementById("rTrkOp").value = cfg.trkOp; document.getElementById("vTrkOp").textContent = cfg.trkOp.toFixed(2);
+    document.getElementById("rGlow").value = cfg.glow; document.getElementById("vGlow").textContent = cfg.glow + "px";
+  document.getElementById("rCapSz").value = cfg.capSz; document.getElementById("vCapSz").textContent = cfg.capSz.toFixed(2) + "x";
+  document.getElementById("cCapRot").checked = cfg.capRot;
+    document.getElementById("rOpacity").value = cfg.opacity || 1.0;
+  document.getElementById("vOpacity").textContent = Math.round((cfg.opacity || 1.0) * 100) + "%";
+  document.getElementById("donePill").style.display = dragMode ? "block" : "none";
+}
+
+function bind(id, key, isNum, isBool) {
+  document.getElementById(id).addEventListener("input", e => {
+    cfg[key] = isBool ? e.target.checked : (isNum ? parseFloat(e.target.value) : e.target.value);
+    saveCfg(); syncUI();
+  });
+}
+bind("sFont","font",false,false); bind("rArcW","arcW",true,false); bind("rTrkOp","trkOp",true,false); bind("rGlow","glow",true,false); bind("rCapSz","capSz",true,false); bind("cCapRot","capRot",false,true);
+const presets = {
+  default: { dial:0, bezel:0, font:"Segoe UI", arcW:4, trkOp:0.28, glow:10, colHr:"#38bdf8", colMin:"#818cf8", colSec:"#34d399", colHero:"#4ade80", colCpu:"#f43f5e", colRam:"#a855f7", colBat:"#22c55e", colTemp:"#f97316", colNet:"#06b6d4", colDisk:"#eab308" },
+  bugatti: { dial:1, bezel:0, font:"Trebuchet MS", arcW:4.5, trkOp:0.32, glow:14, colHr:"#f97316", colMin:"#fb923c", colSec:"#facc15", colHero:"#ff6b00", colCpu:"#ef4444", colRam:"#f97316", colBat:"#eab308", colTemp:"#dc2626", colNet:"#38bdf8", colDisk:"#a8a29e" },
+  cyber:   { dial:4, bezel:3, font:"Consolas", arcW:5, trkOp:0.35, glow:18, colHr:"#06b6d4", colMin:"#ec4899", colSec:"#facc15", colHero:"#f472b6", colCpu:"#ec4899", colRam:"#8b5cf6", colBat:"#22d3ee", colTemp:"#f59e0b", colNet:"#38bdf8", colDisk:"#a3e635" },
+  matrix:  { dial:2, bezel:1, font:"Cascadia Code", arcW:3.5, trkOp:0.45, glow:16, colHr:"#22c55e", colMin:"#4ade80", colSec:"#86efac", colHero:"#22c55e", colCpu:"#16a34a", colRam:"#22c55e", colBat:"#4ade80", colTemp:"#84cc16", colNet:"#10b981", colDisk:"#a3e635" },
+  mono:    { dial:5, bezel:2, font:"Segoe UI", arcW:3, trkOp:0.20, glow:6, colHr:"#f8fafc", colMin:"#cbd5e1", colSec:"#94a3b8", colHero:"#ffffff", colCpu:"#e2e8f0", colRam:"#cbd5e1", colBat:"#94a3b8", colTemp:"#64748b", colNet:"#f1f5f9", colDisk:"#475569" },
+  swiss:   { dial:3, bezel:1, font:"Georgia", arcW:4.5, trkOp:0.36, glow:8, colHr:"#ef4444", colMin:"#f8fafc", colSec:"#dc2626", colHero:"#ffffff", colCpu:"#ef4444", colRam:"#f8fafc", colBat:"#22c55e", colTemp:"#f97316", colNet:"#94a3b8", colDisk:"#eab308" }
+};
+document.getElementById("sPreset").addEventListener("change", e => {
+  if (!presets[e.target.value]) return;
+  Object.assign(cfg, presets[e.target.value]);
+  saveCfg(); syncUI();
+});
+document.getElementById("btnLock").addEventListener("click", () => { applyLockUI(true); postHost({ type: "setLock", locked: true }); });
+document.getElementById("cLock").addEventListener("change", e => { applyLockUI(e.target.checked); postHost({ type: "setLock", locked: e.target.checked }); });
+document.getElementById("cStartup").addEventListener("change", e => postHost({ type: "setStartup", enabled: e.target.checked }));
+document.getElementById("rOpacity").addEventListener("input", e => { cfg.opacity = parseFloat(e.target.value); saveCfg(); syncUI(); postHost({ type: "setOpacity", value: cfg.opacity }); });
+bind("cTriple","triple",false,true); bind("c24h","h24",false,true); bind("cPills","pills",false,true); bind("cRotDial","rotDial",false,true); bind("cCcw","ccw",false,true); bind("cQuartz","quartz",false,true);
+bind("sDial","dial",true,false); bind("sBezel","bezel",true,false);
+["colHr","colMin","colSec","colHero","colCpu","colRam","colBat","colTemp","colNet","colDisk"].forEach(k => bind(k,k,false,false));
+["sCpu","sRam","sBat","sTemp","sNet","sDisk"].forEach(k => bind(k,k,false,true));
+bind("rClkDia","clkDia",true,false); bind("rSenDia","senDia",true,false);
+bind("rClkSp","clkSp",true,false); bind("rSenSp","senSp",true,false);
+bind("rClkArc","clkArc",true,false); bind("rSenArc","senArc",true,false);
+bind("rRot","rot",true,false); bind("rSenRot","senRot",true,false); bind("cSenCcw","senCcw",false,true); bind("cSenNums","senNums",false,true); bind("rHero","hero",true,false); bind("rDate","dateSz",true,false); bind("cShowHero","showHero",false,true); bind("sDateFmt","dateFmt",false,false); bind("cShowDay","showDay",false,true); bind("cShowAmpm","showAmpm",false,true); bind("cPomoChime","pomoChime",false,true); bind("cPomoAuto","pomoAutoBreak",false,true);
+
+function setDragMode(v) { dragMode = v; syncUI(); }
+document.getElementById("cDrag").addEventListener("change", e => setDragMode(e.target.checked));
+document.getElementById("btnDrag").addEventListener("click", () => setDragMode(!dragMode));
+document.getElementById("donePill").addEventListener("click", () => setDragMode(false));
+document.getElementById("btnCfg").addEventListener("click", () => document.getElementById("drawer").classList.toggle("open"));
+document.getElementById("btnCloseCfg").addEventListener("click", () => document.getElementById("drawer").classList.remove("open"));
+document.getElementById("btnExport").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "kronos-pro-profile.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+document.getElementById("btnImport").addEventListener("click", () => document.getElementById("fileImport").click());
+document.getElementById("fileImport").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      cfg = Object.assign({}, defaults, parsed);
+      saveCfg(); syncUI();
+      if (typeof cfg.opacity === "number") postHost({ type: "setOpacity", value: cfg.opacity });
+    } catch (err) {}
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+});
+document.getElementById("btnReset").addEventListener("click", () => { cfg = JSON.parse(JSON.stringify(defaults)); saveCfg(); syncUI(); });
+
+function playChime() {
+  if (!cfg.pomoChime) return;
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    [523.25, 659.25, 783.99].forEach((freq, idx) => {
+      const osc = ac.createOscillator(), gain = ac.createGain();
+      osc.type = "sine"; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.001, ac.currentTime + idx * 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.18, ac.currentTime + idx * 0.16 + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + idx * 0.16 + 0.65);
+      osc.connect(gain); gain.connect(ac.destination);
+      osc.start(ac.currentTime + idx * 0.16);
+      osc.stop(ac.currentTime + idx * 0.16 + 0.7);
+    });
+  } catch (e) {}
+}
+const modeBar = document.getElementById("modeBar");
+function updateModeBar() {
+  if (widgetMode === "clock") { modeBar.style.display = "none"; return; }
+  modeBar.style.display = "flex";
+  if (widgetMode === "pomo") {
+    const phaseLabel = pomoIsBreak ? "Break 5m" : `${pomoMins}m`;
+    modeBar.innerHTML = `<button class="pill" id="pPhase">${pomoIsBreak ? "&#9749; Break" : "&#127919; Focus"}</button><button class="pill" id="pDec">-5m</button><span style="font-size:11px;font-weight:700;color:#38bdf8;">${phaseLabel}</span><button class="pill" id="pInc">+5m</button><button class="pill" id="pTog">${pomoRun ? "Pause" : "Start"}</button><button class="pill" id="pRst">Reset</button>`;
+    document.getElementById("pPhase").onclick = () => { pomoRun = false; pomoIsBreak = !pomoIsBreak; pomoSec = (pomoIsBreak ? 5 : pomoMins) * 60; updateModeBar(); };
+    document.getElementById("pDec").onclick = () => { pomoIsBreak = false; pomoMins = Math.max(5, pomoMins - 5); if (!pomoRun) pomoSec = pomoMins * 60; updateModeBar(); };
+    document.getElementById("pInc").onclick = () => { pomoIsBreak = false; pomoMins = Math.min(120, pomoMins + 5); if (!pomoRun) pomoSec = pomoMins * 60; updateModeBar(); };
+    document.getElementById("pTog").onclick = () => { pomoRun = !pomoRun; updateModeBar(); };
+    document.getElementById("pRst").onclick = () => { pomoRun = false; pomoSec = (pomoIsBreak ? 5 : pomoMins) * 60; updateModeBar(); };
+  } else if (widgetMode === "sw") {
+    modeBar.innerHTML = `<button class="pill" id="swTog">${swRun ? "Pause" : "Start"}</button><button class="pill" id="swLap">Lap</button><button class="pill" id="swRst">Reset</button>`;
+    document.getElementById("swTog").onclick = () => { swRun = !swRun; swLast = performance.now(); updateModeBar(); };
+    document.getElementById("swLap").onclick = () => {
+      if (!swRun && swMs === 0) return;
+      const tot = swMs + (swRun ? (performance.now() - swLast) : 0);
+      const prev = swLaps.length ? swLaps[0].tot : 0;
+      const fmt = ms => {
+        const s = ms / 1000, m = Math.floor(s / 60), sc = Math.floor(s % 60), cs = Math.floor((ms % 1000) / 10);
+        return `${String(m).padStart(2,"0")}:${String(sc).padStart(2,"0")}.${String(cs).padStart(2,"0")}`;
+      };
+      swLaps.unshift({ num: swLaps.length + 1, tot, label: `#${String(swLaps.length + 1).padStart(2,"0")}  ${fmt(tot)}  (+${fmt(tot - prev)})` });
+      if (swLaps.length > 8) swLaps.pop();
+    };
+    document.getElementById("swRst").onclick = () => { swRun = false; swMs = 0; swLaps = []; updateModeBar(); };
+  } else if (widgetMode === "cal") {
+    modeBar.innerHTML = `<button class="pill" id="cPrev">&#9664;</button><button class="pill" id="cNow">Today</button><button class="pill" id="cNext">&#9654;</button>`;
+    document.getElementById("cPrev").onclick = () => calOffset--;
+    document.getElementById("cNow").onclick = () => calOffset = 0;
+    document.getElementById("cNext").onclick = () => calOffset++;
+  }
+}
+document.getElementById("selMode").addEventListener("change", e => {
+  widgetMode = e.target.value;
+  if (widgetMode === "pomo" && !pomoRun) pomoSec = pomoMins * 60;
+  updateModeBar();
+});
+setInterval(() => {
+  if (widgetMode === "pomo" && pomoRun && pomoSec > 0) {
+    pomoSec--;
+    if (pomoSec === 0) {
+      playChime();
+      if (cfg.pomoAutoBreak) {
+        pomoIsBreak = !pomoIsBreak;
+        pomoSec = (pomoIsBreak ? 5 : pomoMins) * 60;
+      } else {
+        pomoRun = false;
+      }
+      updateModeBar();
+    }
+  }
+}, 1000);
+
+canvas.addEventListener("mousedown", e => {
+  if (!dragMode) return;
+  const cx = canvas.width / 2, cy = canvas.height / 2;
+  const pts = [
+    { k: "dateOff", x: cx + cfg.dateOff.x, y: cy + cfg.dateOff.y, r: 65 },
+    { k: "clkOff", x: cx + cfg.clkOff.x, y: cy + cfg.clkOff.y, r: canvas.width * cfg.clkDia },
+    { k: "senOff", x: cx + cfg.senOff.x, y: cy + cfg.senOff.y, r: canvas.width * cfg.senDia }
+  ];
+  for (const p of pts) {
+    if (Math.hypot(e.clientX - p.x, e.clientY - p.y) <= p.r + 24) {
+      activeDrag = p.k; dragStart = { x: e.clientX - cfg[p.k].x, y: e.clientY - cfg[p.k].y }; break;
+    }
+  }
+});
+window.addEventListener("mousemove", e => { mousePos = { x: e.clientX, y: e.clientY }; if (activeDrag) { cfg[activeDrag] = { x: e.clientX - dragStart.x, y: e.clientY - dragStart.y }; saveCfg(); } });
+window.addEventListener("mouseup", () => activeDrag = null);
+canvas.addEventListener("wheel", e => {
+  const dir = e.deltaY < 0 ? 1 : -1;
+  if (!dragMode && widgetMode === "pomo" && !pomoRun) {
+    for (const c of capHits) {
+      if (Math.hypot(e.clientX - c.x, e.clientY - c.y) <= 28) {
+        e.preventDefault();
+        if (c.kind === "hr" || c.kind === "min") {
+          const step = e.shiftKey ? 5 : 1;
+          pomoSec = Math.min(7200, Math.max(60, pomoSec + dir * step * 60));
+          pomoMins = Math.max(1, Math.round(pomoSec / 60));
+        } else if (c.kind === "sec") {
+          pomoSec = Math.min(7200, Math.max(10, pomoSec + dir * 5));
+          pomoMins = Math.max(1, Math.round(pomoSec / 60));
+        }
+        updateModeBar();
+        return;
+      }
+    }
+  }
+  if (!dragMode && widgetMode === "cal") {
+    const cx = canvas.width / 2 + cfg.dateOff.x, cy = canvas.height / 2 + cfg.dateOff.y;
+    if (Math.hypot(e.clientX - cx, e.clientY - cy) <= 95 * cfg.dateSz) {
+      e.preventDefault();
+      calOffset += dir;
+      return;
+    }
+  }
+  if (!dragMode) return;
+  e.preventDefault();
+  const cx = canvas.width / 2, cy = canvas.height / 2;
+  const distDate = Math.hypot(e.clientX - (cx + cfg.dateOff.x), e.clientY - (cy + cfg.dateOff.y));
+  const distClk = Math.hypot(e.clientX - (cx + cfg.clkOff.x), e.clientY - (cy + cfg.clkOff.y));
+  if (distDate < 75) {
+    if (e.shiftKey) cfg.hero = Math.min(1.8, Math.max(0.5, cfg.hero + dir * 0.05));
+    else cfg.dateSz = Math.min(1.8, Math.max(0.5, cfg.dateSz + dir * 0.05));
+  } else if (distClk < canvas.width * cfg.clkDia) {
+    if (e.ctrlKey) cfg.clkArc = Math.min(360, Math.max(40, cfg.clkArc + dir * 10));
+    else if (e.shiftKey) cfg.clkSp = Math.min(36, Math.max(8, cfg.clkSp + dir * 2));
+    else cfg.clkDia = Math.min(0.46, Math.max(0.16, cfg.clkDia + dir * 0.01));
+  } else {
+    if (e.ctrlKey) cfg.senArc = Math.min(360, Math.max(40, cfg.senArc + dir * 10));
+    else if (e.shiftKey) cfg.senSp = Math.min(30, Math.max(6, cfg.senSp + dir * 2));
+    else cfg.senDia = Math.min(0.50, Math.max(0.16, cfg.senDia + dir * 0.01));
+  }
+  saveCfg(); syncUI();
+}, { passive: false });
+
+function drawTrack(x, y, r, startA, sweepA, color, style, maxVal, rotOffset, hideNums) {
+  ctx.save();
+  const off = rotOffset || 0;
+  const a0 = startA + off, a1 = a0 + sweepA;
+  const steps = maxVal || 12;
+  ctx.strokeStyle = color; ctx.fillStyle = color;
+
+  if (style === 5) {
+    // 5: Solid Arc (sleek thick uninterrupted band, no ticks/numbers)
+    ctx.globalAlpha = cfg.trkOp; ctx.lineWidth = 6; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.arc(x, y, r, a0, a1, sweepA < 0); ctx.stroke();
+    ctx.restore(); return;
+  }
+
+  if (style === 2) {
+    // 2: Minimalist Dots (pure dot orbit, no arc line or numbers)
+    ctx.globalAlpha = 0.55;
+    for (let i = 0; i <= steps; i++) {
+      const a = a0 + sweepA * (i / steps);
+      const isMajor = (steps <= 24) ? true : (i % 5 === 0);
+      ctx.beginPath(); ctx.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, isMajor ? 2.1 : 1.0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore(); return;
+  }
+
+  if (style === 1) {
+    // 1: Classic Vernier (dual concentric tracks + fine micro-ticks + outer numerals)
+    ctx.globalAlpha = cfg.trkOp; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(x, y, r - 3.5, a0, a1); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, r + 3.5, a0, a1); ctx.stroke();
+    const subSteps = steps <= 24 ? steps * 2 : steps;
+    for (let i = 0; i <= subSteps; i++) {
+      const a = a0 + sweepA * (i / subSteps);
+      const isMajor = (steps <= 24) ? (i % 2 === 0) : (i % 5 === 0);
+      ctx.lineWidth = isMajor ? 1.5 : 0.8;
+      ctx.beginPath();
+      ctx.moveTo(x + Math.cos(a) * (r - (isMajor ? 5.5 : 3.5)), y + Math.sin(a) * (r - (isMajor ? 5.5 : 3.5)));
+      ctx.lineTo(x + Math.cos(a) * (r + (isMajor ? 5.5 : 3.5)), y + Math.sin(a) * (r + (isMajor ? 5.5 : 3.5)));
+      ctx.stroke();
+      if (!hideNums && isMajor && i < subSteps) {
+        const val = steps <= 24 ? (i / 2) : i;
+        ctx.save(); ctx.globalAlpha = 0.65; ctx.font = "700 7.5px ${cfg.font}, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(String(val).padStart(2, "0"), x + Math.cos(a) * (r + 12), y + Math.sin(a) * (r + 12));
+        ctx.restore();
+      }
+    }
+    ctx.restore(); return;
+  }
+
+  if (style === 3) {
+    // 3: Swiss Railway (thick outer bezel + bold rectangular baton markers)
+    ctx.globalAlpha = cfg.trkOp; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(x, y, r + 4, a0, a1); ctx.stroke();
+    for (let i = 0; i <= steps; i++) {
+      const a = a0 + sweepA * (i / steps);
+      const isMajor = (steps <= 24) ? true : (i % 5 === 0);
+      ctx.globalAlpha = isMajor ? 0.65 : 0.25;
+      ctx.lineWidth = isMajor ? 2.8 : 1;
+      ctx.beginPath();
+      ctx.moveTo(x + Math.cos(a) * (r - (isMajor ? 5 : 2)), y + Math.sin(a) * (r - (isMajor ? 5 : 2)));
+      ctx.lineTo(x + Math.cos(a) * (r + 4), y + Math.sin(a) * (r + 4));
+      ctx.stroke();
+      if (!hideNums && isMajor && i < steps) {
+        ctx.save(); ctx.globalAlpha = 0.72; ctx.font = "800 8px ${cfg.font}, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(String(i).padStart(2, "0"), x + Math.cos(a) * (r - 12), y + Math.sin(a) * (r - 12));
+        ctx.restore();
+      }
+    }
+    ctx.restore(); return;
+  }
+
+  if (style === 4) {
+    // 4: Radar Crosshair (segmented dashed radar sweep + long range ticks + cardinal crosshairs)
+    ctx.globalAlpha = cfg.trkOp; ctx.lineWidth = 1.4; ctx.setLineDash([10, 5]);
+    ctx.beginPath(); ctx.arc(x, y, r, a0, a1, sweepA < 0); ctx.stroke();
+    ctx.setLineDash([]);
+    for (let i = 0; i <= 8; i++) {
+      const a = a0 + sweepA * (i / 8);
+      const isCard = (i % 2 === 0);
+      ctx.globalAlpha = isCard ? 0.6 : 0.3; ctx.lineWidth = isCard ? 1.6 : 1;
+      ctx.beginPath();
+      ctx.moveTo(x + Math.cos(a) * (r - (isCard ? 9 : 4)), y + Math.sin(a) * (r - (isCard ? 9 : 4)));
+      ctx.lineTo(x + Math.cos(a) * (r + (isCard ? 9 : 4)), y + Math.sin(a) * (r + (isCard ? 9 : 4)));
+      ctx.stroke();
+    }
+    ctx.restore(); return;
+  }
+
+  // 0: Original Kronos (clean thin arc + major/minor ticks + inner numerals)
+  ctx.globalAlpha = cfg.trkOp; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(x, y, r, a0, a1, sweepA < 0); ctx.stroke();
+  for (let i = 0; i <= steps; i++) {
+    const a = a0 + sweepA * (i / steps);
+    const isMajor = (steps <= 24) ? true : (i % 5 === 0);
+    const len = isMajor ? 5 : 2.5;
+    ctx.lineWidth = isMajor ? 1.4 : 0.8;
+    ctx.beginPath();
+    ctx.moveTo(x + Math.cos(a) * (r - len), y + Math.sin(a) * (r - len));
+    ctx.lineTo(x + Math.cos(a) * (r + len), y + Math.sin(a) * (r + len));
+    ctx.stroke();
+    if (!hideNums && isMajor && i < steps) {
+      ctx.save(); ctx.globalAlpha = 0.65;
+      ctx.font = "700 8px ${cfg.font}, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(String(i).padStart(2, "0"), x + Math.cos(a) * (r - 11), y + Math.sin(a) * (r - 11));
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+
+
+function drawCapsule(x, y, text, color, bezel, isClock, angleRad) {
+  ctx.save();
+  const sc = cfg.capSz || 1.0;
+  ctx.translate(x, y);
+  if (cfg.capRot && typeof angleRad === "number") {
+    let rot = angleRad + Math.PI / 2;
+    while (rot > Math.PI) rot -= Math.PI * 2;
+    while (rot < -Math.PI) rot += Math.PI * 2;
+    if (rot > Math.PI / 2 || rot < -Math.PI / 2) rot += Math.PI;
+    ctx.rotate(rot);
+  }
+  const fontSize = Math.round((isClock ? 14 : 9) * sc);
+  ctx.font = `800 ${fontSize}px ${cfg.font}, sans-serif`;
+  const padX = (isClock ? 20 : 12) * sc;
+  const minW = (isClock ? 44 : 38) * sc;
+  const w = Math.max(minW, ctx.measureText(text).width + padX);
+  const h = (isClock ? 26 : 16) * sc;
+  const rad = h / 2;
+
+  ctx.beginPath(); ctx.roundRect(-w/2, -h/2, w, h, rad);
+  if (bezel === 3) {
+    ctx.fillStyle = color; ctx.fill(); ctx.fillStyle = "#0b0f17";
+  } else {
+    ctx.fillStyle = "rgba(10,14,22,0.94)"; ctx.fill();
+    if (bezel !== 2) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = (bezel === 0 ? (isClock ? 2.4 : 1.6) : 1.2) * sc;
+      ctx.stroke();
+    }
+    if (bezel === 0) {
+      const ins = (isClock ? 3.2 : 2.2) * sc;
+      ctx.beginPath(); ctx.roundRect(-w/2 + ins, -h/2 + ins, w - ins*2, h - ins*2, Math.max(3, rad - ins));
+      ctx.strokeStyle = "rgba(255,255,255,0.65)";
+      ctx.lineWidth = (isClock ? 1.1 : 0.8) * sc;
+      ctx.stroke();
+    }
+    ctx.fillStyle = isClock ? "#f8fafc" : "#ffffff";
+  }
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(text, 0, 0.5 * sc);
+  ctx.restore();
+}
+function render() {
+  if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
+    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  }
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2;
+  const now = new Date();
+  let hr = now.getHours(), min = now.getMinutes(), sec = now.getSeconds() + (cfg.quartz ? 0 : now.getMilliseconds() / 1000);
+  if (swRun) { const tNow = performance.now(); swMs += (tNow - swLast); swLast = tNow; }
+  let ampm = hr >= 12 ? "PM" : "AM";
+  let dispHr = cfg.h24 ? hr : (hr % 12 || 12);
+  let hrFrac = cfg.h24 ? (hr + min/60) / 24 : ((hr % 12) + min/60) / 12;
+  let minFrac = (min + sec/60) / 60;
+  let secFrac = sec / 60;
+
+  if (widgetMode === "pomo") {
+    const totalPomo = (pomoIsBreak ? 5 : pomoMins) * 60;
+    dispHr = Math.floor(pomoSec / 60); min = pomoSec % 60; sec = 0;
+    hrFrac = pomoSec / totalPomo; minFrac = min / 60; secFrac = 0;
+    ampm = pomoRun ? (pomoIsBreak ? "BREAK" : "FOCUS") : "PAUSED";
+  } else if (widgetMode === "sw") {
+    const totalSec = swMs / 1000;
+    dispHr = Math.floor(totalSec / 60); min = Math.floor(totalSec % 60); sec = Math.floor((swMs % 1000) / 10);
+    hrFrac = (dispHr % 60) / 60; minFrac = min / 60; secFrac = (swMs % 1000) / 1000;
+    ampm = swRun ? "RUNNING" : "STOPWATCH";
+  }
+
+  const sx = cx + cfg.senOff.x, sy = cy + cfg.senOff.y;
+  const sStart = (cfg.senRot * Math.PI) / 180, sSweep = ((cfg.senCcw ? -1 : 1) * cfg.senArc * Math.PI) / 180;
+  const fmtRate = b => b >= 1048576 ? (b / 1048576).toFixed(1) + " MB/s" : Math.round(b / 1024) + " KB/s";
+  const sensors = [
+    { on: cfg.sCpu, val: telem.cpu, col: cfg.colCpu, sym: "\u2699", name: "CPU LOAD", detail: Math.round(telem.cpu * 100) + "%" },
+    { on: cfg.sRam, val: telem.ram, col: cfg.colRam, sym: "\u25A6", name: "RAM USAGE", detail: Math.round(telem.ram * 100) + "%" },
+    { on: cfg.sBat && telem.has_bat, val: telem.bat, col: cfg.colBat, sym: "\u26A1", name: "BATTERY", detail: Math.round(telem.bat * 100) + "%" },
+    { on: cfg.sTemp, val: Math.min(1, telem.temp / 100), col: cfg.colTemp, sym: "\u2668", name: "CPU TEMP", detail: Math.round(telem.temp) + "\u00B0C" },
+    { on: cfg.sNet, val: Math.min(1, telem.net_bytes / 1048576), col: cfg.colNet, sym: "\u21C5", name: "NETWORK I/O", detail: fmtRate(telem.net_bytes) },
+    { on: cfg.sDisk, val: Math.min(1, telem.disk_bytes / 2097152), col: cfg.colDisk, sym: "\u26C1", name: "DISK I/O", detail: fmtRate(telem.disk_bytes) }
+  ].filter(s => s.on);
+
+  senHits = [];
+  let sr = w * cfg.senDia;
+  sensors.forEach(s => {
+    drawTrack(sx, sy, sr, sStart, sSweep, s.col, cfg.dial, 10, 0, !cfg.senNums);
+    const endA = sStart + sSweep * Math.max(0.03, s.val);
+    ctx.save(); ctx.strokeStyle = s.col; ctx.lineWidth = Math.max(2, cfg.arcW * 0.8); ctx.lineCap = "round"; ctx.shadowColor = s.col; ctx.shadowBlur = cfg.glow * 0.8;
+    ctx.beginPath(); ctx.arc(sx, sy, sr, sStart, endA, cfg.senCcw); ctx.stroke(); ctx.restore();
+    const px = sx + Math.cos(endA) * sr, py = sy + Math.sin(endA) * sr;
+    if (cfg.pills) drawCapsule(px, py, s.sym + " " + Math.round(s.val * 100) + "%", s.col, cfg.bezel, false, endA);
+    senHits.push({ sx, sy, r: sr, px, py, sStart, sSweep, col: s.col, sym: s.sym, name: s.name, detail: s.detail });
+    sr -= cfg.senSp;
+  });
+
+  const tipEl = document.getElementById("senTip");
+  let hoveredSen = null;
+  if (!isLocked && !dragMode) {
+    for (const hObj of senHits) {
+      if (Math.hypot(mousePos.x - hObj.px, mousePos.y - hObj.py) <= 24) { hoveredSen = hObj; break; }
+      const dRing = Math.abs(Math.hypot(mousePos.x - hObj.sx, mousePos.y - hObj.sy) - hObj.r);
+      if (dRing <= 5) {
+        let ang = Math.atan2(mousePos.y - hObj.sy, mousePos.x - hObj.sx);
+        let rel = (ang - hObj.sStart) % (Math.PI * 2);
+        if (hObj.sSweep >= 0) { if (rel < 0) rel += Math.PI * 2; if (rel <= hObj.sSweep) { hoveredSen = hObj; break; } }
+        else { if (rel > 0) rel -= Math.PI * 2; if (rel >= hObj.sSweep) { hoveredSen = hObj; break; } }
+      }
+    }
+  }
+  if (hoveredSen) {
+    tipEl.style.display = "block";
+    tipEl.style.borderColor = hoveredSen.col;
+    tipEl.innerHTML = `<span style="color:${hoveredSen.col}">${hoveredSen.sym} ${hoveredSen.name}</span> &bull; ${hoveredSen.detail}`;
+    tipEl.style.left = Math.min(window.innerWidth - 165, mousePos.x + 14) + "px";
+    tipEl.style.top = Math.max(10, mousePos.y - 28) + "px";
+  } else {
+    tipEl.style.display = "none";
+  }
+
+  capHits = [];
+  const kx = cx + cfg.clkOff.x, ky = cy + cfg.clkOff.y;
+  const cStart = (cfg.rot * Math.PI) / 180, cSweep = ((cfg.ccw ? -1 : 1) * cfg.clkArc * Math.PI) / 180;
+  let cr = w * cfg.clkDia;
+  const clkRings = [];
+  if (cfg.triple) clkRings.push({ kind: "hr", frac: hrFrac, col: cfg.colHr, txt: String(dispHr).padStart(2, "0"), max: (widgetMode === "clock" || widgetMode === "cal") ? (cfg.h24 ? 24 : 12) : 60 });
+  clkRings.push({ kind: "min", frac: minFrac, col: cfg.colMin, txt: String(min).padStart(2, "0"), max: 60 });
+  clkRings.push({ kind: "sec", frac: secFrac, col: cfg.colSec, txt: String(Math.floor(sec)).padStart(2, "0"), max: 60 });
+
+  clkRings.forEach(r => {
+    const f = Math.max(0.01, r.frac);
+    const dialRot = cfg.rotDial ? -(cSweep * f) : 0;
+    const capA = cfg.rotDial ? cStart : (cStart + cSweep * f);
+    const arcStart = cfg.rotDial ? (cStart + dialRot) : cStart;
+    const arcEnd = cfg.rotDial ? cStart : capA;
+
+    drawTrack(kx, ky, cr, cStart, cSweep, r.col, cfg.dial, r.max, dialRot, false);
+    ctx.save(); ctx.strokeStyle = r.col; ctx.lineWidth = cfg.arcW; ctx.lineCap = "round"; ctx.shadowColor = r.col; ctx.shadowBlur = cfg.glow;
+    ctx.beginPath(); ctx.arc(kx, ky, cr, arcStart, arcEnd, cfg.ccw); ctx.stroke(); ctx.restore();
+    const cxPos = kx + Math.cos(capA) * cr, cyPos = ky + Math.sin(capA) * cr;
+    drawCapsule(cxPos, cyPos, r.txt, r.col, cfg.bezel, true, capA);
+    capHits.push({ kind: r.kind, x: cxPos, y: cyPos });
+    cr -= cfg.clkSp;
+  });
+
+  const dx = cx + cfg.dateOff.x, dy = cy + cfg.dateOff.y;
+  const months = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+  const days = ["SUNDAY","MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"];
+  ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+
+  if (widgetMode === "cal") {
+    const viewDate = new Date(now.getFullYear(), now.getMonth() + calOffset, 1);
+    const yr = viewDate.getFullYear(), mo = viewDate.getMonth();
+    const firstDay = viewDate.getDay(), daysInMo = new Date(yr, mo + 1, 0).getDate();
+    const innerR = (w * cfg.clkDia - (cfg.triple ? 2 : 1) * cfg.clkSp) - 14;
+    const sc = Math.min(cfg.dateSz, Math.max(0.55, innerR / 68));
+
+    ctx.font = `800 ${Math.round(10 * sc)}px ${cfg.font}, sans-serif`;
+    ctx.fillStyle = cfg.colHero;
+    ctx.fillText(`${months[mo]} ${yr}`, dx, dy - 38 * sc);
+
+    const wk = ["S","M","T","W","T","F","S"];
+    ctx.font = `700 ${Math.round(7.5 * sc)}px ${cfg.font}, sans-serif`;
+    for (let c = 0; c < 7; c++) {
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText(wk[c], dx + (c - 3) * 14 * sc, dy - 25 * sc);
+    }
+
+    let row = 0, col = firstDay;
+    for (let d = 1; d <= daysInMo; d++) {
+      const px = dx + (col - 3) * 14 * sc, py = dy + (-13 + row * 11.5) * sc;
+      const isToday = (calOffset === 0 && d === now.getDate());
+      if (isToday) {
+        ctx.fillStyle = cfg.colHero;
+        ctx.beginPath(); ctx.arc(px, py, 5.8 * sc, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0b0f17";
+      } else {
+        ctx.fillStyle = (col === 0 || col === 6) ? cfg.colHr : "#e2e8f0";
+      }
+      ctx.font = `${isToday ? 800 : 600} ${Math.round(7.5 * sc)}px ${cfg.font}, sans-serif`;
+      ctx.fillText(String(d), px, py + 0.5);
+      col++; if (col > 6) { col = 0; row++; }
+    }
+  } else {
+    if (cfg.showHero) {
+      const heroVal = (widgetMode === "pomo" || widgetMode === "sw")
+        ? `${String(dispHr).padStart(2,"0")}:${String(min).padStart(2,"0")}`
+        : (cfg.triple ? String(now.getDate()).padStart(2, "0") : String(dispHr).padStart(2, "0"));
+      ctx.font = `800 ${Math.round((widgetMode === "clock" ? 44 : 32) * cfg.hero)}px ${cfg.font}, sans-serif`;
+      ctx.fillStyle = cfg.colHero; ctx.shadowColor = cfg.colHero; ctx.shadowBlur = cfg.glow;
+      ctx.fillText(heroVal, dx, dy - 14 * cfg.dateSz);
+      ctx.shadowBlur = 0;
+    }
+    const dd = String(now.getDate()).padStart(2, "0"), mm = String(now.getMonth() + 1).padStart(2, "0"), yyyy = now.getFullYear();
+    const dateStr = cfg.dateFmt === "DMY" ? `${dd} ${months[now.getMonth()]} ${yyyy}`
+                  : cfg.dateFmt === "ISO" ? `${yyyy}-${mm}-${dd}`
+                  : cfg.dateFmt === "SLASH" ? `${dd}/${mm}/${yyyy}`
+                  : `${months[now.getMonth()]} ${yyyy}`;
+    ctx.font = `700 ${Math.round(10 * cfg.dateSz)}px ${cfg.font}, sans-serif`; ctx.fillStyle = "#94a3b8";
+    ctx.fillText(dateStr, dx, dy + 14 * cfg.dateSz);
+    if (cfg.showDay) {
+      ctx.font = `800 ${Math.round(12 * cfg.dateSz)}px ${cfg.font}, sans-serif`; ctx.fillStyle = "#f8fafc";
+      ctx.fillText(days[now.getDay()], dx, dy + 29 * cfg.dateSz);
+    }
+    if (widgetMode === "sw" && swLaps.length > 0) {
+      const startY = dy + (cfg.showDay ? 42 : 28) * cfg.dateSz;
+      ctx.font = `700 ${Math.round(8.5 * cfg.dateSz)}px ${cfg.font}, sans-serif`;
+      swLaps.slice(0, 3).forEach((lap, idx) => {
+        ctx.fillStyle = idx === 0 ? cfg.colSec : "#94a3b8";
+        ctx.fillText(lap.label, dx, startY + idx * 11 * cfg.dateSz);
+      });
+    } else if (cfg.showAmpm) {
+      ctx.font = `700 ${Math.round(10 * cfg.dateSz)}px ${cfg.font}, sans-serif`; ctx.fillStyle = cfg.colHr;
+      ctx.fillText((cfg.h24 && widgetMode === "clock") ? "24H" : ampm, dx, dy + (cfg.showDay ? 43 : 29) * cfg.dateSz);
+    }
+  }
+  ctx.restore();
+
+  if (dragMode) {
+    drawCapsule(kx, ky - w * cfg.clkDia - 14, "\u2725 CLOCK RINGS", "#38bdf8", 0, false, -Math.PI/2);
+    drawCapsule(sx, sy + w * cfg.senDia + 14, "\u2725 SENSORS", "#f43f5e", 0, false, Math.PI/2);
+    drawCapsule(dx, dy - 48 * cfg.hero, "\u2725 DATE", "#4ade80", 0, false, -Math.PI/2);
+  }
+  requestAnimationFrame(render);
+}
+syncUI(); requestAnimationFrame(render);
+</script>
+</body>
+</html>
