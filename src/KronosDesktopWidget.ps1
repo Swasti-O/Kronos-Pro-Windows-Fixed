@@ -82,7 +82,44 @@ $win.Add_SourceInitialized({
 })
 
 $tray = New-Object System.Windows.Forms.NotifyIcon
-$tray.Icon = [System.Drawing.SystemIcons]::Application
+Add-Type -AssemblyName System.Drawing
+$bmp = New-Object System.Drawing.Bitmap(64, 64)
+$g = [System.Drawing.Graphics]::FromImage($bmp)
+$g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+$g.Clear([System.Drawing.Color]::Transparent)
+
+# Dark chronograph dial background
+$bgBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(245, 14, 18, 26))
+$g.FillEllipse($bgBrush, 2, 2, 60, 60)
+
+# Outer metallic bezel
+$bezelPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(220, 75, 90, 115), 2.5)
+$g.DrawEllipse($bezelPen, 3, 3, 58, 58)
+
+# Cyan outer telemetry arc
+$cyanPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 0, 229, 255), 4.5)
+$cyanPen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+$cyanPen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
+$g.DrawArc($cyanPen, 9, 9, 46, 46, -90, 255)
+
+# Amber inner time arc
+$amberPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 255, 145, 0), 4.0)
+$amberPen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+$amberPen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
+$g.DrawArc($amberPen, 17, 17, 30, 30, -90, 195)
+
+# Chronograph hands & center pin
+$handPen = New-Object System.Drawing.Pen([System.Drawing.Color]::White, 3.0)
+$handPen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+$handPen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
+$g.DrawLine($handPen, 32, 32, 32, 16)
+$g.DrawLine($handPen, 32, 32, 43, 37)
+$pinBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 0, 229, 255))
+$g.FillEllipse($pinBrush, 28, 28, 8, 8)
+$g.Dispose()
+
+$kronosIcon = [System.Drawing.Icon]::FromHandle($bmp.GetHicon())
+$tray.Icon = $kronosIcon
 $tray.Text = "Kronos Pro Desktop Widget"
 $tray.Visible = $true
 
