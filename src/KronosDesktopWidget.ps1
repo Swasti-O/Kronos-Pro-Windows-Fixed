@@ -1,3 +1,32 @@
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public class KronosFastAudio {
+    [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MMDeviceEnumerator {}
+    [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IMMDeviceEnumerator { int NotImpl1(); int GetDefaultAudioEndpoint(int dataFlow, int role, out IMMDevice ppDevice); }
+    [ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IMMDevice { int Activate(ref Guid iid, int dwClsCtx, IntPtr pActivationParams, [MarshalAs(UnmanagedType.IUnknown)] out object ppInterface); }
+    [ComImport, Guid("C02216F6-8C67-4B5B-9D00-D008E73E0064"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IAudioMeterInformation { int GetPeakValue(out float pfPeak); int GetMeteringChannelCount(out int pnChannelCount); int GetChannelsPeakValues(int u32ChannelCount, [Out, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 0)] float[] afPeakValues); }
+    private static IAudioMeterInformation _meter;
+    public static string GetStereo() {
+        try {
+            if (_meter == null) {
+                var enumr = (IMMDeviceEnumerator)(new MMDeviceEnumerator());
+                IMMDevice dev; if (enumr.GetDefaultAudioEndpoint(0, 1, out dev) != 0 || dev == null) enumr.GetDefaultAudioEndpoint(0, 0, out dev);
+                Guid iid = new Guid("C02216F6-8C67-4B5B-9D00-D008E73E0064");
+                object o; dev.Activate(ref iid, 23, IntPtr.Zero, out o);
+                _meter = (IAudioMeterInformation)o;
+            }
+            int ch = 0; _meter.GetMeteringChannelCount(out ch);
+            if (ch >= 2) { float[] v = new float[ch]; _meter.GetChannelsPeakValues(ch, v); return v[0].ToString("F3", System.Globalization.CultureInfo.InvariantCulture) + "," + v[1].ToString("F3", System.Globalization.CultureInfo.InvariantCulture); }
+            float pk = 0f; _meter.GetPeakValue(out pk);
+            string s = pk.ToString("F3", System.Globalization.CultureInfo.InvariantCulture); return s + "," + s;
+        } catch { _meter = null; return "0,0"; }
+    }
+}
+"@ -ErrorAction SilentlyContinue
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName PresentationFramework
 Add-Type -AssemblyName PresentationCore
@@ -137,6 +166,10 @@ $tray.ContextMenuStrip = $menu
 
 $wv.add_CoreWebView2InitializationCompleted({
     $uri = (New-Object System.Uri((Join-Path $src "index.html"))).AbsoluteUri
+        $audTimer = New-Object System.Windows.Threading.DispatcherTimer
+    $audTimer.Interval = [TimeSpan]::FromMilliseconds(25)
+    $audTimer.Add_Tick({ try { if ($wv -and $wv.CoreWebView2) { $wv.CoreWebView2.PostWebMessageAsString([KronosFastAudio]::GetStereo()) } } catch {} })
+    $wv.CoreWebView2.Add_NavigationCompleted({ $audTimer.Start() }); $audTimer.Start()
     $wv.CoreWebView2.Add_WebMessageReceived({
     param($s, $e)
     $cmd = $e.TryGetWebMessageAsString() | ConvertFrom-Json

@@ -43,6 +43,12 @@
   <button class="pill" id="btnLock">&#128274; Lock</button><button class="pill" id="btnCfg">&#9881; Settings</button>
 </div>
 <div id="drawer">
+  <div class="sec-title">Audio Visualizer Ring</div>
+  <label class="row"><span>Enable Audio Visualizer</span><input type="checkbox" id="cAudioViz" checked></label>
+  <div class="row"><span>Visualizer Style</span><select id="sAudioStyle"><option value="bars">Radial Equalizer Bars</option><option value="mirror">Dual Mirror Pulse (In/Out)</option><option value="wave">Smooth Neon Waveform</option><option value="dots">Orbital LED Dot Matrix</option><option value="rays">Chrono Needle Rays</option><option value="halo">Solid Bass Aura Halo</option></select></div>
+  <div class="row"><span>Visualizer Color</span><select id="sAudioCol"><option value="match">Match Clock Theme</option><option value="bugatti">Bugatti Orange &amp; Amber</option><option value="cyber">Cyberpunk Neon</option><option value="ferrari">Ferrari Rosso &amp; Gold</option><option value="matrix">Emerald Matrix</option><option value="arctic">Arctic Ice Blue</option><option value="gold">24K Luxury Gold</option><option value="sunset">Synthwave Sunset</option></select></div>
+  <div class="col"><div class="col-head"><span>Audio Sensitivity</span><span id="vAudioSens">140%</span></div><input type="range" id="rAudioSens" min="40" max="300" step="10" value="140"></div>
+  <div class="col"><div class="col-head"><span>Visualizer Ring Gap</span><span id="vAudioGap">-14px</span></div><input type="range" id="rAudioGap" min="-45" max="45" step="1" value="-14"></div>
   <div class="row" style="font-weight:800;font-size:13px;"><span>Kronos Pro v3.1</span><button class="pill" id="btnCloseCfg" style="padding:2px 8px;">&#10005;</button></div>
       <div class="sec-title">Window &amp; Startup</div>
   <label class="row"><span>Auto-Start on Windows Boot</span><input type="checkbox" id="cStartup"></label>
@@ -898,6 +904,29 @@ function render() {
 
   capHits = [];
   const kx = cx + cfg.clkOff.x, ky = cy + cfg.clkOff.y;
+  if (cfg.audioViz !== false) {
+    const rawGap = (cfg.audioGap !== undefined) ? cfg.audioGap : -14, vizR = Math.max(24, (w * cfg.clkDia) + rawGap), sens = cfg.audioSens || 1.40;
+    const nowMs = performance.now(), dt = Math.min(0.05, Math.max(0.001, (nowMs - (window._vizLastMs || nowMs)) / 1000)); window._vizLastMs = nowMs;
+    const rawL = window._aL || 0, rawR = window._aR || 0, rawAvg = (rawL + rawR) * 0.5;
+    if (rawAvg < 0.002) { window._audioFloor = 0; } else { const cf = window._audioFloor ?? rawAvg; window._audioFloor = rawAvg < cf ? rawAvg : (cf + (rawAvg - cf) * Math.min(1, dt * 1.6)); }
+    const floor = (window._audioFloor || 0) * 0.80, dynL = Math.max(0, rawL - floor) * 1.75, dynR = Math.max(0, rawR - floor) * 1.75;
+    if (!window._bands) window._bands = new Float32Array(12);
+    const rawDelta = Math.max(0, rawAvg - (window._prevRaw || 0)); window._prevRaw = rawAvg;
+    for (let b = 0; b < 12; b++) {
+      const normB = b / 11, src = (b % 2 === 0) ? dynL : dynR;
+      const target = normB < 0.35 ? (src * 0.7 + rawDelta * 3.8 * (1 - normB)) : (src * (0.45 + 0.65 * Math.abs(Math.sin(nowMs * (0.008 + normB * 0.015) + b))) + rawDelta * 1.6);
+      const atk = 1 - Math.exp(-(28 + normB * 35) * dt), rel = 1 - Math.exp(-(10 + normB * 18) * dt);
+      window._bands[b] += (target - window._bands[b]) * (target > window._bands[b] ? atk : rel);
+    }
+    const amp = Math.min(1.0, ((window._bands[0] + window._bands[4]) * 0.5) * sens), vStyle = cfg.audioStyle || "bars", vTheme = cfg.audioCol || "match";
+    const vizPalettes = { match:[cfg.colHr,cfg.colMin,cfg.colSec], bugatti:["#ff6b00","#fbbf24","#ffffff"], cyber:["#00f5d4","#f72585","#a855f7"], ferrari:["#ff1e00","#ffbe0b","#ffffff"], matrix:["#10b981","#34d399","#a7f3d0"], arctic:["#38bdf8","#818cf8","#e0f2fe"], gold:["#f59e0b","#fde68a","#f8fafc"], sunset:["#ff007f","#ff7b00","#ffd000"] };
+    const pal = vizPalettes[vTheme] || vizPalettes.match;
+    ctx.save(); ctx.shadowBlur = 0;
+    if (vStyle === "halo") { ctx.strokeStyle = pal[0]; ctx.globalAlpha = amp > 0.008 ? Math.min(0.92, 0.30 + amp * 0.62) : 0.20; ctx.lineWidth = 2.0 + amp * 18.0; ctx.beginPath(); ctx.arc(kx, ky, vizR, 0, Math.PI * 2); ctx.stroke(); }
+    else if (vStyle === "wave") { ctx.strokeStyle = pal[0]; ctx.globalAlpha = amp > 0.008 ? 0.92 : 0.38; ctx.lineWidth = 2.4; ctx.beginPath(); for (let i = 0; i <= 96; i++) { const a = (i / 96) * Math.PI * 2 - Math.PI / 2, rOff = vizR + Math.sin(i * 0.5) * Math.min(1.2, window._bands[i % 12] * sens) * 26.0, px = kx + Math.cos(a) * rOff, py = ky + Math.sin(a) * rOff; if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); } ctx.closePath(); ctx.stroke(); }
+    else { const bars = vStyle === "rays" ? 48 : 72; ctx.lineCap = "round"; for (let cIdx = 0; cIdx < 3; cIdx++) { ctx.strokeStyle = pal[cIdx]; ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = amp > 0.008 ? Math.min(0.96, 0.52 + amp * 0.44) : 0.35; ctx.lineWidth = vStyle === "rays" ? 1.5 : (amp > 0.015 ? 2.8 : 1.7); ctx.beginPath(); for (let i = cIdx; i < bars; i += 3) { const a = (i / bars) * Math.PI * 2 - Math.PI / 2, cA = Math.cos(a), sA = Math.sin(a), sym = Math.abs(((i % (bars / 2)) / (bars / 2)) * 2 - 1), len = 2.5 + Math.min(1.35, window._bands[Math.min(11, Math.floor(sym * 12))] * sens) * 34.0; if (vStyle === "mirror") { ctx.moveTo(kx + cA * (vizR - len * 0.55), ky + sA * (vizR - len * 0.55)); ctx.lineTo(kx + cA * (vizR + len * 0.75), ky + sA * (vizR + len * 0.75)); } else if (vStyle === "dots") { const dR = vizR + len; ctx.moveTo(kx + cA * dR + 2.2, ky + sA * dR); ctx.arc(kx + cA * dR, ky + sA * dR, 2.2, 0, Math.PI * 2); } else if (vStyle === "rays") { ctx.moveTo(kx + cA * vizR, ky + sA * vizR); ctx.lineTo(kx + cA * (vizR + len * 1.15), ky + sA * (vizR + len * 1.15)); } else { ctx.moveTo(kx + cA * vizR, ky + sA * vizR); ctx.lineTo(kx + cA * (vizR + len), ky + sA * (vizR + len)); } } if (vStyle === "dots") ctx.fill(); else ctx.stroke(); } }
+    ctx.restore();
+  }
   const cStart = (cfg.rot * Math.PI) / 180, cSweep = ((cfg.ccw ? -1 : 1) * cfg.clkArc * Math.PI) / 180;
   let cr = w * cfg.clkDia;
   const clkRings = [];
@@ -1014,6 +1043,24 @@ document.getElementById("rClkCapSz")?.addEventListener("input", (e) => {
   saveCfg();
 });
 syncUI(); requestAnimationFrame(render);
+  (function(){
+    const cV=document.getElementById("cAudioViz"), sS=document.getElementById("sAudioStyle"), sC=document.getElementById("sAudioCol"), rS=document.getElementById("rAudioSens"), rG=document.getElementById("rAudioGap");
+    if(cV){ cV.checked=(cfg.audioViz!==false); cV.onchange=e=>{ cfg.audioViz=e.target.checked; saveCfg(); }; }
+    if(sS){ sS.value=cfg.audioStyle||"bars"; sS.onchange=e=>{ cfg.audioStyle=e.target.value; saveCfg(); }; }
+    if(sC){ sC.value=cfg.audioCol||"match"; sC.onchange=e=>{ cfg.audioCol=e.target.value; saveCfg(); }; }
+    if(rS){ rS.value=Math.round((cfg.audioSens||1.4)*100); document.getElementById("vAudioSens").textContent=rS.value+"%"; rS.oninput=e=>{ cfg.audioSens=e.target.value/100; document.getElementById("vAudioSens").textContent=e.target.value+"%"; saveCfg(); }; }
+    if(rG){ rG.value=(cfg.audioGap!==undefined)?cfg.audioGap:-14; document.getElementById("vAudioGap").textContent=rG.value+"px"; rG.oninput=e=>{ cfg.audioGap=parseInt(e.target.value,10); document.getElementById("vAudioGap").textContent=rG.value+"px"; saveCfg(); }; }
+  })();
+  window._kronosAudioBound = true;
+  if (window.chrome && window.chrome.webview) {
+    window.chrome.webview.addEventListener("message", function(e) {
+      if (typeof e.data === "string" && e.data.indexOf(",") > 0 && e.data[0] !== "{") {
+        const p = e.data.split(",");
+        window._aL = parseFloat(p[0]) || 0;
+        window._aR = parseFloat(p[1]) || 0;
+      }
+    });
+  }
 </script>
 </body>
 </html>
