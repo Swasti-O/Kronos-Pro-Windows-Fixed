@@ -17,8 +17,6 @@ if (Test-Path $localLib) {
     Add-Type -Path (Join-Path $localLib "Microsoft.Web.WebView2.Wpf.dll")
 } else {
     $wv2Root = "$env:LOCALAPPDATA\KronosProWeb"
-    Add-Type -Path (Get-ChildItem $wv2Root -Filter "Microsoft.Web.WebView2.Core.dll" -Recurse | Select-Object -First 1).FullName
-    Add-Type -Path (Get-ChildItem $wv2Root -Filter "Microsoft.Web.WebView2.Wpf.dll" -Recurse | Select-Object -First 1).FullName
 }
 Add-Type -TypeDefinition @"
 using System;
