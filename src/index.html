@@ -49,18 +49,25 @@
   <label class="row"><span>Click-Through Lock (Ctrl+Alt+L)</span><input type="checkbox" id="cLock"></label>
   <div class="col"><div class="col-head"><span>Widget Opacity</span><span id="vOpacity">100%</span></div><input type="range" id="rOpacity" min="0.25" max="1.00" step="0.05" value="1.00"></div>
   <div class="sec-title">Theme Presets &amp; Typography</div>
-  <div class="row"><span>Preset</span><select id="sPreset"><option value="">-- Choose Theme --</option><option value="default">Default Kronos</option><option value="bugatti">Bugatti Orange</option><option value="cyber">Cyberpunk Neon</option><option value="matrix">Matrix Terminal</option><option value="mono">Minimal Monochrome</option><option value="swiss">Classic Swiss</option>
+  <div class="row"><span>Preset</span><select id="sPreset"><option value="">-- Choose Theme --</option><option value="default">Default Kronos</option><option value="signature">Signature Trio (Upload)</option><option value="bugatti">Bugatti Orange</option><option value="cyber">Cyberpunk Neon</option><option value="matrix">Matrix Terminal</option><option value="mono">Minimal Monochrome</option><option value="swiss">Classic Swiss</option>
           <option value="daytona">Rolex Daytona</option>
           <option value="ferrari">Ferrari Corsa</option>
           <option value="martini">Porsche Martini</option>
           <option value="aurora">Arctic Aurora</option>
           <option value="stealthgold">Stealth Gold</option>
-          <option value="tokyosunset">Tokyo Sunset</option></select></div>
+          <option value="tokyosunset">Tokyo Sunset</option>
+          <option value="speedmaster">Omega Speedmaster</option>
+          <option value="mclaren">McLaren Papaya</option>
+          <option value="royaloak">Audemars Royal</option>
+          <option value="lambo">Lamborghini Verde</option>
+          <option value="samurai">Cyber Samurai</option>
+          <option value="apollo">NASA Apollo</option></select></div>
   <div class="row"><span>Font Family</span><select id="sFont"><option value="Segoe UI">Segoe UI</option><option value="Consolas">Consolas</option><option value="Cascadia Code">Cascadia Code</option><option value="Trebuchet MS">Trebuchet MS</option><option value="Georgia">Georgia</option><option value="Impact">Impact</option></select></div>
   <div class="col"><div class="col-head"><span>Arc Thickness</span><span id="vArcW">4.0px</span></div><input type="range" id="rArcW" min="2" max="9" step="0.5" value="4"></div>
   <div class="col"><div class="col-head"><span>Track Opacity</span><span id="vTrkOp">0.28</span></div><input type="range" id="rTrkOp" min="0.05" max="0.80" step="0.03" value="0.28"></div>
     <div class="col"><div class="col-head"><span>Neon Glow</span><span id="vGlow">10px</span></div><input type="range" id="rGlow" min="0" max="24" step="1" value="10"></div>
   <div class="col"><div class="col-head"><span>Capsule Size</span><span id="vCapSz">1.00x</span></div><input type="range" id="rCapSz" min="0.70" max="1.50" step="0.05" value="1.00"></div>
+    <div class="col"><div class="col-head"><span>Time Capsule Size</span><span id="vClkCapSz">1.00x</span></div><input type="range" id="rClkCapSz" min="0.40" max="2.50" step="0.05" value="1.00"></div>
   <label class="row"><span>Tangent-Rotated Capsules</span><input type="checkbox" id="cCapRot" checked></label>
   <div class="sec-title">Dial &amp; Bezel Style</div>
   <label class="row"><span>Triple-Ring Mode</span><input type="checkbox" id="cTriple" checked></label>
@@ -70,7 +77,19 @@
   <label class="row"><span>Counter-Clockwise Sweep</span><input type="checkbox" id="cCcw"></label>
   <label class="row"><span>Quartz 1-Second Tick</span><input type="checkbox" id="cQuartz"></label>
   <label class="row"><span>Drag &amp; Scroll-Resize</span><input type="checkbox" id="cDrag"></label>
-  <div class="row"><span>Dial Track</span><select id="sDial"><option value="0">Original Kronos</option><option value="1">Classic Vernier</option><option value="2">Minimalist Dots</option><option value="3">Swiss Railway</option><option value="4">Radar Crosshair</option><option value="5">Solid Arc</option></select></div>
+  <div class="row"><span>Dial Track</span><select id="sDial"><option value="0">Original Kronos</option><option value="18">Kronos Dot-Scale (Upload)</option><option value="1">Classic Vernier</option><option value="2">Minimalist Dots</option><option value="3">Swiss Railway</option><option value="4">Radar Crosshair</option><option value="5">Solid Arc</option>
+          <option value="6">Aviation Altimeter</option>
+          <option value="7">Tachymeter Chrono</option>
+          <option value="8">Orbital Segmented</option>
+          <option value="9">Nautical Compass</option>
+          <option value="10">Segmented Ledger</option>
+          <option value="11">Eclipse Halo</option>
+          <option value="12">Tourbillon Gear</option>
+          <option value="13">Sonar Pulse</option>
+          <option value="14">Breguet Numerals</option>
+          <option value="15">Carbon Weave</option>
+          <option value="16">Binary Matrix</option>
+          <option value="17">Sunburst Guilloche</option></select></div>
   <div class="row"><span>Capsule Bezel</span><select id="sBezel"><option value="0">Double Chronograph</option><option value="1">Single Border</option><option value="2">Minimalist Pill</option><option value="3">Solid Accent Badge</option></select></div>
   <div class="sec-title">Colors &amp; Glow</div>
   <div class="row"><span>Hour Ring</span><input type="color" id="colHr" value="#38bdf8"></div>
@@ -199,7 +218,7 @@ function syncUI() {
   document.getElementById("rArcW").value = cfg.arcW; document.getElementById("vArcW").textContent = cfg.arcW.toFixed(1) + "px";
   document.getElementById("rTrkOp").value = cfg.trkOp; document.getElementById("vTrkOp").textContent = cfg.trkOp.toFixed(2);
     document.getElementById("rGlow").value = cfg.glow; document.getElementById("vGlow").textContent = cfg.glow + "px";
-  document.getElementById("rCapSz").value = cfg.capSz; document.getElementById("vCapSz").textContent = cfg.capSz.toFixed(2) + "x";
+  document.getElementById("rCapSz").value = cfg.capSz; document.getElementById("vCapSz").textContent = cfg.capSz.toFixed(2) + "x"; document.getElementById("rClkCapSz").value = cfg.clkCapSz || cfg.capSz || 1; document.getElementById("vClkCapSz").textContent = (cfg.clkCapSz || cfg.capSz || 1).toFixed(2) + "x";
   document.getElementById("cCapRot").checked = cfg.capRot;
     document.getElementById("rOpacity").value = cfg.opacity || 1.0;
   document.getElementById("vOpacity").textContent = Math.round((cfg.opacity || 1.0) * 100) + "%";
@@ -214,22 +233,32 @@ function bind(id, key, isNum, isBool) {
 }
 bind("sFont","font",false,false); bind("rArcW","arcW",true,false); bind("rTrkOp","trkOp",true,false); bind("rGlow","glow",true,false); bind("rCapSz","capSz",true,false); bind("cCapRot","capRot",false,true);
 const presets = {
+  signature: { dial:18, bezel:0, font:"Segoe UI", arcW:4.5, trkOp:0.32, glow:12, colHr:"#38bdf8", colMin:"#ec4899", colSec:"#2dd4bf", colHero:"#38bdf8", colCpu:"#2dd4bf", colRam:"#ec4899", colBat:"#f59e0b", colTemp:"#fbbf24", colNet:"#38bdf8", colDisk:"#f43f5e" },
   default: { dial:0, bezel:0, font:"Segoe UI", arcW:4, trkOp:0.28, glow:10, colHr:"#38bdf8", colMin:"#818cf8", colSec:"#34d399", colHero:"#4ade80", colCpu:"#f43f5e", colRam:"#a855f7", colBat:"#22c55e", colTemp:"#f97316", colNet:"#06b6d4", colDisk:"#eab308" },
   bugatti: { dial:1, bezel:0, font:"Trebuchet MS", arcW:4.5, trkOp:0.32, glow:14, colHr:"#f97316", colMin:"#fb923c", colSec:"#facc15", colHero:"#ff6b00", colCpu:"#ef4444", colRam:"#f97316", colBat:"#eab308", colTemp:"#dc2626", colNet:"#38bdf8", colDisk:"#a8a29e" },
   cyber:   { dial:4, bezel:3, font:"Consolas", arcW:5, trkOp:0.35, glow:18, colHr:"#06b6d4", colMin:"#ec4899", colSec:"#facc15", colHero:"#f472b6", colCpu:"#ec4899", colRam:"#8b5cf6", colBat:"#22d3ee", colTemp:"#f59e0b", colNet:"#38bdf8", colDisk:"#a3e635" },
   matrix:  { dial:2, bezel:1, font:"Cascadia Code", arcW:3.5, trkOp:0.45, glow:16, colHr:"#22c55e", colMin:"#4ade80", colSec:"#86efac", colHero:"#22c55e", colCpu:"#16a34a", colRam:"#22c55e", colBat:"#4ade80", colTemp:"#84cc16", colNet:"#10b981", colDisk:"#a3e635" },
   mono:    { dial:5, bezel:2, font:"Segoe UI", arcW:3, trkOp:0.20, glow:6, colHr:"#f8fafc", colMin:"#cbd5e1", colSec:"#94a3b8", colHero:"#ffffff", colCpu:"#e2e8f0", colRam:"#cbd5e1", colBat:"#94a3b8", colTemp:"#64748b", colNet:"#f1f5f9", colDisk:"#475569" },
-  swiss: { c1: "#ffffff", c2: "#e63946", c3: "#2a9d8f", text: "#ffffff", bg: "#0d0f12", track: "swiss" },
-  daytona: { c1: "#00c875", c2: "#f5c451", c3: "#e8fff4", text: "#f4fbf7", bg: "#07140e", track: "tachymeter" },
-  ferrari: { c1: "#ff1e27", c2: "#ffd000", c3: "#ff7b54", text: "#fff5f5", bg: "#140708", track: "tachymeter" },
-  martini: { c1: "#00b4ff", c2: "#ff2a4b", c3: "#3a86ff", text: "#f2f8ff", bg: "#08101c", track: "altimeter" },
-  aurora: { c1: "#00f5d4", c2: "#9b5de5", c3: "#00bbf9", text: "#effdfa", bg: "#071318", track: "eclipse" },
-  stealthgold: { c1: "#e5a93c", c2: "#f3d299", c3: "#b87d28", text: "#fbf6ec", bg: "#0c0b09", track: "compass" },
-  tokyosunset: { c1: "#ff2e93", c2: "#ff9e00", c3: "#8338ec", text: "#fff0f7", bg: "#130714", track: "orbital" }
+  swiss: { dial:3, bezel:1, font:"Trebuchet MS", arcW:4, trkOp:0.28, glow:10, colHr:"#e63946", colMin:"#ffffff", colSec:"#2a9d8f", colHero:"#ffffff", colCpu:"#e63946", colRam:"#f1faee", colBat:"#2a9d8f", colTemp:"#f4a261", colNet:"#457b9d", colDisk:"#a8dadc" },
+  daytona: { dial:7, bezel:0, font:"Segoe UI", arcW:4.5, trkOp:0.30, glow:12, colHr:"#00c875", colMin:"#f5c451", colSec:"#e8fff4", colHero:"#f4fbf7", colCpu:"#00c875", colRam:"#f5c451", colBat:"#2ec4b6", colTemp:"#ff9f1c", colNet:"#38bdf8", colDisk:"#a855f7" },
+  ferrari: { dial:7, bezel:1, font:"Trebuchet MS", arcW:4.5, trkOp:0.32, glow:14, colHr:"#ff1e27", colMin:"#ffd000", colSec:"#ff7b54", colHero:"#fff5f5", colCpu:"#ff1e27", colRam:"#ffd000", colBat:"#22c55e", colTemp:"#ff5722", colNet:"#38bdf8", colDisk:"#f472b6" },
+  martini: { dial:6, bezel:0, font:"Segoe UI", arcW:4, trkOp:0.30, glow:12, colHr:"#00b4ff", colMin:"#ff2a4b", colSec:"#3a86ff", colHero:"#f2f8ff", colCpu:"#00b4ff", colRam:"#3a86ff", colBat:"#10b981", colTemp:"#ff2a4b", colNet:"#38bdf8", colDisk:"#818cf8" },
+  aurora: { dial:11, bezel:2, font:"Segoe UI", arcW:4, trkOp:0.30, glow:15, colHr:"#00f5d4", colMin:"#9b5de5", colSec:"#00bbf9", colHero:"#effdfa", colCpu:"#00f5d4", colRam:"#9b5de5", colBat:"#22c55e", colTemp:"#f15bb5", colNet:"#00bbf9", colDisk:"#fee440" },
+  stealthgold: { dial:9, bezel:1, font:"Georgia", arcW:4, trkOp:0.28, glow:11, colHr:"#e5a93c", colMin:"#f3d299", colSec:"#b87d28", colHero:"#fbf6ec", colCpu:"#e5a93c", colRam:"#f3d299", colBat:"#34d399", colTemp:"#f97316", colNet:"#60a5fa", colDisk:"#c084fc" },
+  tokyosunset: { dial:8, bezel:3, font:"Consolas", arcW:4.5, trkOp:0.32, glow:16, colHr:"#ff2e93", colMin:"#ff9e00", colSec:"#8338ec", colHero:"#fff0f7", colCpu:"#ff2e93", colRam:"#ff9e00", colBat:"#00f5d4", colTemp:"#ff5400", colNet:"#3a86ff", colDisk:"#8338ec" },
+  speedmaster: { dial:7, bezel:0, font:"Trebuchet MS", arcW:4, trkOp:0.32, glow:10, colHr:"#f8fafc", colMin:"#fbbf24", colSec:"#ef4444", colHero:"#f8fafc", colCpu:"#f8fafc", colRam:"#fbbf24", colBat:"#22c55e", colTemp:"#ef4444", colNet:"#94a3b8", colDisk:"#cbd5e1" },
+  mclaren: { dial:15, bezel:3, font:"Segoe UI", arcW:4.5, trkOp:0.32, glow:14, colHr:"#ff6b00", colMin:"#38bdf8", colSec:"#f8fafc", colHero:"#fff7ed", colCpu:"#ff6b00", colRam:"#38bdf8", colBat:"#10b981", colTemp:"#f43f5e", colNet:"#0ea5e9", colDisk:"#fb923c" },
+  royaloak: { dial:17, bezel:1, font:"Georgia", arcW:4, trkOp:0.30, glow:12, colHr:"#3b82f6", colMin:"#cbd5e1", colSec:"#fbbf24", colHero:"#eff6ff", colCpu:"#3b82f6", colRam:"#cbd5e1", colBat:"#34d399", colTemp:"#f59e0b", colNet:"#60a5fa", colDisk:"#e2e8f0" },
+  lambo: { dial:12, bezel:3, font:"Consolas", arcW:4.5, trkOp:0.32, glow:15, colHr:"#84cc16", colMin:"#fde047", colSec:"#22c55e", colHero:"#f7fee7", colCpu:"#84cc16", colRam:"#fde047", colBat:"#10b981", colTemp:"#f97316", colNet:"#38bdf8", colDisk:"#a3e635" },
+  samurai: { dial:16, bezel:2, font:"Consolas", arcW:4.5, trkOp:0.34, glow:16, colHr:"#f43f5e", colMin:"#22d3ee", colSec:"#e879f9", colHero:"#fff1f2", colCpu:"#f43f5e", colRam:"#22d3ee", colBat:"#34d399", colTemp:"#fb7185", colNet:"#38bdf8", colDisk:"#e879f9" },
+  apollo: { dial:13, bezel:0, font:"Cascadia Code", arcW:4, trkOp:0.30, glow:12, colHr:"#fb923c", colMin:"#e2e8f0", colSec:"#2dd4bf", colHero:"#fff7ed", colCpu:"#fb923c", colRam:"#e2e8f0", colBat:"#2dd4bf", colTemp:"#f87171", colNet:"#38bdf8", colDisk:"#fdba74" }
 };
 document.getElementById("sPreset").addEventListener("change", e => {
   if (!presets[e.target.value]) return;
   Object.assign(cfg, presets[e.target.value]);
+    if (e.target.value === "signature") {
+      cfg.colDate = "#f59e0b"; cfg.colDay = "#fbbf24";
+    }
   saveCfg(); syncUI();
 });
 document.getElementById("btnLock").addEventListener("click", () => { applyLockUI(true); postHost({ type: "setLock", locked: true }); });
@@ -418,6 +447,231 @@ function drawTrack(x, y, r, startA, sweepA, color, style, maxVal, rotOffset, hid
   const steps = maxVal || 12;
   ctx.strokeStyle = color; ctx.fillStyle = color;
 
+  if (style === 6) {
+    // 6: Aviation Altimeter (twin instrument rails + bold 30-deg ticks)
+    ctx.globalAlpha = cfg.trkOp; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(x, y, r - 6, a0, a1, sweepA < 0); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, r + 6, a0, a1, sweepA < 0); ctx.stroke();
+    const n = steps * 2;
+    for (let i = 0; i <= n; i++) {
+      const a = a0 + sweepA * (i / n);
+      const maj = i % 2 === 0;
+      ctx.globalAlpha = maj ? Math.min(1, cfg.trkOp * 2.1) : cfg.trkOp * 0.9;
+      ctx.lineWidth = maj ? 2.2 : 1;
+      const d = maj ? 6 : 3;
+      ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * (r - d), y + Math.sin(a) * (r - d));
+      ctx.lineTo(x + Math.cos(a) * (r + d), y + Math.sin(a) * (r + d)); ctx.stroke();
+    }
+    ctx.restore(); return;
+  }
+  if (style === 7) {
+    // 7: Tachymeter Chrono (logarithmic racing bezel ticks)
+    const n = 60;
+    for (let i = 0; i <= n; i++) {
+      const t = Math.pow(i / n, 0.84);
+      const a = a0 + sweepA * t;
+      const maj = i % 5 === 0;
+      ctx.globalAlpha = maj ? Math.min(1, cfg.trkOp * 2.2) : cfg.trkOp * 0.85;
+      ctx.lineWidth = maj ? 2.1 : 1;
+      const d = maj ? 6.5 : 3;
+      ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * (r - d), y + Math.sin(a) * (r - d));
+      ctx.lineTo(x + Math.cos(a) * (r + d), y + Math.sin(a) * (r + d)); ctx.stroke();
+    }
+    ctx.restore(); return;
+  }
+  if (style === 8) {
+    // 8: Orbital Segmented (laser-cut reactor arc blocks)
+    const segs = 16, gap = 0.035, segSpan = sweepA / segs;
+    ctx.lineWidth = 7; ctx.lineCap = "butt";
+    for (let i = 0; i < segs; i++) {
+      const s0 = a0 + i * segSpan + Math.sign(sweepA) * gap;
+      const s1 = a0 + (i + 1) * segSpan - Math.sign(sweepA) * gap;
+      ctx.globalAlpha = i % 4 === 0 ? Math.min(1, cfg.trkOp * 1.9) : cfg.trkOp * 0.9;
+      ctx.beginPath(); ctx.arc(x, y, r, s0, s1, sweepA < 0); ctx.stroke();
+    }
+    ctx.restore(); return;
+  }
+  if (style === 9) {
+    // 9: Nautical Compass (degree rose with cardinal spikes)
+    const n = 48;
+    for (let i = 0; i <= n; i++) {
+      const a = a0 + sweepA * (i / n);
+      const card = i % 12 === 0, inter = i % 6 === 0;
+      ctx.globalAlpha = card ? Math.min(1, cfg.trkOp * 2.4) : (inter ? cfg.trkOp * 1.5 : cfg.trkOp * 0.8);
+      ctx.lineWidth = card ? 2.6 : (inter ? 1.6 : 1);
+      const d = card ? 8.5 : (inter ? 5 : 2.5);
+      ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * (r - d), y + Math.sin(a) * (r - d));
+      ctx.lineTo(x + Math.cos(a) * (r + d), y + Math.sin(a) * (r + d)); ctx.stroke();
+    }
+    ctx.restore(); return;
+  }
+  if (style === 10) {
+    // 10: Segmented Ledger (staggered dual-row flight computer dashes)
+    const n = 48;
+    ctx.lineWidth = 1.8;
+    for (let i = 0; i < n; i++) {
+      const a = a0 + sweepA * (i / n);
+      const rr = (i % 2 === 1) ? r + 3.8 : r - 3.8;
+      ctx.globalAlpha = (i % 4 === 0) ? Math.min(1, cfg.trkOp * 2) : cfg.trkOp;
+      ctx.beginPath(); ctx.arc(x, y, rr, a, a + sweepA / (n * 1.6), sweepA < 0); ctx.stroke();
+    }
+    ctx.restore(); return;
+  }
+  if (style === 18) {
+    // 18: Kronos Dot-Scale (Upload exact match: 60/12 dots on track + inward tangent-rotated 2-digit numerals)
+    const count = (maxVal === 60) ? 60 : ((maxVal === 12 || maxVal === 24) ? maxVal : 20);
+    const majStep = (count === 60) ? 5 : ((count === 24) ? 2 : ((count === 12) ? 1 : 5));
+    const showAllNums = (count === 60 || count === 12);
+    for (let i = 0; i < count; i++) {
+      const a = a0 + sweepA * (i / count);
+      const isMaj = (i % majStep === 0);
+      const px = x + Math.cos(a) * r;
+      const py = y + Math.sin(a) * r;
+
+      // Dot directly on the ring radius (larger + bright every 5th/major, smaller + muted on single steps)
+      ctx.globalAlpha = isMaj ? Math.min(1, cfg.trkOp * 3.1) : Math.min(0.65, cfg.trkOp * 1.45);
+      ctx.beginPath();
+      ctx.arc(px, py, isMaj ? 2.7 : 1.55, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Inward tangent-rotated 2-digit numbers (01..12 for hours, 00..59 for min/sec)
+      if (!hideNums && (showAllNums || isMaj)) {
+        let numVal = i;
+        if (count === 12) numVal = (i === 0) ? 12 : i;
+        const label = String(numVal).padStart(2, "0");
+                const nr = r - 15;
+        const nx = x + Math.cos(a) * nr;
+        const ny = y + Math.sin(a) * nr;
+
+        ctx.save();
+        ctx.translate(nx, ny);
+        let rot = a + Math.PI / 2;
+        if (Math.sin(a) > 0.15) rot += Math.PI;
+        ctx.rotate(rot);
+        ctx.font = `${isMaj ? "800" : "700"} ${isMaj ? "10px" : "8.8px"} ${cfg.font}, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        // Crisp dark outline halo behind numerals so they pop cleanly off dark wallpapers & tracks
+        ctx.globalAlpha = 0.85;
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = "rgba(8, 11, 16, 0.92)";
+        ctx.strokeText(label, 0, 0);
+        // High-contrast foreground numeral
+        ctx.globalAlpha = isMaj ? 1.0 : 0.85;
+        ctx.fillText(label, 0, 0);
+        ctx.restore();
+      }
+    }
+    ctx.restore(); return;
+  }
+  if (style === 12) {
+    // 12: Tourbillon Gear (mechanical escapement gear teeth)
+    const teeth = 36, step = sweepA / teeth;
+    ctx.lineWidth = 2.2; ctx.lineCap = "butt";
+    for (let i = 0; i < teeth; i++) {
+      const t0 = a0 + i * step, tMid = t0 + step * 0.5, t1 = t0 + step;
+      const rOut = r + 4.5, rIn = r - 4.5;
+      ctx.globalAlpha = i % 3 === 0 ? Math.min(1, cfg.trkOp * 2.1) : cfg.trkOp * 1.1;
+      ctx.beginPath();
+      ctx.moveTo(x + Math.cos(t0) * rIn, y + Math.sin(t0) * rIn);
+      ctx.lineTo(x + Math.cos(t0) * rOut, y + Math.sin(t0) * rOut);
+      ctx.lineTo(x + Math.cos(tMid) * rOut, y + Math.sin(tMid) * rOut);
+      ctx.lineTo(x + Math.cos(tMid) * rIn, y + Math.sin(tMid) * rIn);
+      ctx.lineTo(x + Math.cos(t1) * rIn, y + Math.sin(t1) * rIn);
+      ctx.stroke();
+    }
+    ctx.restore(); return;
+  }
+  if (style === 13) {
+    // 13: Sonar Pulse (triple radar range rings + crosshairs)
+    for (const dr of [-7, 0, 7]) {
+      ctx.globalAlpha = dr === 0 ? Math.min(1, cfg.trkOp * 1.5) : cfg.trkOp * 0.75;
+      ctx.lineWidth = dr === 0 ? 1.6 : 0.9;
+      ctx.beginPath(); ctx.arc(x, y, r + dr, a0, a1, sweepA < 0); ctx.stroke();
+    }
+    for (let i = 0; i <= 8; i++) {
+      const a = a0 + sweepA * (i / 8);
+      ctx.globalAlpha = i % 2 === 0 ? Math.min(1, cfg.trkOp * 2.2) : cfg.trkOp;
+      ctx.lineWidth = i % 2 === 0 ? 2 : 1;
+      ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * (r - 9), y + Math.sin(a) * (r - 9));
+      ctx.lineTo(x + Math.cos(a) * (r + 9), y + Math.sin(a) * (r + 9)); ctx.stroke();
+    }
+    ctx.restore(); return;
+  }
+  if (style === 14) {
+    // 14: Breguet Numerals (Roman hour markers + diamond lozenges)
+    const romans = ["XII","I","II","III","IV","V","VI","VII","VIII","IX","X","XI"];
+    ctx.globalAlpha = cfg.trkOp; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(x, y, r, a0, a1, sweepA < 0); ctx.stroke();
+    for (let i = 0; i < 12; i++) {
+      const a = a0 + sweepA * (i / 12);
+      const card = i % 3 === 0;
+      ctx.globalAlpha = card ? Math.min(1, cfg.trkOp * 2.5) : cfg.trkOp * 1.5;
+      if (!hideNums && card) {
+        ctx.font = `700 8.5px Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(romans[i], x + Math.cos(a) * (r + 12), y + Math.sin(a) * (r + 12));
+      } else {
+        ctx.beginPath(); ctx.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, card ? 3 : 1.8, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore(); return;
+  }
+  if (style === 15) {
+    // 15: Carbon Weave (angled motorsport chevron ticks)
+    const n = 48; ctx.lineWidth = 2;
+    for (let i = 0; i <= n; i++) {
+      const a = a0 + sweepA * (i / n);
+      const tilt = (i % 2 === 0) ? 0.08 : -0.08;
+      ctx.globalAlpha = i % 4 === 0 ? Math.min(1, cfg.trkOp * 2) : cfg.trkOp * 0.95;
+      ctx.beginPath();
+      ctx.moveTo(x + Math.cos(a - tilt) * (r - 5), y + Math.sin(a - tilt) * (r - 5));
+      ctx.lineTo(x + Math.cos(a + tilt) * (r + 5), y + Math.sin(a + tilt) * (r + 5));
+      ctx.stroke();
+    }
+    ctx.restore(); return;
+  }
+  if (style === 16) {
+    // 16: Binary Matrix (digital telemetry dot + bar clusters)
+    const n = 32;
+    for (let i = 0; i < n; i++) {
+      const a = a0 + sweepA * (i / n);
+      ctx.globalAlpha = i % 4 === 0 ? Math.min(1, cfg.trkOp * 2.2) : cfg.trkOp * 1.1;
+      if (i % 3 === 0) {
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * (r - 5), y + Math.sin(a) * (r - 5));
+        ctx.lineTo(x + Math.cos(a) * (r + 5), y + Math.sin(a) * (r + 5)); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(x + Math.cos(a) * (r - 3), y + Math.sin(a) * (r - 3), 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x + Math.cos(a) * (r + 3), y + Math.sin(a) * (r + 3), 1.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore(); return;
+  }
+  if (style === 17) {
+    // 17: Sunburst Guilloche (fine radiating sunray lines + bezel ring)
+    ctx.globalAlpha = cfg.trkOp * 1.4; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(x, y, r + 6, a0, a1, sweepA < 0); ctx.stroke();
+    const n = 90; ctx.lineWidth = 0.9;
+    for (let i = 0; i <= n; i++) {
+      const a = a0 + sweepA * (i / n);
+      ctx.globalAlpha = i % 5 === 0 ? Math.min(1, cfg.trkOp * 1.8) : cfg.trkOp * 0.65;
+      ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * (r - 7), y + Math.sin(a) * (r - 7));
+      ctx.lineTo(x + Math.cos(a) * (r + 6), y + Math.sin(a) * (r + 6)); ctx.stroke();
+    }
+    ctx.restore(); return;
+  }
+  if (style === 11) {
+    // 11: Eclipse Halo (luminous wide band + cardinal solstice pips)
+    ctx.globalAlpha = cfg.trkOp * 0.55; ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.arc(x, y, r, a0, a1, sweepA < 0); ctx.stroke();
+    ctx.globalAlpha = Math.min(1, cfg.trkOp * 1.6); ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.arc(x, y, r, a0, a1, sweepA < 0); ctx.stroke();
+    for (let i = 0; i <= 4; i++) {
+      const a = a0 + sweepA * (i / 4);
+      ctx.beginPath(); ctx.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, 3, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore(); return;
+  }
   if (style === 5) {
     // 5: Solid Arc (sleek thick uninterrupted band, no ticks/numbers)
     ctx.globalAlpha = cfg.trkOp; ctx.lineWidth = 6; ctx.lineCap = "round";
@@ -526,7 +780,7 @@ function drawTrack(x, y, r, startA, sweepA, color, style, maxVal, rotOffset, hid
 
 function drawCapsule(x, y, text, color, bezel, isClock, angleRad) {
   ctx.save();
-  const sc = cfg.capSz || 1.0;
+  const sc = isClock ? (cfg.clkCapSz || cfg.capSz || 1.0) : (cfg.capSz || 1.0);
   ctx.translate(x, y);
   if (cfg.capRot && typeof angleRad === "number") {
     let rot = angleRad + Math.PI / 2;
@@ -754,6 +1008,11 @@ function render() {
 
 
 saveCfg();
+document.getElementById("rClkCapSz")?.addEventListener("input", (e) => {
+  cfg.clkCapSz = parseFloat(e.target.value);
+  document.getElementById("vClkCapSz").textContent = cfg.clkCapSz.toFixed(2) + "x";
+  saveCfg();
+});
 syncUI(); requestAnimationFrame(render);
 </script>
 </body>
