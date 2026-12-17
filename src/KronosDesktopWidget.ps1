@@ -100,6 +100,32 @@ $tray.ContextMenuStrip = $menu
 
 $wv.add_CoreWebView2InitializationCompleted({
     $uri = (New-Object System.Uri((Join-Path $src "index.html"))).AbsoluteUri
+    $wv.CoreWebView2.Add_WebMessageReceived({
+    param($s, $e)
+    $cmd = $e.TryGetWebMessageAsString() | ConvertFrom-Json
+    $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle
+    $lnkPath = Join-Path ([Environment]::GetFolderPath("Startup")) "Kronos Pro Widget.lnk"
+    if ($cmd.type -eq "setLock") {
+        $ex = [KronosWin32]::GetWindowLong($hwnd, -20)
+        if ($cmd.locked) { [KronosWin32]::SetWindowLong($hwnd, -20, ($ex -bor 0x20)) | Out-Null }
+        else { [KronosWin32]::SetWindowLong($hwnd, -20, ($ex -band (-bnot 0x20))) | Out-Null }
+    } elseif ($cmd.type -eq "setOpacity") {
+        $win.Opacity = [double]$cmd.value } elseif ($cmd.type -eq "setStartup") {
+        if ($cmd.enabled) {
+            $ws = New-Object -ComObject WScript.Shell
+            $sc = $ws.CreateShortcut($lnkPath)
+            $sc.TargetPath = "powershell.exe"
+            $sc.Arguments = "-NoProfile -Sta -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`""
+            $sc.WorkingDirectory = $PSScriptRoot
+            $sc.Save()
+        } elseif (Test-Path $lnkPath) {
+            Remove-Item $lnkPath -Force
+        }
+    } elseif ($cmd.type -eq "queryStartup") {
+        $exists = (Test-Path $lnkPath).ToString().ToLower()
+        $wv.CoreWebView2.PostWebMessageAsString("{`"type`":`"startupState`",`"enabled`":$exists}")
+    }
+})
     $wv.CoreWebView2.Navigate($uri)
 })
 
@@ -159,33 +185,5 @@ $win.Add_SourceInitialized({
         return [IntPtr]::Zero
     })
 })
-
-$wv.CoreWebView2.Add_WebMessageReceived({
-    param($s, $e)
-    $cmd = $e.TryGetWebMessageAsString() | ConvertFrom-Json
-    $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle
-    $lnkPath = Join-Path ([Environment]::GetFolderPath("Startup")) "Kronos Pro Widget.lnk"
-    if ($cmd.type -eq "setLock") {
-        $ex = [KronosWin32]::GetWindowLong($hwnd, -20)
-        if ($cmd.locked) { [KronosWin32]::SetWindowLong($hwnd, -20, ($ex -bor 0x20)) | Out-Null }
-        else { [KronosWin32]::SetWindowLong($hwnd, -20, ($ex -band (-bnot 0x20))) | Out-Null }
-    } elseif ($cmd.type -eq "setOpacity") {
-        $win.Opacity = [double]$cmd.value } elseif ($cmd.type -eq "setStartup") {
-        if ($cmd.enabled) {
-            $ws = New-Object -ComObject WScript.Shell
-            $sc = $ws.CreateShortcut($lnkPath)
-            $sc.TargetPath = "powershell.exe"
-            $sc.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`""
-            $sc.WorkingDirectory = $PSScriptRoot
-            $sc.Save()
-        } elseif (Test-Path $lnkPath) {
-            Remove-Item $lnkPath -Force
-        }
-    } elseif ($cmd.type -eq "queryStartup") {
-        $exists = (Test-Path $lnkPath).ToString().ToLower()
-        $wv.CoreWebView2.PostWebMessageAsString("{`"type`":`"startupState`",`"enabled`":$exists}")
-    }
-})
-
 
 $win.ShowDialog() | Out-Null
