@@ -466,7 +466,7 @@ $wv.add_CoreWebView2InitializationCompleted({
         try {
             $vFile = Join-Path $PSScriptRoot "version.txt"
             $localVer = if (Test-Path $vFile) { ([System.IO.File]::ReadAllText($vFile)).Trim() } else { "2.0.0" }
-            $u = "https://raw." + "githubusercontent" + ".com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src/version.txt?t=" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+            $u = "https://raw." + "githubusercontent" + ".com/Swasti-O/Kronos-Pro-Windows-Fixed/main/src/version.txt?t=" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
             $remoteVer = (Invoke-RestMethod -Uri $u -UseBasicParsing -TimeoutSec 8).ToString().Trim()
             $hasUpd = ($remoteVer -and $remoteVer -ne $localVer)
             $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onUpdateCheck && window._onUpdateCheck('$localVer','$remoteVer',$($hasUpd.ToString().ToLower()))")
@@ -478,7 +478,7 @@ $wv.add_CoreWebView2InitializationCompleted({
     }
     if ($raw -and $raw.Contains('"applyUpdate"')) {
         try {
-            $b = "https://raw." + "githubusercontent" + ".com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src"
+            $b = "https://raw." + "githubusercontent" + ".com/Swasti-O/Kronos-Pro-Windows-Fixed/main/src"
             $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
             $newHtml = (Invoke-RestMethod -Uri "$b/index.html?t=$ts" -UseBasicParsing -TimeoutSec 15).ToString()
             $newPs   = (Invoke-RestMethod -Uri "$b/KronosDesktopWidget.ps1?t=$ts" -UseBasicParsing -TimeoutSec 15).ToString()
