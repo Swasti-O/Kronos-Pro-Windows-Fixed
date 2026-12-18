@@ -68,6 +68,8 @@
   <div class="col"><div class="col-head"><span>Visualizer Neon Glow</span><span id="vAudioGlow">65%</span></div><input type="range" id="rAudioGlow" min="0" max="100" step="5" value="65"></div>
   <div class="row" style="font-weight:800;font-size:13px;"><span>Kronos Pro v3.1</span><button class="pill" id="btnCloseCfg" style="padding:2px 8px;">&#10005;</button></div>
       <div class="sec-title">Window &amp; Startup</div>
+  <div class="row"><span>Target Monitor</span><select id="sMonitor"><option value="0">Monitor 1 (Primary)</option></select></div>
+  <label class="row"><span>Pin to Desktop (Win+D Immune)</span><input type="checkbox" id="cPinDesk" checked></label>
   <label class="row"><span>Auto-Start on Windows Boot</span><input type="checkbox" id="cStartup"></label>
   <label class="row"><span>Click-Through Lock (Ctrl+Alt+L)</span><input type="checkbox" id="cLock"></label>
   <div class="col"><div class="col-head"><span>Widget Opacity</span><span id="vOpacity">100%</span></div><input type="range" id="rOpacity" min="0.25" max="1.00" step="0.05" value="1.00"></div>
@@ -1155,7 +1157,7 @@ syncUI(); requestAnimationFrame(render);
   window._kronosAudioBound = true;
   if (window.chrome && window.chrome.webview) {
     window.chrome.webview.addEventListener("message", function(e) {
-      if (typeof e.data === "string" && e.data.startsWith("MEDIA:")) { try { window._nowPlaying = JSON.parse(e.data.slice(6)); } catch {} return; } if (e.data === "PAUSE") { window._kronosPaused = true; return; } if (e.data === "RESUME") { window._kronosPaused = false; return; } if (typeof e.data === "string" && e.data.indexOf(",") > 0 && e.data[0] !== "{") {
+      if (typeof e.data === "string" && e.data.startsWith("MONITORS:")) { try { const ms = JSON.parse(e.data.slice(9)), sel = document.getElementById("sMonitor"); if (sel && ms.length) { sel.innerHTML = ms.map(m => `<option value="${m.idx}">${m.name} (${m.w}x${m.h})</option>`).join(""); if (cfg.monIdx !== undefined) sel.value = String(cfg.monIdx); } } catch {} return; } if (typeof e.data === "string" && e.data.startsWith("MEDIA:")) { try { window._nowPlaying = JSON.parse(e.data.slice(6)); } catch {} return; } if (e.data === "PAUSE") { window._kronosPaused = true; return; } if (e.data === "RESUME") { window._kronosPaused = false; return; } if (typeof e.data === "string" && e.data.indexOf(",") > 0 && e.data[0] !== "{") {
         const p = e.data.split(",");
         window._aL = parseFloat(p[0]) || 0;
         window._aR = parseFloat(p[1]) || 0;
@@ -1207,6 +1209,12 @@ syncUI(); requestAnimationFrame(render);
         e.preventDefault(); window.chrome?.webview?.postMessage(e.deltaY < 0 ? "VOL_UP" : "VOL_DOWN");
       }
     }, { passive: false });
+  })();
+  (function initMultiMonAndSnap(){
+    const sel = document.getElementById("sMonitor"), pin = document.getElementById("cPinDesk");
+    setTimeout(() => { window.chrome?.webview?.postMessage("GET_MONITORS"); if (cfg.monIdx > 0) window.chrome?.webview?.postMessage("MOVE_MON:" + cfg.monIdx); if (cfg.pinDesk === false) window.chrome?.webview?.postMessage("PIN_DESK:0"); }, 500);
+    if (sel) sel.onchange = () => { cfg.monIdx = parseInt(sel.value, 10) || 0; saveCfg(); window.chrome?.webview?.postMessage("MOVE_MON:" + cfg.monIdx); };
+    if (pin) { pin.checked = (cfg.pinDesk !== false); pin.onchange = () => { cfg.pinDesk = pin.checked; saveCfg(); window.chrome?.webview?.postMessage("PIN_DESK:" + (pin.checked ? "1" : "0")); }; }
   })();
 </script>
 </body>

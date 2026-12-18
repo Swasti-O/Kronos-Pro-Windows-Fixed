@@ -60,6 +60,15 @@ function Get-NowPlayingJson {
         return ('{"playing":' + ($isPlay.ToString().ToLower()) + ',"title":"' + $t + '","artist":"' + $a + '"}')
     } catch { return '{"playing":false}' }
 }
+Add-Type -AssemblyName System.Windows.Forms -ErrorAction SilentlyContinue
+$script:pinDesktop = $true
+function Send-MonitorsJson {
+    try {
+        $scrs = [System.Windows.Forms.Screen]::AllScreens; $arr = @()
+        for ($i = 0; $i -lt $scrs.Length; $i++) { $b = $scrs[$i].Bounds; $arr += ('{"idx":' + $i + ',"name":"Monitor ' + ($i+1) + ($(if($scrs[$i].Primary){' (Primary)'}else{''})) + '","x":' + $b.X + ',"y":' + $b.Y + ',"w":' + $b.Width + ',"h":' + $b.Height + '}') }
+        $wv.CoreWebView2.PostWebMessageAsString("MONITORS:[" + ($arr -join ",") + "]")
+    } catch {}
+}
 Add-Type -AssemblyName PresentationFramework
 Add-Type -AssemblyName PresentationCore
 Add-Type -AssemblyName WindowsBase
@@ -113,6 +122,15 @@ function Get-NowPlayingJson {
         $t = ($info.Title -replace '"','\"' -replace "`r|`n",' '); $a = ($info.Artist -replace '"','\"' -replace "`r|`n",' ')
         return ('{"playing":' + ($isPlay.ToString().ToLower()) + ',"title":"' + $t + '","artist":"' + $a + '"}')
     } catch { return '{"playing":false}' }
+}
+Add-Type -AssemblyName System.Windows.Forms -ErrorAction SilentlyContinue
+$script:pinDesktop = $true
+function Send-MonitorsJson {
+    try {
+        $scrs = [System.Windows.Forms.Screen]::AllScreens; $arr = @()
+        for ($i = 0; $i -lt $scrs.Length; $i++) { $b = $scrs[$i].Bounds; $arr += ('{"idx":' + $i + ',"name":"Monitor ' + ($i+1) + ($(if($scrs[$i].Primary){' (Primary)'}else{''})) + '","x":' + $b.X + ',"y":' + $b.Y + ',"w":' + $b.Width + ',"h":' + $b.Height + '}') }
+        $wv.CoreWebView2.PostWebMessageAsString("MONITORS:[" + ($arr -join ",") + "]")
+    } catch {}
 }
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
@@ -220,6 +238,7 @@ $wv.add_CoreWebView2InitializationCompleted({
         try {
             if ($wv -and $wv.CoreWebView2) {
                 if (-not $script:fsChk) { $script:fsChk = 0; $script:wasFs = $false }
+                if ($script:pinDesktop -and $win.WindowState -eq 'Minimized') { $win.WindowState = 'Normal' }
                 if (($script:fsChk++ % 20) -eq 0) {
                     $sw = [int][System.Windows.SystemParameters]::PrimaryScreenWidth; $sh = [int][System.Windows.SystemParameters]::PrimaryScreenHeight
                     $isFs = [KronosScreenCheck]::IsFullscreen($sw, $sh)
@@ -246,6 +265,9 @@ $wv.add_CoreWebView2InitializationCompleted({
     })
     $wv.CoreWebView2.Add_NavigationCompleted({ $audTimer.Start() }); $audTimer.Start()
     $wv.CoreWebView2.Add_WebMessageReceived({
+        if ($msg -like 'PIN_DESK:*') { $script:pinDesktop = ($msg.Split(':')[1] -eq '1'); return }
+        if ($msg -eq "GET_MONITORS") { Send-MonitorsJson; return }
+        if ($msg -like "MOVE_MON:*") { try { $idx = [int]($msg.Split(":")[1]); $scrs = [System.Windows.Forms.Screen]::AllScreens; if ($idx -ge 0 -and $idx -lt $scrs.Length) { $b = $scrs[$idx].Bounds; $win.Left = $b.X; $win.Top = $b.Y; $win.Width = $b.Width; $win.Height = $b.Height } } catch {}; return }
         if ($msg -eq "MEDIA_TOGGLE") { try { $s = $script:mediaMgr.GetCurrentSession(); if ($s) { $null = $s.TryTogglePlayPauseAsync() } } catch {}; return }
         if ($msg -eq "MEDIA_NEXT") { try { $s = $script:mediaMgr.GetCurrentSession(); if ($s) { $null = $s.TrySkipNextAsync() } } catch {}; return }
         if ($msg -eq "VOL_UP" -or $msg -eq "VOL_DOWN") { try { $wsh = New-Object -ComObject WScript.Shell; $wsh.SendKeys([char]$(if ($msg -eq "VOL_UP") { 175 } else { 174 })) } catch {}; return }
