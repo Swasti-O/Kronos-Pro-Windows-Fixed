@@ -1510,69 +1510,43 @@ syncUI(); requestAnimationFrame(render);
 (function initAutoUpdater(){
   const resetBtn = document.getElementById("btnReset");
   if (!resetBtn || document.getElementById("btnUpdate")) return;
-  const BASE = ["https://raw.", "githubusercontent", ".com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src"].join("");
-  let localVer = "2.0.0", remoteVer = "", updateReady = false;
-
+  let updateReady = false;
   const updBtn = document.createElement("button");
   updBtn.id = "btnUpdate"; updBtn.className = "pill";
   updBtn.style.cssText = "width:100%;margin-top:6px;text-align:center;justify-content:center;font-weight:600;";
   updBtn.textContent = "Checking for Updates...";
   resetBtn.parentElement.appendChild(updBtn);
 
-  const syncFooterVer = (v) => {
+  window._onUpdateCheck = (loc, rem, hasUpd) => {
     const f = Array.from(document.querySelectorAll("#drawer *")).find(el => el.children.length === 0 && /Kronos Pro v/i.test(el.textContent));
-    if (f) f.textContent = `Kronos Pro v${v}`;
-  };
-
-  const setEmeraldGlow = (on) => {
+    if (f) f.textContent = `Kronos Pro v${loc}`;
     const cfgBtn = Array.from(document.querySelectorAll("button")).find(b => /Settings/i.test(b.textContent));
-    if (!cfgBtn) return;
-    cfgBtn.style.borderColor = on ? "#10b981" : "";
-    cfgBtn.style.boxShadow = on ? "0 0 12px rgba(16,185,129,0.75)" : "";
-    cfgBtn.style.color = on ? "#6ee7b7" : "";
-  };
-
-  const checkGitHub = async () => {
-    try {
-      const ts = Date.now();
-      try { const lr = await fetch("./version.txt?t=" + ts, { cache: "no-store" }); if (lr.ok) localVer = (await lr.text()).trim(); } catch {}
-      syncFooterVer(localVer);
-      const rr = await fetch(`${BASE}/version.txt?t=${ts}`, { cache: "no-store" });
-      if (!rr.ok) throw new Error("HTTP " + rr.status);
-      remoteVer = (await rr.text()).trim();
-      updateReady = Boolean(remoteVer && remoteVer !== localVer);
-      if (updateReady) {
-        updBtn.textContent = `Update Available (v${remoteVer}) - Click to Install`;
-        updBtn.style.borderColor = "#10b981"; updBtn.style.background = "rgba(16,185,129,0.22)"; updBtn.style.color = "#6ee7b7";
-        setEmeraldGlow(true);
-      } else {
-        updBtn.textContent = `Up to Date (v${localVer})`;
-        updBtn.style.borderColor = ""; updBtn.style.background = ""; updBtn.style.color = "";
-        setEmeraldGlow(false);
-      }
-    } catch (e) {
-      updBtn.textContent = `Check for Updates (v${localVer})`;
+    updateReady = !!hasUpd;
+    if (hasUpd) {
+      updBtn.textContent = `Update Available (v${rem}) - Click to Install`;
+      updBtn.style.borderColor = "#10b981"; updBtn.style.background = "rgba(16,185,129,0.22)"; updBtn.style.color = "#6ee7b7";
+      if (cfgBtn) { cfgBtn.style.borderColor = "#10b981"; cfgBtn.style.boxShadow = "0 0 12px rgba(16,185,129,0.75)"; cfgBtn.style.color = "#6ee7b7"; }
+    } else if (rem.startsWith("err:")) {
+      updBtn.textContent = `Update Check (${rem.slice(0,28)})`;
+    } else {
+      updBtn.textContent = `Up to Date (v${loc})`;
+      updBtn.style.borderColor = ""; updBtn.style.background = ""; updBtn.style.color = "";
+      if (cfgBtn) { cfgBtn.style.borderColor = ""; cfgBtn.style.boxShadow = ""; cfgBtn.style.color = ""; }
     }
   };
 
-  updBtn.addEventListener("click", async (e) => {
+  updBtn.addEventListener("click", (e) => {
     e.preventDefault(); e.stopPropagation();
-    if (!updateReady) { updBtn.textContent = "Checking GitHub..."; await checkGitHub(); return; }
-    try {
+    if (updateReady) {
       updBtn.textContent = "Downloading & Restarting...";
-      const ts = Date.now();
-      const [html, ps, ver] = await Promise.all([
-        fetch(`${BASE}/index.html?t=${ts}`, { cache: "no-store" }).then(r => r.text()),
-        fetch(`${BASE}/KronosDesktopWidget.ps1?t=${ts}`, { cache: "no-store" }).then(r => r.text()),
-        fetch(`${BASE}/version.txt?t=${ts}`, { cache: "no-store" }).then(r => r.text())
-      ]);
-      window.chrome?.webview?.postMessage(JSON.stringify({ type: "saveUpdate", html, ps, ver }));
-    } catch (err) {
-      updBtn.textContent = "Update Failed - Retry";
+      window.chrome?.webview?.postMessage(JSON.stringify({ type: "applyUpdate" }));
+    } else {
+      updBtn.textContent = "Checking GitHub...";
+      window.chrome?.webview?.postMessage(JSON.stringify({ type: "checkUpdate" }));
     }
   });
 
-  setTimeout(checkGitHub, 1500);
+  setTimeout(() => window.chrome?.webview?.postMessage(JSON.stringify({ type: "checkUpdate" })), 1500);
 })();
 </script>
 </body></html>
