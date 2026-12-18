@@ -45,6 +45,21 @@ public class KronosFastAudio {
 "@
 }
 [System.Reflection.Assembly]::LoadFrom($dllPath) | Out-Null
+Add-Type -AssemblyName System.Runtime.WindowsRuntime -ErrorAction SilentlyContinue
+$null = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+$script:asTaskMethod = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]
+function Await-WinRT($op, $type) { $t = $script:asTaskMethod.MakeGenericMethod($type).Invoke($null, @($op)); $t.Wait(400) | Out-Null; return $t.Result }
+$script:mediaMgr = $null; try { $script:mediaMgr = Await-WinRT ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]) } catch {}
+function Get-NowPlayingJson {
+    try {
+        if (-not $script:mediaMgr) { return '{"playing":false}' }
+        $s = $script:mediaMgr.GetCurrentSession(); if (-not $s) { return '{"playing":false}' }
+        $pb = $s.GetPlaybackInfo(); $isPlay = ($pb -and $pb.PlaybackStatus -eq 'Playing')
+        $info = Await-WinRT ($s.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+        $t = ($info.Title -replace '"','\"' -replace "`r|`n",' '); $a = ($info.Artist -replace '"','\"' -replace "`r|`n",' ')
+        return ('{"playing":' + ($isPlay.ToString().ToLower()) + ',"title":"' + $t + '","artist":"' + $a + '"}')
+    } catch { return '{"playing":false}' }
+}
 Add-Type -AssemblyName PresentationFramework
 Add-Type -AssemblyName PresentationCore
 Add-Type -AssemblyName WindowsBase
@@ -84,6 +99,21 @@ public class KronosWin32 {
     [DllImport("user32.dll")] public static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 }
 "@
+Add-Type -AssemblyName System.Runtime.WindowsRuntime -ErrorAction SilentlyContinue
+$null = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+$script:asTaskMethod = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]
+function Await-WinRT($op, $type) { $t = $script:asTaskMethod.MakeGenericMethod($type).Invoke($null, @($op)); $t.Wait(400) | Out-Null; return $t.Result }
+$script:mediaMgr = $null; try { $script:mediaMgr = Await-WinRT ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]) } catch {}
+function Get-NowPlayingJson {
+    try {
+        if (-not $script:mediaMgr) { return '{"playing":false}' }
+        $s = $script:mediaMgr.GetCurrentSession(); if (-not $s) { return '{"playing":false}' }
+        $pb = $s.GetPlaybackInfo(); $isPlay = ($pb -and $pb.PlaybackStatus -eq 'Playing')
+        $info = Await-WinRT ($s.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+        $t = ($info.Title -replace '"','\"' -replace "`r|`n",' '); $a = ($info.Artist -replace '"','\"' -replace "`r|`n",' ')
+        return ('{"playing":' + ($isPlay.ToString().ToLower()) + ',"title":"' + $t + '","artist":"' + $a + '"}')
+    } catch { return '{"playing":false}' }
+}
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
 $src = $PSScriptRoot
@@ -196,6 +226,11 @@ $wv.add_CoreWebView2InitializationCompleted({
                     if ($isFs -ne $script:wasFs) { $script:wasFs = $isFs; $wv.CoreWebView2.PostWebMessageAsString($(if ($isFs) { "PAUSE" } else { "RESUME" })); if ($isFs) { $audTimer.Interval = [TimeSpan]::FromMilliseconds(1000) } }
                 }
                 if ($script:wasFs) { return }
+                if (-not $script:mTick) { $script:mTick = 0; $script:lastMedia = "" }
+                if (($script:mTick++ % 45) -eq 0) {
+                    $mj = Get-NowPlayingJson
+                    if ($mj -ne $script:lastMedia) { $script:lastMedia = $mj; $wv.CoreWebView2.PostWebMessageAsString("MEDIA:" + $mj) }
+                }
                 $val = [KronosFastAudio]::GetStereo()
                 if ($val -eq "0.000,0.000" -or $val -eq "0,0") {
                     if (-not $script:audSentZero) { $wv.CoreWebView2.PostWebMessageAsString("0,0"); $script:audSentZero = $true }
@@ -211,6 +246,9 @@ $wv.add_CoreWebView2InitializationCompleted({
     })
     $wv.CoreWebView2.Add_NavigationCompleted({ $audTimer.Start() }); $audTimer.Start()
     $wv.CoreWebView2.Add_WebMessageReceived({
+        if ($msg -eq "MEDIA_TOGGLE") { try { $s = $script:mediaMgr.GetCurrentSession(); if ($s) { $null = $s.TryTogglePlayPauseAsync() } } catch {}; return }
+        if ($msg -eq "MEDIA_NEXT") { try { $s = $script:mediaMgr.GetCurrentSession(); if ($s) { $null = $s.TrySkipNextAsync() } } catch {}; return }
+        if ($msg -eq "VOL_UP" -or $msg -eq "VOL_DOWN") { try { $wsh = New-Object -ComObject WScript.Shell; $wsh.SendKeys([char]$(if ($msg -eq "VOL_UP") { 175 } else { 174 })) } catch {}; return }
     param($s, $e)
     $cmd = $e.TryGetWebMessageAsString() | ConvertFrom-Json
     $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle

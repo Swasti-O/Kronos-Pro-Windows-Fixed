@@ -1155,7 +1155,7 @@ syncUI(); requestAnimationFrame(render);
   window._kronosAudioBound = true;
   if (window.chrome && window.chrome.webview) {
     window.chrome.webview.addEventListener("message", function(e) {
-      if (e.data === "PAUSE") { window._kronosPaused = true; return; } if (e.data === "RESUME") { window._kronosPaused = false; return; } if (typeof e.data === "string" && e.data.indexOf(",") > 0 && e.data[0] !== "{") {
+      if (typeof e.data === "string" && e.data.startsWith("MEDIA:")) { try { window._nowPlaying = JSON.parse(e.data.slice(6)); } catch {} return; } if (e.data === "PAUSE") { window._kronosPaused = true; return; } if (e.data === "RESUME") { window._kronosPaused = false; return; } if (typeof e.data === "string" && e.data.indexOf(",") > 0 && e.data[0] !== "{") {
         const p = e.data.split(",");
         window._aL = parseFloat(p[0]) || 0;
         window._aR = parseFloat(p[1]) || 0;
@@ -1180,6 +1180,33 @@ syncUI(); requestAnimationFrame(render);
     window.addEventListener("mousemove", (e) => { if(!drag) return; const nx = Math.max(8, Math.min(window.innerWidth - dr.offsetWidth - 8, e.clientX - ox)), ny = Math.max(8, Math.min(window.innerHeight - 60, e.clientY - oy)); dr.style.left = nx + "px"; dr.style.top = ny + "px"; dr.style.right = "auto"; dr.style.bottom = "auto"; cfg.drawerPos = { x: nx, y: ny }; });
     window.addEventListener("mouseup", () => { if(drag){ drag = false; bar.style.cursor = "grab"; saveCfg(); } });
     const rst = document.getElementById("bDrawerResetPos"); if(rst) rst.onclick = () => { delete cfg.drawerPos; dr.style.left = ""; dr.style.top = ""; dr.style.right = ""; dr.style.bottom = ""; saveCfg(); };
+  })();
+  (function initMediaHudAndTicker(){
+    const c = document.getElementById("c"); if(!c) return;
+    let clkTmr = null;
+    c.addEventListener("click", (e) => {
+      if (typeof widgetMode !== "undefined" && widgetMode !== "clock") return;
+      if (typeof layoutMode !== "undefined" && layoutMode) return;
+      const dx = e.clientX - (window.innerWidth/2 + (cfg.clkOff?.x||0)), dy = e.clientY - (window.innerHeight/2 + (cfg.clkOff?.y||0));
+      if (Math.hypot(dx, dy) < (window.innerWidth * cfg.clkDia * 0.42)) {
+        clearTimeout(clkTmr); clkTmr = setTimeout(() => { window.chrome?.webview?.postMessage("MEDIA_TOGGLE"); }, 220);
+      }
+    });
+    c.addEventListener("dblclick", (e) => {
+      if (typeof widgetMode !== "undefined" && widgetMode !== "clock") return;
+      const dx = e.clientX - (window.innerWidth/2 + (cfg.clkOff?.x||0)), dy = e.clientY - (window.innerHeight/2 + (cfg.clkOff?.y||0));
+      if (Math.hypot(dx, dy) < (window.innerWidth * cfg.clkDia * 0.42)) {
+        clearTimeout(clkTmr); window.chrome?.webview?.postMessage("MEDIA_NEXT");
+      }
+    });
+    c.addEventListener("wheel", (e) => {
+      if (typeof widgetMode !== "undefined" && widgetMode !== "clock") return;
+      if (typeof layoutMode !== "undefined" && layoutMode) return;
+      const dx = e.clientX - (window.innerWidth/2 + (cfg.clkOff?.x||0)), dy = e.clientY - (window.innerHeight/2 + (cfg.clkOff?.y||0));
+      if (Math.hypot(dx, dy) < (window.innerWidth * cfg.clkDia * 0.42)) {
+        e.preventDefault(); window.chrome?.webview?.postMessage(e.deltaY < 0 ? "VOL_UP" : "VOL_DOWN");
+      }
+    }, { passive: false });
   })();
 </script>
 </body>
