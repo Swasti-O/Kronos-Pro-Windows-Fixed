@@ -43,6 +43,20 @@
   <button class="pill" id="btnLock">&#128274; Lock</button><button class="pill" id="btnCfg">&#9881; Settings</button>
 </div>
 <div id="drawer">
+  <div id="drawerDragBar" style="position:sticky;top:-14px;z-index:20;margin:-14px -14px 10px -14px;padding:9px 12px;background:rgba(15,23,42,.96);border-bottom:1px solid rgba(255,255,255,.12);border-radius:14px 14px 0 0;cursor:grab;user-select:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
+      <span style="font-size:11px;font-weight:700;letter-spacing:.08em;color:#e2e8f0">✥ KRONOS SETTINGS <span style="opacity:.5;font-weight:400">(Drag to move)</span></span>
+      <button id="bDrawerResetPos" title="Reset Position" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#cbd5e1;border-radius:5px;padding:2px 6px;font-size:10px;cursor:pointer">Reset Pos</button>
+    </div>
+    <div id="drawerTabs" style="display:flex;flex-wrap:wrap;gap:4px">
+      <button class="dtab active" data-tab="viz" style="flex:1;min-width:58px;padding:4px 6px;border-radius:6px;border:1px solid rgba(56,189,248,.45);background:rgba(56,189,248,.22);color:#fff;font-size:10px;font-weight:600;cursor:pointer">🎵 Viz</button>
+      <button class="dtab" data-tab="dial" style="flex:1;min-width:58px;padding:4px 6px;border-radius:6px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#cbd5e1;font-size:10px;font-weight:600;cursor:pointer">🕰 Dial</button>
+      <button class="dtab" data-tab="geom" style="flex:1;min-width:58px;padding:4px 6px;border-radius:6px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#cbd5e1;font-size:10px;font-weight:600;cursor:pointer">📐 Layout</button>
+      <button class="dtab" data-tab="tel" style="flex:1;min-width:58px;padding:4px 6px;border-radius:6px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#cbd5e1;font-size:10px;font-weight:600;cursor:pointer">📊 Sensors</button>
+      <button class="dtab" data-tab="sys" style="flex:1;min-width:58px;padding:4px 6px;border-radius:6px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#cbd5e1;font-size:10px;font-weight:600;cursor:pointer">⚙ System</button>
+      <button class="dtab" data-tab="all" style="padding:4px 7px;border-radius:6px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#94a3b8;font-size:10px;cursor:pointer">All</button>
+    </div>
+  </div>
   <div class="sec-title">Audio Visualizer Ring</div>
   <label class="row"><span>Enable Audio Visualizer</span><input type="checkbox" id="cAudioViz" checked></label>
   <div class="row"><span>Visualizer Style</span><select id="sAudioStyle"><option value="prism">Prism Crown &amp; Light Beams</option><option value="vortex">Vortex Turbine Blades</option><option value="supernova">Starburst Supernova</option><option value="mandala">Harmonic Mandala Petals</option><option value="nebula">Nebula Spectrum &amp; Sparks</option><option value="aurora">Aurora Silk Ribbon</option><option value="plasma">Liquid Plasma Ripples</option><option value="shockwave">Shockwave Echo Rings</option><option value="ecg">Cyber ECG Electric Wave</option><option value="helix">Orbital Dual Helix</option><option value="bars">Radial Equalizer Bars</option><option value="mirror">Dual Mirror Pulse (In/Out)</option><option value="wave">Smooth Neon Waveform</option><option value="dots">Orbital LED Dot Matrix</option><option value="rays">Chrono Needle Rays</option><option value="halo">Solid Bass Aura Halo</option></select></div>
@@ -1148,6 +1162,25 @@ syncUI(); requestAnimationFrame(render);
       }
     });
   }
+  (function initDrawerTabsAndDrag(){
+    const dr = document.getElementById("drawer"), bar = document.getElementById("drawerDragBar"); if(!dr || !bar) return;
+    const catMap = { "Audio Visualizer Ring":"viz", "Theme Presets & Typography":"dial", "Dial & Bezel Style":"dial", "Colors & Glow":"dial", "Clock & Sensor Geometry":"geom", "Center Hub & Date":"geom", "System Telemetry Rings":"tel", "Window & Startup":"sys", "Profile Backup & Sharing":"sys" };
+    const kids = Array.from(dr.children).filter(el => el.id !== "drawerDragBar");
+    let curCat = "viz";
+    kids.forEach(el => { if(el.classList.contains("sec-title")) curCat = catMap[el.textContent.trim()] || "sys"; el.dataset.dcat = curCat; });
+    const setTab = (t) => {
+      document.querySelectorAll("#drawerTabs .dtab").forEach(b => { const on = b.dataset.tab === t; b.style.background = on ? "rgba(56,189,248,.22)" : "rgba(255,255,255,.06)"; b.style.borderColor = on ? "rgba(56,189,248,.45)" : "rgba(255,255,255,.12)"; b.style.color = on ? "#fff" : "#cbd5e1"; });
+      kids.forEach(el => { el.style.display = (t === "all" || el.dataset.dcat === t) ? "" : "none"; });
+    };
+    document.querySelectorAll("#drawerTabs .dtab").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+    setTab("viz");
+    if(cfg.drawerPos){ dr.style.left = cfg.drawerPos.x + "px"; dr.style.top = cfg.drawerPos.y + "px"; dr.style.right = "auto"; dr.style.bottom = "auto"; }
+    let drag = false, ox = 0, oy = 0;
+    bar.onmousedown = (e) => { if(e.target.tagName === "BUTTON") return; drag = true; bar.style.cursor = "grabbing"; const r = dr.getBoundingClientRect(); ox = e.clientX - r.left; oy = e.clientY - r.top; e.preventDefault(); };
+    window.addEventListener("mousemove", (e) => { if(!drag) return; const nx = Math.max(8, Math.min(window.innerWidth - dr.offsetWidth - 8, e.clientX - ox)), ny = Math.max(8, Math.min(window.innerHeight - 60, e.clientY - oy)); dr.style.left = nx + "px"; dr.style.top = ny + "px"; dr.style.right = "auto"; dr.style.bottom = "auto"; cfg.drawerPos = { x: nx, y: ny }; });
+    window.addEventListener("mouseup", () => { if(drag){ drag = false; bar.style.cursor = "grab"; saveCfg(); } });
+    const rst = document.getElementById("bDrawerResetPos"); if(rst) rst.onclick = () => { delete cfg.drawerPos; dr.style.left = ""; dr.style.top = ""; dr.style.right = ""; dr.style.bottom = ""; saveCfg(); };
+  })();
 </script>
 </body>
 </html>
