@@ -1141,7 +1141,7 @@ syncUI(); requestAnimationFrame(render);
   window._kronosAudioBound = true;
   if (window.chrome && window.chrome.webview) {
     window.chrome.webview.addEventListener("message", function(e) {
-      if (typeof e.data === "string" && e.data.indexOf(",") > 0 && e.data[0] !== "{") {
+      if (e.data === "PAUSE") { window._kronosPaused = true; return; } if (e.data === "RESUME") { window._kronosPaused = false; return; } if (typeof e.data === "string" && e.data.indexOf(",") > 0 && e.data[0] !== "{") {
         const p = e.data.split(",");
         window._aL = parseFloat(p[0]) || 0;
         window._aR = parseFloat(p[1]) || 0;

@@ -1,6 +1,23 @@
 Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
+public class KronosScreenCheck {
+    [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+    [DllImport("user32.dll")] static extern IntPtr GetDesktopWindow();
+    [DllImport("user32.dll")] static extern IntPtr GetShellWindow();
+    public static bool IsFullscreen(int sw, int sh) {
+        IntPtr fg = GetForegroundWindow();
+        if (fg == IntPtr.Zero || fg == GetDesktopWindow() || fg == GetShellWindow()) return false;
+        RECT r; if (!GetWindowRect(fg, out r)) return false;
+        return (r.Left <= 0 && r.Top <= 0 && (r.Right - r.Left) >= sw && (r.Bottom - r.Top) >= sh);
+    }
+}
+"@ -ErrorAction SilentlyContinue
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
 public class KronosFastAudio {
     [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MMDeviceEnumerator {}
     [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -172,6 +189,13 @@ $wv.add_CoreWebView2InitializationCompleted({
     $audTimer.Add_Tick({
         try {
             if ($wv -and $wv.CoreWebView2) {
+                if (-not $script:fsChk) { $script:fsChk = 0; $script:wasFs = $false }
+                if (($script:fsChk++ % 20) -eq 0) {
+                    $sw = [int][System.Windows.SystemParameters]::PrimaryScreenWidth; $sh = [int][System.Windows.SystemParameters]::PrimaryScreenHeight
+                    $isFs = [KronosScreenCheck]::IsFullscreen($sw, $sh)
+                    if ($isFs -ne $script:wasFs) { $script:wasFs = $isFs; $wv.CoreWebView2.PostWebMessageAsString($(if ($isFs) { "PAUSE" } else { "RESUME" })); if ($isFs) { $audTimer.Interval = [TimeSpan]::FromMilliseconds(1000) } }
+                }
+                if ($script:wasFs) { return }
                 $val = [KronosFastAudio]::GetStereo()
                 if ($val -eq "0.000,0.000" -or $val -eq "0,0") {
                     if (-not $script:audSentZero) { $wv.CoreWebView2.PostWebMessageAsString("0,0"); $script:audSentZero = $true }
