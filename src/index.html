@@ -1523,7 +1523,7 @@ syncUI(); requestAnimationFrame(render);
       updBtn.style.borderColor = "#10b981";
       updBtn.style.background = "rgba(16,185,129,0.22)";
       updBtn.style.color = "#6ee7b7";
-      const cfgBtn = document.getElementById("btncfg");
+      const cfgBtn = Array.from(document.querySelectorAll("#hud button, button")).find(b => /Settings/i.test(b.textContent));
       if (cfgBtn) { cfgBtn.style.borderColor = "#10b981"; cfgBtn.style.boxShadow = "0 0 10px rgba(16,185,129,0.55)"; }
     } else if (rem === "offline") {
       updBtn.textContent = `Check for Updates (v${loc})`;
