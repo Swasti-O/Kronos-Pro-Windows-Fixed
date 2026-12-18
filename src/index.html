@@ -25,7 +25,6 @@
   input[type="range"] { width: 100%; accent-color: #38bdf8; cursor: pointer; }
   input[type="checkbox"] { accent-color: #38bdf8; cursor: pointer; }
   .btn-reset { background: rgba(239,68,68,0.2); border: 1px solid rgba(239,68,68,0.5); color: #fca5a5; padding: 6px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; margin-top: 4px; }
-#drawer { z-index: 9999 !important; }
 </style>
 <style id="drawerScrollFix">
   #drawer { max-height: calc(100vh - 76px) !important; overflow-y: auto !important; overflow-x: hidden !important; overscroll-behavior: contain; }
@@ -33,7 +32,6 @@
   #drawer::-webkit-scrollbar-track { background: rgba(15,23,42,.35); border-radius: 6px; }
   #drawer::-webkit-scrollbar-thumb { background: rgba(148,163,184,.45); border-radius: 6px; }
   #drawer::-webkit-scrollbar-thumb:hover { background: rgba(56,189,248,.75); }
-#drawer { z-index: 9999 !important; }
 </style>
 </head>
 <body>
@@ -1677,4 +1675,5 @@ syncUI(); requestAnimationFrame(render);
   }, 350);
 })();
 </script>
+<script>(function(){const s=document.createElement("style");s.textContent="#drawer{z-index:99999!important;}";document.head.appendChild(s);})();</script>
 </body></html>
