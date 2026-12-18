@@ -1381,19 +1381,127 @@ syncUI(); requestAnimationFrame(render);
 })();
 </script>
 <script>
-(function polishNativeTabs(){
-  const dr = document.getElementById("drawer"), tabsBar = document.getElementById("drawerTabs");
+(function buildRingCentricSettings(){
+  const dr = document.getElementById("drawer"), dragBar = document.getElementById("drawerDragBar"), tabsBar = document.getElementById("drawerTabs");
   if (!dr || !tabsBar) return;
-  const cMp = document.getElementById("cMediaPill"), rSz = document.getElementById("rMediaSz"), rOp = document.getElementById("rMediaOp");
-  if (cMp && !document.getElementById("secMediaClean")) {
-    const box = document.createElement("div"); box.id = "secMediaClean"; box.dataset.tab = "viz"; dr.style.zIndex = "100"; const mp = document.getElementById("mediaPill"); if (mp) mp.style.zIndex = "20";
-    box.innerHTML = '<div class="sec-title">Media Controls Pill</div>';
-    [cMp.closest("label, .row"), rSz?.closest(".row, div"), rOp?.closest(".row, div")].forEach(el => { if (el) box.appendChild(el); });
-    const vizTitle = Array.from(dr.querySelectorAll(".sec-title")).find(t => /Visualizer/i.test(t.textContent));
-    if (vizTitle) vizTitle.parentNode.insertBefore(box, vizTitle);
+
+  // Helper: find the immediate control row inside #drawer for an element ID
+  const getRow = (id) => {
+    const el = document.getElementById(id);
+    if (!el) return null;
+    let cur = el;
+    while (cur && cur.parentElement && cur.parentElement !== dr && !cur.parentElement.classList.contains("set-card")) {
+      if (cur.classList.contains("row") || cur.tagName === "LABEL") return cur;
+      cur = cur.parentElement;
+    }
+    return cur && cur !== dr ? cur : el;
+  };
+
+  const spec = [
+    { cat: "style", title: "Theme Presets", ids: ["sPreset"] },
+    { cat: "style", title: "Master Colors & Glow", ids: ["colHr", "colMin", "colSec", "colHero", "rTrkOp", "rGlow"] },
+
+    { cat: "clock", title: "Clock Rings (Mechanics & Dial)", ids: ["cTriple", "c24h", "sDial", "sBezel", "cDialNums", "cRotDial", "cCcw", "cQuartz", "cDrag"] },
+    { cat: "clock", title: "Center Hub & Date", ids: ["cShowHero", "sDateFmt", "cShowDay", "cShowAmpm"] },
+    { cat: "clock", title: "Built-in Pomodoro & Stopwatch", ids: ["cPomoChime", "cPomoAuto", "pPhase", "pDec", "pInc", "pTog", "pRst", "swTog", "swLap", "swRst"] },
+
+    { cat: "layout", title: "Clock Rings Geometry", ids: ["rClkDia", "rClkSp", "rClkArc", "rRot", "rHero", "rDate"] },
+    { cat: "layout", title: "Sensor Rings Geometry", ids: ["rSenDia", "rSenSp", "rSenArc", "rSenRot", "cSenCcw"] },
+    { cat: "layout", title: "Visualizer Ring Geometry", ids: ["rAudioGap", "rAudioSize", "rAudioThick"] },
+    { cat: "layout", title: "Shared Ring & Capsule Scale", ids: ["rArcW", "rCapSz", "rFontSz", "cCapRot"] },
+
+    { cat: "media", title: "Media Controls Pill", ids: ["cMediaPill", "rMediaSz", "rMediaOp"] },
+    { cat: "media", title: "Visualizer Ring FX", ids: ["cAudioViz", "sAudioSty", "sAudioCol", "rAudioSens", "rAudioGlow"] },
+
+    { cat: "sys", title: "Sensor Rings (Telemetry Data & Colors)", ids: ["cSenNums", "sCpu", "colCpu", "sRam", "colRam", "sBat", "colBat", "sTemp", "colTemp", "sNet", "colNet", "sDisk", "colDisk"] },
+    { cat: "sys", title: "Window & Startup", ids: ["sMonitor", "cPinDesk", "cStartup", "cLock", "rOpacity"] },
+    { cat: "sys", title: "Profile Backup & Sharing", ids: ["btnExport", "btnImport", "btnReset"] }
+  ];
+
+  // Unwrap any legacy wrappers first so rows can move cleanly
+  Array.from(dr.querySelectorAll(".dsec, .set-card, #secMediaClean")).forEach(w => {
+    while (w.firstChild) w.parentNode.insertBefore(w.firstChild, w);
+    w.remove();
+  });
+  Array.from(dr.querySelectorAll(".sec-title")).forEach(t => t.remove());
+
+  const footer = Array.from(dr.children).find(el => /Kronos Pro/i.test(el.textContent));
+  const cards = [];
+
+  spec.forEach(s => {
+    const card = document.createElement("div");
+    card.className = "set-card";
+    card.dataset.cat = s.cat;
+    card.style.cssText = "background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:9px 10px;margin-bottom:9px;";
+    const hdr = document.createElement("div");
+    hdr.className = "sec-title";
+    hdr.textContent = s.title;
+    card.appendChild(hdr);
+
+    const seenRows = new Set();
+    s.ids.forEach(id => {
+      const r = getRow(id);
+      if (r && !seenRows.has(r)) {
+        seenRows.add(r);
+        r.style.display = "";
+        card.appendChild(r);
+      }
+    });
+    dr.appendChild(card);
+    cards.push(card);
+  });
+
+  const vizSel = Array.from(dr.querySelectorAll("select")).find(s => /Visualizer Style/i.test(s.parentElement?.textContent || ""));
+  if (vizSel && !vizSel.id) vizSel.id = "sVizStyDyn";
+  const styleCard = document.createElement("div");
+  styleCard.className = "set-card"; styleCard.dataset.cat = "style";
+  styleCard.style.cssText = "background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:9px 10px;margin-bottom:9px;";
+  styleCard.innerHTML = '<div class="sec-title">Ring & Visualizer Styles</div>';
+  ["sDial", "sBezel", vizSel?.id].forEach(id => { const r = id && getRow(id); if (r) { r.style.display = ""; styleCard.appendChild(r); } });
+  const firstStyle = cards.find(c => c.dataset.cat === "style");
+  if (firstStyle) firstStyle.after(styleCard);
+  cards.push(styleCard);
+  if (footer) dr.appendChild(footer);
+
+  // Instant search bar
+  let curCat = "style";
+  if (dragBar && !document.getElementById("cfgSearch")) {
+    const inp = document.createElement("input");
+    inp.id = "cfgSearch"; inp.type = "search"; inp.placeholder = "🔍 Filter settings (e.g. sparkle, sensor, opacity)...";
+    inp.style.cssText = "width:100%;box-sizing:border-box;margin-bottom:7px;padding:5px 9px;border-radius:7px;border:1px solid rgba(255,255,255,.15);background:rgba(15,23,42,.85);color:#f8fafc;font-size:11px;outline:none;";
+    dragBar.insertBefore(inp, tabsBar);
+    inp.addEventListener("input", () => {
+      const q = inp.value.trim().toLowerCase();
+      if (!q) { applyCat(curCat); return; }
+      cards.forEach(card => { card.style.display = card.textContent.toLowerCase().includes(q) ? "" : "none"; });
+    });
   }
-  const vizBtn = tabsBar.querySelector('[data-tab="viz"]');
-  if (vizBtn) vizBtn.innerHTML = "🎵 Audio & Media";
+
+  const cats = [
+    ["style", "🎨 Style"],
+    ["clock", "🕒 Clock & Hub"],
+    ["layout", "📐 Layout"],
+    ["media", "🎵 Media"],
+    ["sys", "⚙ System"],
+    ["all", "All"]
+  ];
+  tabsBar.innerHTML = cats.map(([k, lbl]) => `<button class="dtab" data-tab="${k}" style="flex:1;min-width:56px;padding:5px 6px;border-radius:6px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#cbd5e1;font-size:10px;font-weight:600;cursor:pointer">${lbl}</button>`).join("");
+
+  const applyCat = (tab) => {
+    curCat = tab;
+    tabsBar.querySelectorAll(".dtab").forEach(b => {
+      const on = b.dataset.tab === tab;
+      b.style.background = on ? "rgba(56,189,248,.24)" : "rgba(255,255,255,.06)";
+      b.style.borderColor = on ? "rgba(56,189,248,.55)" : "rgba(255,255,255,.14)";
+      b.style.color = on ? "#fff" : "#cbd5e1";
+    });
+    cards.forEach(c => { c.style.display = (tab === "all" || c.dataset.cat === tab) ? "" : "none"; });
+  };
+
+  tabsBar.querySelectorAll(".dtab").forEach(b => b.addEventListener("click", (e) => { e.stopPropagation(); applyCat(b.dataset.tab); }));
+  dr.style.zIndex = "100";
+  const mp = document.getElementById("mediaPill"); if (mp) mp.style.zIndex = "20";
+  applyCat("style");
 })();
 </script>
 </body></html>
