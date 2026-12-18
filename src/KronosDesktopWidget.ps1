@@ -632,7 +632,6 @@ $win.Add_SourceInitialized({
 })
 
 $win.ShowDialog() | Out-Null
-pb = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $win.Left = $dllDir = Join-Path $env:LOCALAPPDATA "KronosProWeb"; if (-not (Test-Path $dllDir)) { New-Item -ItemType Directory -Path $dllDir -Force | Out-Null }
 $dllPath = Join-Path $dllDir "KronosNativeHelpers_v1.dll"
 if (-not (Test-Path $dllPath)) {
     Add-Type -OutputAssembly $dllPath -TypeDefinition @"
