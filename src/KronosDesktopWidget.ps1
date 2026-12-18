@@ -1,4 +1,4 @@
-$dllDir = Join-Path $env:LOCALAPPDATA "KronosProWeb"; if (-not (Test-Path $dllDir)) { New-Item -ItemType Directory -Path $dllDir -Force | Out-Null }
+﻿$dllDir = Join-Path $env:LOCALAPPDATA "KronosProWeb"; if (-not (Test-Path $dllDir)) { New-Item -ItemType Directory -Path $dllDir -Force | Out-Null }
 $dllPath = Join-Path $dllDir "KronosNativeHelpers_v1.dll"
 if (-not (Test-Path $dllPath)) {
     Add-Type -OutputAssembly $dllPath -TypeDefinition @"
@@ -462,7 +462,27 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
                         $raw = $e.TryGetWebMessageAsString()
-        if ($raw -and $raw.Contains('"pickLogo"')) {
+            if ($raw -and $raw.Contains('"editTagline"')) {
+        if ($script:tagDlgOpen) { return }
+        $script:tagDlgOpen = $true
+        try {
+            $u = $raw | ConvertFrom-Json
+            $tIn = Join-Path $env:TEMP "k_tin.txt"; $tOut = Join-Path $env:TEMP "k_tout.txt"
+            $tPs = Join-Path $PSScriptRoot "kronos_tag_dlg.ps1"
+            if (-not (Test-Path $tPs)) { $tPs = Join-Path $env:TEMP "kronos_tag_dlg.ps1" }
+            [IO.File]::WriteAllText($tIn, [string]$u.cur, [Text.UTF8Encoding]::new($false))
+            if (Test-Path $tOut) { Remove-Item $tOut -Force }
+            if (Test-Path $tPs) {
+                $psi = New-Object System.Diagnostics.ProcessStartInfo("powershell.exe", "-NoProfile -Sta -ExecutionPolicy Bypass -File `"$tPs`" `"$tIn`" `"$tOut`""); $psi.CreateNoWindow = $true; $psi.UseShellExecute = $false; $proc = [System.Diagnostics.Process]::Start($psi); $proc.WaitForExit()
+                if (Test-Path $tOut) {
+                    $res = ([IO.File]::ReadAllText($tOut, [Text.UTF8Encoding]::new($false)) -replace '\|', ([char]0x2022)) -replace '\\','\\\\' -replace "'","\'"
+                    $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onTaglineEdited && window._onTaglineEdited('$res')")
+                }
+            }
+        } catch {} finally { $script:tagDlgOpen = $false }
+        return
+    }
+    if ($raw -and $raw.Contains('"pickLogo"')) {
         try {
             Add-Type -AssemblyName System.Windows.Forms
             Add-Type -AssemblyName System.Drawing
@@ -943,7 +963,27 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
                         $raw = $e.TryGetWebMessageAsString()
-        if ($raw -and $raw.Contains('"pickLogo"')) {
+            if ($raw -and $raw.Contains('"editTagline"')) {
+        if ($script:tagDlgOpen) { return }
+        $script:tagDlgOpen = $true
+        try {
+            $u = $raw | ConvertFrom-Json
+            $tIn = Join-Path $env:TEMP "k_tin.txt"; $tOut = Join-Path $env:TEMP "k_tout.txt"
+            $tPs = Join-Path $PSScriptRoot "kronos_tag_dlg.ps1"
+            if (-not (Test-Path $tPs)) { $tPs = Join-Path $env:TEMP "kronos_tag_dlg.ps1" }
+            [IO.File]::WriteAllText($tIn, [string]$u.cur, [Text.UTF8Encoding]::new($false))
+            if (Test-Path $tOut) { Remove-Item $tOut -Force }
+            if (Test-Path $tPs) {
+                $psi = New-Object System.Diagnostics.ProcessStartInfo("powershell.exe", "-NoProfile -Sta -ExecutionPolicy Bypass -File `"$tPs`" `"$tIn`" `"$tOut`""); $psi.CreateNoWindow = $true; $psi.UseShellExecute = $false; $proc = [System.Diagnostics.Process]::Start($psi); $proc.WaitForExit()
+                if (Test-Path $tOut) {
+                    $res = ([IO.File]::ReadAllText($tOut, [Text.UTF8Encoding]::new($false)) -replace '\|', ([char]0x2022)) -replace '\\','\\\\' -replace "'","\'"
+                    $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onTaglineEdited && window._onTaglineEdited('$res')")
+                }
+            }
+        } catch {} finally { $script:tagDlgOpen = $false }
+        return
+    }
+    if ($raw -and $raw.Contains('"pickLogo"')) {
         try {
             Add-Type -AssemblyName System.Windows.Forms
             Add-Type -AssemblyName System.Drawing
@@ -1426,7 +1466,27 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
                         $raw = $e.TryGetWebMessageAsString()
-        if ($raw -and $raw.Contains('"pickLogo"')) {
+            if ($raw -and $raw.Contains('"editTagline"')) {
+        if ($script:tagDlgOpen) { return }
+        $script:tagDlgOpen = $true
+        try {
+            $u = $raw | ConvertFrom-Json
+            $tIn = Join-Path $env:TEMP "k_tin.txt"; $tOut = Join-Path $env:TEMP "k_tout.txt"
+            $tPs = Join-Path $PSScriptRoot "kronos_tag_dlg.ps1"
+            if (-not (Test-Path $tPs)) { $tPs = Join-Path $env:TEMP "kronos_tag_dlg.ps1" }
+            [IO.File]::WriteAllText($tIn, [string]$u.cur, [Text.UTF8Encoding]::new($false))
+            if (Test-Path $tOut) { Remove-Item $tOut -Force }
+            if (Test-Path $tPs) {
+                $psi = New-Object System.Diagnostics.ProcessStartInfo("powershell.exe", "-NoProfile -Sta -ExecutionPolicy Bypass -File `"$tPs`" `"$tIn`" `"$tOut`""); $psi.CreateNoWindow = $true; $psi.UseShellExecute = $false; $proc = [System.Diagnostics.Process]::Start($psi); $proc.WaitForExit()
+                if (Test-Path $tOut) {
+                    $res = ([IO.File]::ReadAllText($tOut, [Text.UTF8Encoding]::new($false)) -replace '\|', ([char]0x2022)) -replace '\\','\\\\' -replace "'","\'"
+                    $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onTaglineEdited && window._onTaglineEdited('$res')")
+                }
+            }
+        } catch {} finally { $script:tagDlgOpen = $false }
+        return
+    }
+    if ($raw -and $raw.Contains('"pickLogo"')) {
         try {
             Add-Type -AssemblyName System.Windows.Forms
             Add-Type -AssemblyName System.Drawing
@@ -1909,7 +1969,27 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
                         $raw = $e.TryGetWebMessageAsString()
-        if ($raw -and $raw.Contains('"pickLogo"')) {
+            if ($raw -and $raw.Contains('"editTagline"')) {
+        if ($script:tagDlgOpen) { return }
+        $script:tagDlgOpen = $true
+        try {
+            $u = $raw | ConvertFrom-Json
+            $tIn = Join-Path $env:TEMP "k_tin.txt"; $tOut = Join-Path $env:TEMP "k_tout.txt"
+            $tPs = Join-Path $PSScriptRoot "kronos_tag_dlg.ps1"
+            if (-not (Test-Path $tPs)) { $tPs = Join-Path $env:TEMP "kronos_tag_dlg.ps1" }
+            [IO.File]::WriteAllText($tIn, [string]$u.cur, [Text.UTF8Encoding]::new($false))
+            if (Test-Path $tOut) { Remove-Item $tOut -Force }
+            if (Test-Path $tPs) {
+                $psi = New-Object System.Diagnostics.ProcessStartInfo("powershell.exe", "-NoProfile -Sta -ExecutionPolicy Bypass -File `"$tPs`" `"$tIn`" `"$tOut`""); $psi.CreateNoWindow = $true; $psi.UseShellExecute = $false; $proc = [System.Diagnostics.Process]::Start($psi); $proc.WaitForExit()
+                if (Test-Path $tOut) {
+                    $res = ([IO.File]::ReadAllText($tOut, [Text.UTF8Encoding]::new($false)) -replace '\|', ([char]0x2022)) -replace '\\','\\\\' -replace "'","\'"
+                    $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onTaglineEdited && window._onTaglineEdited('$res')")
+                }
+            }
+        } catch {} finally { $script:tagDlgOpen = $false }
+        return
+    }
+    if ($raw -and $raw.Contains('"pickLogo"')) {
         try {
             Add-Type -AssemblyName System.Windows.Forms
             Add-Type -AssemblyName System.Drawing
@@ -2392,7 +2472,27 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
                         $raw = $e.TryGetWebMessageAsString()
-        if ($raw -and $raw.Contains('"pickLogo"')) {
+            if ($raw -and $raw.Contains('"editTagline"')) {
+        if ($script:tagDlgOpen) { return }
+        $script:tagDlgOpen = $true
+        try {
+            $u = $raw | ConvertFrom-Json
+            $tIn = Join-Path $env:TEMP "k_tin.txt"; $tOut = Join-Path $env:TEMP "k_tout.txt"
+            $tPs = Join-Path $PSScriptRoot "kronos_tag_dlg.ps1"
+            if (-not (Test-Path $tPs)) { $tPs = Join-Path $env:TEMP "kronos_tag_dlg.ps1" }
+            [IO.File]::WriteAllText($tIn, [string]$u.cur, [Text.UTF8Encoding]::new($false))
+            if (Test-Path $tOut) { Remove-Item $tOut -Force }
+            if (Test-Path $tPs) {
+                $psi = New-Object System.Diagnostics.ProcessStartInfo("powershell.exe", "-NoProfile -Sta -ExecutionPolicy Bypass -File `"$tPs`" `"$tIn`" `"$tOut`""); $psi.CreateNoWindow = $true; $psi.UseShellExecute = $false; $proc = [System.Diagnostics.Process]::Start($psi); $proc.WaitForExit()
+                if (Test-Path $tOut) {
+                    $res = ([IO.File]::ReadAllText($tOut, [Text.UTF8Encoding]::new($false)) -replace '\|', ([char]0x2022)) -replace '\\','\\\\' -replace "'","\'"
+                    $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onTaglineEdited && window._onTaglineEdited('$res')")
+                }
+            }
+        } catch {} finally { $script:tagDlgOpen = $false }
+        return
+    }
+    if ($raw -and $raw.Contains('"pickLogo"')) {
         try {
             Add-Type -AssemblyName System.Windows.Forms
             Add-Type -AssemblyName System.Drawing
@@ -2700,7 +2800,27 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
                         $raw = $e.TryGetWebMessageAsString()
-        if ($raw -and $raw.Contains('"pickLogo"')) {
+            if ($raw -and $raw.Contains('"editTagline"')) {
+        if ($script:tagDlgOpen) { return }
+        $script:tagDlgOpen = $true
+        try {
+            $u = $raw | ConvertFrom-Json
+            $tIn = Join-Path $env:TEMP "k_tin.txt"; $tOut = Join-Path $env:TEMP "k_tout.txt"
+            $tPs = Join-Path $PSScriptRoot "kronos_tag_dlg.ps1"
+            if (-not (Test-Path $tPs)) { $tPs = Join-Path $env:TEMP "kronos_tag_dlg.ps1" }
+            [IO.File]::WriteAllText($tIn, [string]$u.cur, [Text.UTF8Encoding]::new($false))
+            if (Test-Path $tOut) { Remove-Item $tOut -Force }
+            if (Test-Path $tPs) {
+                $psi = New-Object System.Diagnostics.ProcessStartInfo("powershell.exe", "-NoProfile -Sta -ExecutionPolicy Bypass -File `"$tPs`" `"$tIn`" `"$tOut`""); $psi.CreateNoWindow = $true; $psi.UseShellExecute = $false; $proc = [System.Diagnostics.Process]::Start($psi); $proc.WaitForExit()
+                if (Test-Path $tOut) {
+                    $res = ([IO.File]::ReadAllText($tOut, [Text.UTF8Encoding]::new($false)) -replace '\|', ([char]0x2022)) -replace '\\','\\\\' -replace "'","\'"
+                    $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onTaglineEdited && window._onTaglineEdited('$res')")
+                }
+            }
+        } catch {} finally { $script:tagDlgOpen = $false }
+        return
+    }
+    if ($raw -and $raw.Contains('"pickLogo"')) {
         try {
             Add-Type -AssemblyName System.Windows.Forms
             Add-Type -AssemblyName System.Drawing

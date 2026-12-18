@@ -1195,7 +1195,7 @@ if (cfg.audioViz !== false && _hasAudio) {
       }
     }
     const yOff = hasLogo ? (bCfg.logoType === "custom" ? 16 : 9) : 0;
-    const parts = (bCfg.tagline || "").split("•").map(s => s.trim()).filter(Boolean);
+    const parts = (bCfg.tagline || "").split(/[•|]/).map(s => s.trim()).filter(Boolean);
     if (parts.length > 0) {
       ctx.textAlign = "center"; ctx.textBaseline = "top";
       ctx.shadowColor = colH; ctx.shadowBlur = 8; ctx.fillStyle = "#f8fafc";
@@ -1642,7 +1642,7 @@ syncUI(); requestAnimationFrame(render);
         <button type="button" id="btnClearLogo" class="pill" style="padding:6px 12px;font-size:11px;">Clear</button>
       </div>
       <div style="margin-top:2px;">
-        <input type="text" id="tTagline" placeholder="Your tagline (use • for 2 lines)" style="width:100%;box-sizing:border-box;padding:7px 9px;border-radius:7px;border:1px solid rgba(255,255,255,.22);background:rgba(15,23,42,.92);color:#f8fafc;font-size:11.5px;outline:none;">
+        <input type="text" id="tTagline" readonly placeholder="Click to set tagline (use | for 2 lines)" style="width:100%;box-sizing:border-box;padding:7px 9px;border-radius:7px;border:1px solid rgba(255,255,255,.22);background:rgba(15,23,42,.92);color:#f8fafc;font-size:11.5px;outline:none;">
       </div>
     `;
     const footer = Array.from(dr.children).find(el => /Kronos Pro v/i.test(el.textContent));
@@ -1651,7 +1651,7 @@ syncUI(); requestAnimationFrame(render);
     const cTag = card.querySelector("#cShowTag"), sLogo = card.querySelector("#sBrandLogo"), tTag = card.querySelector("#tTagline");
     cTag.checked = !!b.showTag; sLogo.value = b.logoType || "none"; tTag.value = b.tagline || "";
 
-    ["keydown", "keyup", "keypress"].forEach(ev => tTag.addEventListener(ev, e => e.stopPropagation()));
+    tTag.style.cursor = "pointer"; tTag.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); if (tTag._busy) return; tTag._busy = true; setTimeout(() => tTag._busy = false, 650); window.chrome?.webview?.postMessage(JSON.stringify({ type: "editTagline", cur: b.tagline || "" })); }); window._onTaglineEdited = (val) => { b.tagline = val; tTag.value = val; b.showTag = !!(val.trim() || (b.logoType && b.logoType !== "none")); cTag.checked = b.showTag; saveB(); };
     cTag.addEventListener("change", () => { b.showTag = cTag.checked; saveB(); });
     tTag.addEventListener("input", () => { b.tagline = tTag.value; if (b.tagline.trim() && !b.showTag) { b.showTag = true; cTag.checked = true; } saveB(); });
     sLogo.addEventListener("change", () => {
