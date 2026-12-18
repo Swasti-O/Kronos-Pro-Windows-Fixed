@@ -961,7 +961,7 @@ if (cfg.audioViz !== false && _hasAudio) {
         const a = (i / segs) * Math.PI * 2 - Math.PI / 2, sym = Math.abs(((i % 90) / 90) * 2 - 1);
         const bVal = Math.min(1.4, window._bands[Math.min(11, Math.floor(sym * 12))] * sens);
         const spike = Math.pow(bVal, 1.35) * (0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(i * 0.42 + nowMs * 0.0055), 2)) * (0.6 + 0.4 * Math.cos(i * 0.95 - nowMs * 0.004));
-        const r = vizR + (2 + spike * 68) * vSize, col = ((typeof cfg !== "undefined" && (cfg.theme === "sparkle" || (cfg.colHero || "").toLowerCase() === "#10b981"))) ? ["#10b981", "#6ee7b7", "#fde68a"][i % 3] : (vTheme === "match" ? `hsl(${Math.round((i / segs) * 360)}, 96%, 60%)` : pal[i % 3]);
+        const r = vizR + (2 + spike * 68) * vSize, col = ((typeof cfg !== "undefined" && (cfg.theme === "sparkle" || (cfg.colHero || "").toLowerCase() === "#10b981"))) ? ((t) => { const w = 0.5 + 0.5 * Math.sin(t * Math.PI * 2); const r = Math.round(16 + (253 - 16) * w), g = Math.round(185 + (230 - 185) * w), b = Math.round(129 + (138 - 129) * Math.pow(w, 1.4)); return `rgb(${r},${g},${b})`; })(i / segs) : (vTheme === "match" ? `hsl(${Math.round((i / segs) * 360)}, 96%, 60%)` : pal[i % 3]);
         pts.push({ a, r, spike, col, x: kx + Math.cos(a) * r, y: ky + Math.sin(a) * r });
       }
       for (let i = 0; i < segs; i++) {
@@ -1051,11 +1051,12 @@ if (cfg.audioViz !== false && _hasAudio) {
     const arcStart = cfg.rotDial ? (cStart + dialRot) : cStart;
     const arcEnd = cfg.rotDial ? cStart : capA;
 
-    drawTrack(kx, ky, cr, cStart, cSweep, r.col, cfg.dial, r.max, dialRot, false);
+    drawTrack(kx, ky, cr, cStart, cSweep, ((cfg.theme === "sparkle" || (cfg.colHero || "").toLowerCase() === "#10b981") ? "#fde047" : r.col), cfg.dial, r.max, dialRot, false);
     ctx.save(); ctx.strokeStyle = r.col; ctx.lineWidth = cfg.arcW; ctx.lineCap = "round"; ctx.shadowColor = r.col; ctx.shadowBlur = cfg.glow;
     ctx.beginPath(); ctx.arc(kx, ky, cr, arcStart, arcEnd, cfg.ccw); ctx.stroke(); ctx.restore();
+    const _pillCol = r.col;
     const cxPos = kx + Math.cos(capA) * cr, cyPos = ky + Math.sin(capA) * cr;
-    drawCapsule(cxPos, cyPos, r.txt, r.col, cfg.bezel, true, capA);
+    drawCapsule(cxPos, cyPos, r.txt, _pillCol, cfg.bezel, true, capA);
     capHits.push({ kind: r.kind, x: cxPos, y: cyPos });
     cr -= cfg.clkSp;
   });
