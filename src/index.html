@@ -1501,7 +1501,7 @@ syncUI(); requestAnimationFrame(render);
   };
 
   tabsBar.querySelectorAll(".dtab").forEach(b => b.addEventListener("click", (e) => { e.stopPropagation(); applyCat(b.dataset.tab); }));
-  dr.style.zIndex = "100";
+  dr.style.zIndex = "9999";
   const mp = document.getElementById("mediaPill"); if (mp) mp.style.zIndex = "20";
   applyCat("style");
 })();
