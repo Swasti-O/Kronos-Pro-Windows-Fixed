@@ -322,7 +322,27 @@ document.getElementById("btnExport").addEventListener("click", () => {
   a.click();
   URL.revokeObjectURL(a.href);
 });
-document.getElementById("btnImport").addEventListener("click", () => document.getElementById("fileImport").click());
+window._flashProfileBtn = (id, msg) => {
+  const b = document.getElementById(id); if (!b) return;
+  const orig = b.innerHTML; b.textContent = msg; b.style.borderColor = "#34d399"; b.style.color = "#6ee7b7";
+  setTimeout(() => { b.innerHTML = orig; b.style.borderColor = ""; b.style.color = ""; }, 1800);
+};
+window._applyImportedJson = (b64) => {
+  try {
+    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const parsed = JSON.parse(new TextDecoder().decode(bytes));
+    Object.assign(cfg, defaults, parsed);
+    saveCfg(); syncUI();
+    if (typeof cfg.opacity === "number") postHost({ type: "setOpacity", value: cfg.opacity });
+    window._flashProfileBtn("btnImport", "Imported!");
+  } catch (err) { window._flashProfileBtn("btnImport", "Invalid JSON"); }
+};
+const _expBtn = document.getElementById("btnExport");
+if (_expBtn) {
+  const _expClone = _expBtn.cloneNode(true); _expBtn.parentNode.replaceChild(_expClone, _expBtn);
+  _expClone.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); postHost({ type: "exportJson", data: JSON.stringify(cfg, null, 2) }); });
+}
+document.getElementById("btnImport").addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); postHost({ type: "importJson" }); });
 document.getElementById("fileImport").addEventListener("change", e => {
   const file = e.target.files[0];
   if (!file) return;
@@ -1358,6 +1378,22 @@ syncUI(); requestAnimationFrame(render);
       pill.style.pointerEvents = showP ? "auto" : "none";
     }
   }, 100);
+})();
+</script>
+<script>
+(function polishNativeTabs(){
+  const dr = document.getElementById("drawer"), tabsBar = document.getElementById("drawerTabs");
+  if (!dr || !tabsBar) return;
+  const cMp = document.getElementById("cMediaPill"), rSz = document.getElementById("rMediaSz"), rOp = document.getElementById("rMediaOp");
+  if (cMp && !document.getElementById("secMediaClean")) {
+    const box = document.createElement("div"); box.id = "secMediaClean"; box.dataset.tab = "viz"; dr.style.zIndex = "100"; const mp = document.getElementById("mediaPill"); if (mp) mp.style.zIndex = "20";
+    box.innerHTML = '<div class="sec-title">Media Controls Pill</div>';
+    [cMp.closest("label, .row"), rSz?.closest(".row, div"), rOp?.closest(".row, div")].forEach(el => { if (el) box.appendChild(el); });
+    const vizTitle = Array.from(dr.querySelectorAll(".sec-title")).find(t => /Visualizer/i.test(t.textContent));
+    if (vizTitle) vizTitle.parentNode.insertBefore(box, vizTitle);
+  }
+  const vizBtn = tabsBar.querySelector('[data-tab="viz"]');
+  if (vizBtn) vizBtn.innerHTML = "🎵 Audio & Media";
 })();
 </script>
 </body></html>

@@ -461,7 +461,34 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_NavigationCompleted({ $audTimer.Start() }); $audTimer.Start()
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
-            $raw = $e.TryGetWebMessageAsString()
+                    $raw = $e.TryGetWebMessageAsString()
+    if ($raw -and $raw.Contains('"exportJson"')) {
+        try {
+            $obj = $raw | ConvertFrom-Json
+            $sfd = New-Object System.Windows.Forms.SaveFileDialog
+            $sfd.Title = "Export Kronos Pro Profile (.json)"
+            $sfd.Filter = "JSON Profile (*.json)|*.json"
+            $sfd.FileName = "kronos-pro-profile.json"
+            $sfd.InitialDirectory = [Environment]::GetFolderPath("Desktop")
+            if ($sfd.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+                [System.IO.File]::WriteAllText($sfd.FileName, $obj.data, [System.Text.UTF8Encoding]::new($false))
+                $null = $wv.CoreWebView2.ExecuteScriptAsync("window._flashProfileBtn && window._flashProfileBtn('btnExport','Exported!')")
+            }
+        } catch {}
+        return
+    }
+    if ($raw -and $raw.Contains('"importJson"')) {
+        $dlg = New-Object System.Windows.Forms.OpenFileDialog
+        $dlg.Title = "Import Kronos Pro Profile (.json)"
+        $dlg.Filter = "JSON Profile (*.json)|*.json|All Files (*.*)|*.*"
+        $dlg.InitialDirectory = [Environment]::GetFolderPath("Desktop")
+        if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+            $jsonTxt = [System.IO.File]::ReadAllText($dlg.FileName, [System.Text.UTF8Encoding]::new($false))
+            $b64 = [Convert]::ToBase64String([System.Text.UTF8Encoding]::new($false).GetBytes($jsonTxt))
+            $null = $wv.CoreWebView2.ExecuteScriptAsync("window._applyImportedJson && window._applyImportedJson('$b64')")
+        }
+        return
+    }
         if ($raw -and $raw.StartsWith('{"type":"media"')) {
             $ws = New-Object -ComObject WScript.Shell
             $sessions = @()
@@ -862,7 +889,34 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_NavigationCompleted({ $audTimer.Start() }); $audTimer.Start()
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
-            $raw = $e.TryGetWebMessageAsString()
+                    $raw = $e.TryGetWebMessageAsString()
+    if ($raw -and $raw.Contains('"exportJson"')) {
+        try {
+            $obj = $raw | ConvertFrom-Json
+            $sfd = New-Object System.Windows.Forms.SaveFileDialog
+            $sfd.Title = "Export Kronos Pro Profile (.json)"
+            $sfd.Filter = "JSON Profile (*.json)|*.json"
+            $sfd.FileName = "kronos-pro-profile.json"
+            $sfd.InitialDirectory = [Environment]::GetFolderPath("Desktop")
+            if ($sfd.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+                [System.IO.File]::WriteAllText($sfd.FileName, $obj.data, [System.Text.UTF8Encoding]::new($false))
+                $null = $wv.CoreWebView2.ExecuteScriptAsync("window._flashProfileBtn && window._flashProfileBtn('btnExport','Exported!')")
+            }
+        } catch {}
+        return
+    }
+    if ($raw -and $raw.Contains('"importJson"')) {
+        $dlg = New-Object System.Windows.Forms.OpenFileDialog
+        $dlg.Title = "Import Kronos Pro Profile (.json)"
+        $dlg.Filter = "JSON Profile (*.json)|*.json|All Files (*.*)|*.*"
+        $dlg.InitialDirectory = [Environment]::GetFolderPath("Desktop")
+        if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+            $jsonTxt = [System.IO.File]::ReadAllText($dlg.FileName, [System.Text.UTF8Encoding]::new($false))
+            $b64 = [Convert]::ToBase64String([System.Text.UTF8Encoding]::new($false).GetBytes($jsonTxt))
+            $null = $wv.CoreWebView2.ExecuteScriptAsync("window._applyImportedJson && window._applyImportedJson('$b64')")
+        }
+        return
+    }
         if ($raw -and $raw.StartsWith('{"type":"media"')) {
             $ws = New-Object -ComObject WScript.Shell
             $sessions = @()
@@ -1263,7 +1317,34 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_NavigationCompleted({ $audTimer.Start() }); $audTimer.Start()
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
-            $raw = $e.TryGetWebMessageAsString()
+                    $raw = $e.TryGetWebMessageAsString()
+    if ($raw -and $raw.Contains('"exportJson"')) {
+        try {
+            $obj = $raw | ConvertFrom-Json
+            $sfd = New-Object System.Windows.Forms.SaveFileDialog
+            $sfd.Title = "Export Kronos Pro Profile (.json)"
+            $sfd.Filter = "JSON Profile (*.json)|*.json"
+            $sfd.FileName = "kronos-pro-profile.json"
+            $sfd.InitialDirectory = [Environment]::GetFolderPath("Desktop")
+            if ($sfd.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+                [System.IO.File]::WriteAllText($sfd.FileName, $obj.data, [System.Text.UTF8Encoding]::new($false))
+                $null = $wv.CoreWebView2.ExecuteScriptAsync("window._flashProfileBtn && window._flashProfileBtn('btnExport','Exported!')")
+            }
+        } catch {}
+        return
+    }
+    if ($raw -and $raw.Contains('"importJson"')) {
+        $dlg = New-Object System.Windows.Forms.OpenFileDialog
+        $dlg.Title = "Import Kronos Pro Profile (.json)"
+        $dlg.Filter = "JSON Profile (*.json)|*.json|All Files (*.*)|*.*"
+        $dlg.InitialDirectory = [Environment]::GetFolderPath("Desktop")
+        if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+            $jsonTxt = [System.IO.File]::ReadAllText($dlg.FileName, [System.Text.UTF8Encoding]::new($false))
+            $b64 = [Convert]::ToBase64String([System.Text.UTF8Encoding]::new($false).GetBytes($jsonTxt))
+            $null = $wv.CoreWebView2.ExecuteScriptAsync("window._applyImportedJson && window._applyImportedJson('$b64')")
+        }
+        return
+    }
         if ($raw -and $raw.StartsWith('{"type":"media"')) {
             $ws = New-Object -ComObject WScript.Shell
             $sessions = @()
@@ -1664,7 +1745,34 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_NavigationCompleted({ $audTimer.Start() }); $audTimer.Start()
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
-            $raw = $e.TryGetWebMessageAsString()
+                    $raw = $e.TryGetWebMessageAsString()
+    if ($raw -and $raw.Contains('"exportJson"')) {
+        try {
+            $obj = $raw | ConvertFrom-Json
+            $sfd = New-Object System.Windows.Forms.SaveFileDialog
+            $sfd.Title = "Export Kronos Pro Profile (.json)"
+            $sfd.Filter = "JSON Profile (*.json)|*.json"
+            $sfd.FileName = "kronos-pro-profile.json"
+            $sfd.InitialDirectory = [Environment]::GetFolderPath("Desktop")
+            if ($sfd.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+                [System.IO.File]::WriteAllText($sfd.FileName, $obj.data, [System.Text.UTF8Encoding]::new($false))
+                $null = $wv.CoreWebView2.ExecuteScriptAsync("window._flashProfileBtn && window._flashProfileBtn('btnExport','Exported!')")
+            }
+        } catch {}
+        return
+    }
+    if ($raw -and $raw.Contains('"importJson"')) {
+        $dlg = New-Object System.Windows.Forms.OpenFileDialog
+        $dlg.Title = "Import Kronos Pro Profile (.json)"
+        $dlg.Filter = "JSON Profile (*.json)|*.json|All Files (*.*)|*.*"
+        $dlg.InitialDirectory = [Environment]::GetFolderPath("Desktop")
+        if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+            $jsonTxt = [System.IO.File]::ReadAllText($dlg.FileName, [System.Text.UTF8Encoding]::new($false))
+            $b64 = [Convert]::ToBase64String([System.Text.UTF8Encoding]::new($false).GetBytes($jsonTxt))
+            $null = $wv.CoreWebView2.ExecuteScriptAsync("window._applyImportedJson && window._applyImportedJson('$b64')")
+        }
+        return
+    }
         if ($raw -and $raw.StartsWith('{"type":"media"')) {
             $ws = New-Object -ComObject WScript.Shell
             $sessions = @()
@@ -2065,7 +2173,34 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_NavigationCompleted({ $audTimer.Start() }); $audTimer.Start()
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
-            $raw = $e.TryGetWebMessageAsString()
+                    $raw = $e.TryGetWebMessageAsString()
+    if ($raw -and $raw.Contains('"exportJson"')) {
+        try {
+            $obj = $raw | ConvertFrom-Json
+            $sfd = New-Object System.Windows.Forms.SaveFileDialog
+            $sfd.Title = "Export Kronos Pro Profile (.json)"
+            $sfd.Filter = "JSON Profile (*.json)|*.json"
+            $sfd.FileName = "kronos-pro-profile.json"
+            $sfd.InitialDirectory = [Environment]::GetFolderPath("Desktop")
+            if ($sfd.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+                [System.IO.File]::WriteAllText($sfd.FileName, $obj.data, [System.Text.UTF8Encoding]::new($false))
+                $null = $wv.CoreWebView2.ExecuteScriptAsync("window._flashProfileBtn && window._flashProfileBtn('btnExport','Exported!')")
+            }
+        } catch {}
+        return
+    }
+    if ($raw -and $raw.Contains('"importJson"')) {
+        $dlg = New-Object System.Windows.Forms.OpenFileDialog
+        $dlg.Title = "Import Kronos Pro Profile (.json)"
+        $dlg.Filter = "JSON Profile (*.json)|*.json|All Files (*.*)|*.*"
+        $dlg.InitialDirectory = [Environment]::GetFolderPath("Desktop")
+        if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+            $jsonTxt = [System.IO.File]::ReadAllText($dlg.FileName, [System.Text.UTF8Encoding]::new($false))
+            $b64 = [Convert]::ToBase64String([System.Text.UTF8Encoding]::new($false).GetBytes($jsonTxt))
+            $null = $wv.CoreWebView2.ExecuteScriptAsync("window._applyImportedJson && window._applyImportedJson('$b64')")
+        }
+        return
+    }
         if ($raw -and $raw.StartsWith('{"type":"media"')) {
             $ws = New-Object -ComObject WScript.Shell
             $sessions = @()
@@ -2291,7 +2426,34 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_NavigationCompleted({ $audTimer.Start() }); $audTimer.Start()
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
-            $raw = $e.TryGetWebMessageAsString()
+                    $raw = $e.TryGetWebMessageAsString()
+    if ($raw -and $raw.Contains('"exportJson"')) {
+        try {
+            $obj = $raw | ConvertFrom-Json
+            $sfd = New-Object System.Windows.Forms.SaveFileDialog
+            $sfd.Title = "Export Kronos Pro Profile (.json)"
+            $sfd.Filter = "JSON Profile (*.json)|*.json"
+            $sfd.FileName = "kronos-pro-profile.json"
+            $sfd.InitialDirectory = [Environment]::GetFolderPath("Desktop")
+            if ($sfd.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+                [System.IO.File]::WriteAllText($sfd.FileName, $obj.data, [System.Text.UTF8Encoding]::new($false))
+                $null = $wv.CoreWebView2.ExecuteScriptAsync("window._flashProfileBtn && window._flashProfileBtn('btnExport','Exported!')")
+            }
+        } catch {}
+        return
+    }
+    if ($raw -and $raw.Contains('"importJson"')) {
+        $dlg = New-Object System.Windows.Forms.OpenFileDialog
+        $dlg.Title = "Import Kronos Pro Profile (.json)"
+        $dlg.Filter = "JSON Profile (*.json)|*.json|All Files (*.*)|*.*"
+        $dlg.InitialDirectory = [Environment]::GetFolderPath("Desktop")
+        if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+            $jsonTxt = [System.IO.File]::ReadAllText($dlg.FileName, [System.Text.UTF8Encoding]::new($false))
+            $b64 = [Convert]::ToBase64String([System.Text.UTF8Encoding]::new($false).GetBytes($jsonTxt))
+            $null = $wv.CoreWebView2.ExecuteScriptAsync("window._applyImportedJson && window._applyImportedJson('$b64')")
+        }
+        return
+    }
         if ($raw -and $raw.StartsWith('{"type":"media"')) {
             $ws = New-Object -ComObject WScript.Shell
             $sessions = @()
