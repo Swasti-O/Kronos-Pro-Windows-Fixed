@@ -168,7 +168,23 @@ $wv.add_CoreWebView2InitializationCompleted({
     $uri = (New-Object System.Uri((Join-Path $src "index.html"))).AbsoluteUri
         $audTimer = New-Object System.Windows.Threading.DispatcherTimer
     $audTimer.Interval = [TimeSpan]::FromMilliseconds(25)
-    $audTimer.Add_Tick({ try { if ($wv -and $wv.CoreWebView2) { $wv.CoreWebView2.PostWebMessageAsString([KronosFastAudio]::GetStereo()) } } catch {} })
+        $script:audSilentTicks = 0; $script:audSentZero = $false
+    $audTimer.Add_Tick({
+        try {
+            if ($wv -and $wv.CoreWebView2) {
+                $val = [KronosFastAudio]::GetStereo()
+                if ($val -eq "0.000,0.000" -or $val -eq "0,0") {
+                    if (-not $script:audSentZero) { $wv.CoreWebView2.PostWebMessageAsString("0,0"); $script:audSentZero = $true }
+                    if ($script:audSilentTicks -lt 80) { $script:audSilentTicks++ }
+                    elseif ($audTimer.Interval.TotalMilliseconds -lt 250) { $audTimer.Interval = [TimeSpan]::FromMilliseconds(250) }
+                } else {
+                    $script:audSilentTicks = 0; $script:audSentZero = $false
+                    if ($audTimer.Interval.TotalMilliseconds -gt 25) { $audTimer.Interval = [TimeSpan]::FromMilliseconds(25) }
+                    $wv.CoreWebView2.PostWebMessageAsString($val)
+                }
+            }
+        } catch {}
+    })
     $wv.CoreWebView2.Add_NavigationCompleted({ $audTimer.Start() }); $audTimer.Start()
     $wv.CoreWebView2.Add_WebMessageReceived({
     param($s, $e)
