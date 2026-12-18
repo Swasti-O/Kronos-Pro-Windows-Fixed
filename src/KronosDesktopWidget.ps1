@@ -1,4 +1,7 @@
-Add-Type -TypeDefinition @"
+$dllDir = Join-Path $env:LOCALAPPDATA "KronosProWeb"; if (-not (Test-Path $dllDir)) { New-Item -ItemType Directory -Path $dllDir -Force | Out-Null }
+$dllPath = Join-Path $dllDir "KronosNativeHelpers_v1.dll"
+if (-not (Test-Path $dllPath)) {
+    Add-Type -OutputAssembly $dllPath -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
 public class KronosScreenCheck {
@@ -14,10 +17,6 @@ public class KronosScreenCheck {
         return (r.Left <= 0 && r.Top <= 0 && (r.Right - r.Left) >= sw && (r.Bottom - r.Top) >= sh);
     }
 }
-"@ -ErrorAction SilentlyContinue
-Add-Type -TypeDefinition @"
-using System;
-using System.Runtime.InteropServices;
 public class KronosFastAudio {
     [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MMDeviceEnumerator {}
     [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -43,8 +42,9 @@ public class KronosFastAudio {
         } catch { _meter = null; return "0,0"; }
     }
 }
-"@ -ErrorAction SilentlyContinue
-$ErrorActionPreference = "Stop"
+"@
+}
+[System.Reflection.Assembly]::LoadFrom($dllPath) | Out-Null
 Add-Type -AssemblyName PresentationFramework
 Add-Type -AssemblyName PresentationCore
 Add-Type -AssemblyName WindowsBase
