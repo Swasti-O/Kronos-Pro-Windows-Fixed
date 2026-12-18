@@ -284,9 +284,13 @@ $wv.add_CoreWebView2InitializationCompleted({
         param($s, $e)
             $raw = $e.TryGetWebMessageAsString()
         if ($raw -and $raw.StartsWith('{"type":"media"')) {
-            if ($raw.Contains('"toggle"')) { [KronosMediaKeys]::Tap(0xB3) }
-            elseif ($raw.Contains('"next"')) { [KronosMediaKeys]::Tap(0xB0) }
-            elseif ($raw -match '"(volUp|volDown)"(?:,"steps":(\d+))?') { $vk = if ($Matches[1] -eq "volUp") { 0xAF } else { 0xAE }; $n = if ($Matches[2]) { [Math]::Min(12, [int]$Matches[2] * 2) } else { 2 }; for ($i=0; $i -lt $n; $i++) { [KronosMediaKeys]::Tap($vk) } }
+            $ws = New-Object -ComObject WScript.Shell
+            $sessions = @()
+            try { if ($script:mediaMgr) { $sessions = @($script:mediaMgr.GetSessions()) } } catch {}
+            if ($raw.Contains('"toggle"')) { if ($sessions.Count -gt 0) { foreach ($s in $sessions) { try { $null = $s.TryTogglePlayPauseAsync() } catch {} } } else { $ws.SendKeys([char]179) } }
+            elseif ($raw.Contains('"next"')) { if ($sessions.Count -gt 0) { foreach ($s in $sessions) { try { $null = $s.TrySkipNextAsync() } catch {} } } else { $ws.SendKeys([char]176) } }
+            elseif ($raw.Contains('"prev"')) { if ($sessions.Count -gt 0) { foreach ($s in $sessions) { try { $null = $s.TrySkipPreviousAsync() } catch {} } } else { $ws.SendKeys([char]177) } }
+            elseif ($raw -match '"(volUp|volDown)"(?:,"steps":(\d+))?') { $ch = if ($Matches[1] -eq "volUp") { [char]175 } else { [char]174 }; $n = if ($Matches[2]) { [Math]::Min(12, [int]$Matches[2] * 2) } else { 2 }; for ($i=0; $i -lt $n; $i++) { $ws.SendKeys($ch) } }
             return
         }
         $cmd = $raw | ConvertFrom-Json
