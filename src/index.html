@@ -1504,4 +1504,44 @@ syncUI(); requestAnimationFrame(render);
   applyCat("style");
 })();
 </script>
+<script>
+(function initAutoUpdater(){
+  const resetBtn = document.getElementById("btnReset");
+  if (!resetBtn || document.getElementById("btnUpdate")) return;
+  const updBtn = document.createElement("button");
+  updBtn.id = "btnUpdate";
+  updBtn.className = "pill";
+  updBtn.style.cssText = "width:100%;margin-top:6px;text-align:center;justify-content:center;font-weight:600;";
+  updBtn.textContent = "Check for Updates (v2.0.0)";
+  let updateReady = false;
+  window._onUpdateCheck = (loc, rem, hasUpd) => {
+    updateReady = !!hasUpd;
+    if (hasUpd) {
+      updBtn.textContent = `Update Available (v${rem}) - Click to Install`;
+      updBtn.style.borderColor = "#10b981";
+      updBtn.style.background = "rgba(16,185,129,0.22)";
+      updBtn.style.color = "#6ee7b7";
+      const cfgBtn = document.getElementById("btncfg");
+      if (cfgBtn) { cfgBtn.style.borderColor = "#10b981"; cfgBtn.style.boxShadow = "0 0 10px rgba(16,185,129,0.55)"; }
+    } else if (rem === "offline") {
+      updBtn.textContent = `Check for Updates (v${loc})`;
+    } else {
+      updBtn.textContent = `Up to Date (v${loc})`;
+      updBtn.style.borderColor = ""; updBtn.style.background = ""; updBtn.style.color = "";
+    }
+  };
+  updBtn.addEventListener("click", (e) => {
+    e.preventDefault(); e.stopPropagation();
+    if (updateReady) {
+      updBtn.textContent = "Downloading & Restarting...";
+      postHost({ type: "applyUpdate" });
+    } else {
+      updBtn.textContent = "Checking GitHub...";
+      postHost({ type: "checkUpdate" });
+    }
+  });
+  resetBtn.parentElement.appendChild(updBtn);
+  setTimeout(() => postHost({ type: "checkUpdate" }), 3000);
+})();
+</script>
 </body></html>
