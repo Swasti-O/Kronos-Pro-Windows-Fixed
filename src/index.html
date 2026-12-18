@@ -1331,4 +1331,33 @@ syncUI(); requestAnimationFrame(render);
   requestAnimationFrame(frame);
 })();
 </script>
+<script>
+(function initInstantLeaveFade(){
+  let lastMove = 0;
+  const wake = () => { lastMove = performance.now(); };
+  window.addEventListener("mousemove", wake, true);
+  window.addEventListener("pointermove", wake, true);
+  document.addEventListener("mouseleave", () => { lastMove = 0; });
+  window.addEventListener("blur", () => { lastMove = 0; });
+  setInterval(() => {
+    const hud = document.getElementById("hud"), pill = document.getElementById("mediaPill");
+    if (!hud) return;
+    const isLay = (typeof dragMode !== "undefined" && dragMode);
+    const drEl = document.getElementById("drawer") || document.getElementById("settingsDrawer") || document.querySelector(".drawer");
+    const drawerOpen = !!(drEl && (drEl.classList.contains("open") || drEl.classList.contains("show") || (drEl.style.display === "block" && parseFloat(getComputedStyle(drEl).opacity) > 0.5)));
+    const hovered = hud.matches(":hover") || (pill && pill.matches(":hover"));
+    const show = isLay || drawerOpen || hovered || (performance.now() - lastMove < 1200);
+    hud.style.opacity = show ? "1" : "0";
+    hud.style.visibility = show ? "visible" : "hidden";
+    hud.style.pointerEvents = show ? "auto" : "none";
+    if (pill) {
+      const allowPill = (typeof cfg === "undefined" || cfg.showMediaPill !== false);
+      const showP = isLay || (show && allowPill);
+      pill.style.opacity = showP ? String(isLay ? 1 : (cfg?.mediaBarOp ?? 0.9)) : "0";
+      pill.style.visibility = showP ? "visible" : "hidden";
+      pill.style.pointerEvents = showP ? "auto" : "none";
+    }
+  }, 100);
+})();
+</script>
 </body></html>
