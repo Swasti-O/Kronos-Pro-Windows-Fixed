@@ -929,7 +929,7 @@ function render() {
   }
 
   capHits = [];
-  const kx = cx + cfg.clkOff.x, ky = cy + cfg.clkOff.y;
+  const kx = cx + cfg.clkOff.x, ky = cy + cfg.clkOff.y; window._hubPos = { x: kx + (cfg.dateOff?.x || 0), y: ky + (cfg.dateOff?.y || 0), r: 105 * (cfg.dateSz || 1) };
   const _hasAudio = (window._aL > 0.001 || window._aR > 0.001 || (window._sparks && window._sparks.length > 0) || (window._ripples && window._ripples.length > 0) || (window._bands && window._bands[0] > 0.003));
 if (cfg.audioViz !== false && _hasAudio) {
     const rawGap = (cfg.audioGap !== undefined) ? cfg.audioGap : -14, vizR = Math.max(16, (w * cfg.clkDia) + rawGap), sens = cfg.audioSens || 1.40, vSize = cfg.audioSize || 1.0, vThick = cfg.audioThick || 1.0, glowAmt = ((cfg.audioGlow !== undefined) ? cfg.audioGlow : 65) / 100;
@@ -1164,7 +1164,7 @@ syncUI(); requestAnimationFrame(render);
   window._kronosAudioBound = true;
   if (window.chrome && window.chrome.webview) {
     window.chrome.webview.addEventListener("message", function(e) {
-      if (typeof e.data === "string" && e.data.startsWith("MONITORS:")) { try { const ms = JSON.parse(e.data.slice(9)), sel = document.getElementById("sMonitor"); if (sel && ms.length) { sel.innerHTML = ms.map(m => `<option value="${m.idx}">${m.name} (${m.w}x${m.h})</option>`).join(""); if (cfg.monIdx !== undefined) sel.value = String(cfg.monIdx); } } catch {} return; } if (typeof e.data === "string" && e.data.startsWith("MEDIA:")) { try { window._nowPlaying = JSON.parse(e.data.slice(6)); } catch {} return; } if (e.data === "PAUSE") { window._kronosPaused = true; return; } if (e.data === "RESUME") { window._kronosPaused = false; return; } if (typeof e.data === "string" && e.data.indexOf(",") > 0 && e.data[0] !== "{") {
+      if (typeof e.data === "string" && e.data.startsWith("VOLPCT:")) { window._hubToast = { txt: "🔊 " + e.data.slice(7) + "%", until: performance.now() + 950 }; return; } if (typeof e.data === "string" && e.data.startsWith("MONITORS:")) { try { const ms = JSON.parse(e.data.slice(9)), sel = document.getElementById("sMonitor"); if (sel && ms.length) { sel.innerHTML = ms.map(m => `<option value="${m.idx}">${m.name} (${m.w}x${m.h})</option>`).join(""); if (cfg.monIdx !== undefined) sel.value = String(cfg.monIdx); } } catch {} return; } if (typeof e.data === "string" && e.data.startsWith("MEDIA:")) { try { window._nowPlaying = JSON.parse(e.data.slice(6)); } catch {} return; } if (e.data === "PAUSE") { window._kronosPaused = true; return; } if (e.data === "RESUME") { window._kronosPaused = false; return; } if (typeof e.data === "string" && e.data.indexOf(",") > 0 && e.data[0] !== "{") {
         const p = e.data.split(",");
         window._aL = parseFloat(p[0]) || 0;
         window._aR = parseFloat(p[1]) || 0;
@@ -1191,38 +1191,25 @@ syncUI(); requestAnimationFrame(render);
     const rst = document.getElementById("bDrawerResetPos"); if(rst) rst.onclick = () => { delete cfg.drawerPos; dr.style.left = ""; dr.style.top = ""; dr.style.right = ""; dr.style.bottom = ""; dr.style.maxHeight = ""; saveCfg(); };
   })();
   (function initMediaHudAndTicker(){
-    const c = document.getElementById("c"); if(!c) return;
-    let clkTmr = null;
-    c.addEventListener("click", (e) => {
-      if (typeof widgetMode !== "undefined" && widgetMode !== "clock") return;
-      if (typeof layoutMode !== "undefined" && layoutMode) return;
-      const dx = e.clientX - (window.innerWidth/2 + (cfg.clkOff?.x||0)), dy = e.clientY - (window.innerHeight/2 + (cfg.clkOff?.y||0));
-      if (Math.hypot(dx, dy) < (window.innerWidth * cfg.clkDia * 0.42)) {
-        clearTimeout(clkTmr); clkTmr = setTimeout(() => { window.chrome?.webview?.postMessage("MEDIA_TOGGLE"); }, 220);
-      }
-    });
-    c.addEventListener("dblclick", (e) => {
-      if (typeof widgetMode !== "undefined" && widgetMode !== "clock") return;
-      const dx = e.clientX - (window.innerWidth/2 + (cfg.clkOff?.x||0)), dy = e.clientY - (window.innerHeight/2 + (cfg.clkOff?.y||0));
-      if (Math.hypot(dx, dy) < (window.innerWidth * cfg.clkDia * 0.42)) {
-        clearTimeout(clkTmr); window.chrome?.webview?.postMessage("MEDIA_NEXT");
-      }
-    });
-    c.addEventListener("wheel", (e) => {
-      if (typeof widgetMode !== "undefined" && widgetMode !== "clock") return;
-      if (typeof layoutMode !== "undefined" && layoutMode) return;
-      const dx = e.clientX - (window.innerWidth/2 + (cfg.clkOff?.x||0)), dy = e.clientY - (window.innerHeight/2 + (cfg.clkOff?.y||0));
-      if (Math.hypot(dx, dy) < (window.innerWidth * cfg.clkDia * 0.42)) {
-        e.preventDefault(); window.chrome?.webview?.postMessage(e.deltaY < 0 ? "VOL_UP" : "VOL_DOWN");
-      }
-    }, { passive: false });
+    const c = document.getElementById("canvas"); if(!c) return;
+    const isHubHit = (e) => {
+      if ((typeof dragMode !== "undefined" && dragMode) || (typeof widgetMode !== "undefined" && widgetMode !== "clock") || !window._hubPos) return false;
+      return Math.hypot(e.clientX - window._hubPos.x, e.clientY - window._hubPos.y) <= window._hubPos.r;
+    };
+    const flashHud = (txt) => { const el = document.getElementById("hubOsd"); if(!el || !window._hubPos) return; el.textContent = txt; el.style.left = window._hubPos.x + "px"; el.style.top = (window._hubPos.y + 42) + "px"; el.style.opacity = "1"; clearTimeout(window._osdT); window._osdT = setTimeout(() => el.style.opacity = "0", 950); };
+    let clkTmr = null, whlAcc = 0, lastWhlT = 0;
+    window.addEventListener("mousemove", (e) => { if (!dragMode) c.style.cursor = isHubHit(e) ? "pointer" : ""; }, true);
+    window.addEventListener("click", (e) => { if (!isHubHit(e)) return; clearTimeout(clkTmr); clkTmr = setTimeout(() => { flashHud("⏯ Play / Pause"); window.chrome?.webview?.postMessage(JSON.stringify({ type: "media", action: "toggle" })); }, 220); }, true);
+    window.addEventListener("dblclick", (e) => { if (!isHubHit(e)) return; clearTimeout(clkTmr); flashHud("⏭ Next Track"); window.chrome?.webview?.postMessage(JSON.stringify({ type: "media", action: "next" })); }, true);
+    window.addEventListener("wheel", (e) => { if (!isHubHit(e) || Math.abs(e.deltaY) < 6) return; e.preventDefault(); const now = performance.now(), up = e.deltaY < 0; if (now - lastWhlT > 110) { lastWhlT = now; whlAcc = 0; flashHud(up ? "🔊 Vol +" : "🔉 Vol -"); window.chrome?.webview?.postMessage(JSON.stringify({ type: "media", action: up ? "volUp" : "volDown" })); return; } lastWhlT = now; whlAcc += e.deltaY; const st = Math.min(6, Math.trunc(Math.abs(whlAcc) / 45)); if (st > 0) { const u = whlAcc < 0; whlAcc += u ? st * 45 : -st * 45; flashHud(u ? "🔊 Vol +" : "🔉 Vol -"); window.chrome?.webview?.postMessage(JSON.stringify({ type: "media", action: u ? "volUp" : "volDown", steps: st })); } }, { capture: true, passive: false });
   })();
   (function initMultiMonAndSnap(){
     const sel = document.getElementById("sMonitor"), pin = document.getElementById("cPinDesk");
-    setTimeout(() => { window.chrome?.webview?.postMessage("GET_MONITORS"); if (cfg.monIdx > 0) window.chrome?.webview?.postMessage("MOVE_MON:" + cfg.monIdx); if (cfg.pinDesk === false) window.chrome?.webview?.postMessage("PIN_DESK:0"); }, 500);
-    if (sel) sel.onchange = () => { cfg.monIdx = parseInt(sel.value, 10) || 0; saveCfg(); window.chrome?.webview?.postMessage("MOVE_MON:" + cfg.monIdx); };
-    if (pin) { pin.checked = (cfg.pinDesk !== false); pin.onchange = () => { cfg.pinDesk = pin.checked; saveCfg(); window.chrome?.webview?.postMessage("PIN_DESK:" + (pin.checked ? "1" : "0")); }; }
+    setTimeout(() => { window.chrome?.webview?.postMessage(JSON.stringify({ type: "getMonitors" })); if (cfg.monIdx > 0) window.chrome?.webview?.postMessage(JSON.stringify({ type: "moveMon", idx: cfg.monIdx })); if (cfg.pinDesk === false) window.chrome?.webview?.postMessage("PIN_DESK:0"); }, 500);
+    if (sel) sel.onchange = () => { cfg.monIdx = parseInt(sel.value, 10) || 0; saveCfg(); window.chrome?.webview?.postMessage(JSON.stringify({ type: "moveMon", idx: cfg.monIdx })); };
+    if (pin) { pin.checked = (cfg.pinDesk !== false); pin.onchange = () => { cfg.pinDesk = pin.checked; saveCfg(); window.chrome?.webview?.postMessage(JSON.stringify({ type: "pinDesk", enabled: pin.checked })); }; }
   })();
 </script>
+<div id="hubOsd" style="position:fixed;pointer-events:none;transform:translate(-50%,0);padding:4px 11px;border-radius:999px;background:rgba(15,23,42,.88);border:1px solid rgba(56,189,248,.5);color:#f8fafc;font:700 11px Segoe UI,sans-serif;opacity:0;transition:opacity .15s;z-index:99"></div>
 </body>
 </html>

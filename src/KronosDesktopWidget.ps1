@@ -69,6 +69,14 @@ function Send-MonitorsJson {
         $wv.CoreWebView2.PostWebMessageAsString("MONITORS:[" + ($arr -join ",") + "]")
     } catch {}
 }
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public class KronosMediaKeys {
+    [DllImport("user32.dll")] static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
+    public static void Tap(byte vk) { keybd_event(vk, 0, 1, UIntPtr.Zero); keybd_event(vk, 0, 3, UIntPtr.Zero); }
+}
+"@
 Add-Type -AssemblyName PresentationFramework
 Add-Type -AssemblyName PresentationCore
 Add-Type -AssemblyName WindowsBase
@@ -132,6 +140,14 @@ function Send-MonitorsJson {
         $wv.CoreWebView2.PostWebMessageAsString("MONITORS:[" + ($arr -join ",") + "]")
     } catch {}
 }
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public class KronosMediaKeys {
+    [DllImport("user32.dll")] static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
+    public static void Tap(byte vk) { keybd_event(vk, 0, 1, UIntPtr.Zero); keybd_event(vk, 0, 3, UIntPtr.Zero); }
+}
+"@
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
 $src = $PSScriptRoot
@@ -265,17 +281,29 @@ $wv.add_CoreWebView2InitializationCompleted({
     })
     $wv.CoreWebView2.Add_NavigationCompleted({ $audTimer.Start() }); $audTimer.Start()
     $wv.CoreWebView2.Add_WebMessageReceived({
-        if ($msg -like 'PIN_DESK:*') { $script:pinDesktop = ($msg.Split(':')[1] -eq '1'); return }
-        if ($msg -eq "GET_MONITORS") { Send-MonitorsJson; return }
-        if ($msg -like "MOVE_MON:*") { try { $idx = [int]($msg.Split(":")[1]); $scrs = [System.Windows.Forms.Screen]::AllScreens; if ($idx -ge 0 -and $idx -lt $scrs.Length) { $b = $scrs[$idx].Bounds; $win.Left = $b.X; $win.Top = $b.Y; $win.Width = $b.Width; $win.Height = $b.Height } } catch {}; return }
-        if ($msg -eq "MEDIA_TOGGLE") { try { $s = $script:mediaMgr.GetCurrentSession(); if ($s) { $null = $s.TryTogglePlayPauseAsync() } } catch {}; return }
-        if ($msg -eq "MEDIA_NEXT") { try { $s = $script:mediaMgr.GetCurrentSession(); if ($s) { $null = $s.TrySkipNextAsync() } } catch {}; return }
-        if ($msg -eq "VOL_UP" -or $msg -eq "VOL_DOWN") { try { $wsh = New-Object -ComObject WScript.Shell; $wsh.SendKeys([char]$(if ($msg -eq "VOL_UP") { 175 } else { 174 })) } catch {}; return }
-    param($s, $e)
-    $cmd = $e.TryGetWebMessageAsString() | ConvertFrom-Json
+        param($s, $e)
+            $raw = $e.TryGetWebMessageAsString()
+        if ($raw -and $raw.StartsWith('{"type":"media"')) {
+            if ($raw.Contains('"toggle"')) { [KronosMediaKeys]::Tap(0xB3) }
+            elseif ($raw.Contains('"next"')) { [KronosMediaKeys]::Tap(0xB0) }
+            elseif ($raw -match '"(volUp|volDown)"(?:,"steps":(\d+))?') { $vk = if ($Matches[1] -eq "volUp") { 0xAF } else { 0xAE }; $n = if ($Matches[2]) { [Math]::Min(12, [int]$Matches[2] * 2) } else { 2 }; for ($i=0; $i -lt $n; $i++) { [KronosMediaKeys]::Tap($vk) } }
+            return
+        }
+        $cmd = $raw | ConvertFrom-Json
     $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle
     $lnkPath = Join-Path ([Environment]::GetFolderPath("Startup")) "Kronos Pro Widget.lnk"
-    if ($cmd.type -eq "setLock") {
+    if ($cmd.type -eq "media") {
+        if ($cmd.action -eq "toggle") { [KronosMediaKeys]::Tap(0xB3) }
+        elseif ($cmd.action -eq "next") { [KronosMediaKeys]::Tap(0xB0) }
+        elseif ($cmd.action -eq "volUp") { $n = if ($cmd.steps) { [Math]::Min(12, [int]$cmd.steps * 2) } else { 2 }; for ($i=0; $i -lt $n; $i++) { [KronosMediaKeys]::Tap(0xAF) } }
+        elseif ($cmd.action -eq "volDown") { $n = if ($cmd.steps) { [Math]::Min(12, [int]$cmd.steps * 2) } else { 2 }; for ($i=0; $i -lt $n; $i++) { [KronosMediaKeys]::Tap(0xAE) } }
+    } elseif ($cmd.type -eq "pinDesk") {
+        $script:pinDesktop = [bool]$cmd.enabled
+    } elseif ($cmd.type -eq "getMonitors") {
+        Send-MonitorsJson
+    } elseif ($cmd.type -eq "moveMon") {
+        try { $idx = [int]$cmd.idx; $scrs = [System.Windows.Forms.Screen]::AllScreens; if ($idx -ge 0 -and $idx -lt $scrs.Length) { $b = $scrs[$idx].Bounds; $win.Left = $b.X; $win.Top = $b.Y; $win.Width = $b.Width; $win.Height = $b.Height } } catch {}
+    } elseif ($cmd.type -eq "setLock") {
         $ex = [KronosWin32]::GetWindowLong($hwnd, -20)
         if ($cmd.locked) { [KronosWin32]::SetWindowLong($hwnd, -20, ($ex -bor 0x20)) | Out-Null }
         else { [KronosWin32]::SetWindowLong($hwnd, -20, ($ex -band (-bnot 0x20))) | Out-Null }
