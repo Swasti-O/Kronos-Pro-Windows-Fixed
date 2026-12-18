@@ -68,7 +68,7 @@
   <label class="row"><span>Show Media Controls Pill</span><input type="checkbox" id="cMediaPill" checked></label><div class="row"><span>Media Pill Size</span><input type="range" id="rMediaSz" min="0.6" max="2.2" step="0.05" value="1"></div><div class="row"><span>Media Pill Opacity</span><input type="range" id="rMediaOp" min="0.2" max="1" step="0.05" value="0.9"></div>
   <label class="row"><span>Enable Audio Visualizer</span><input type="checkbox" id="cAudioViz" checked></label>
   <div class="row"><span>Visualizer Style</span><select id="sAudioStyle"><option value="prism">Prism Crown &amp; Light Beams</option><option value="vortex">Vortex Turbine Blades</option><option value="supernova">Starburst Supernova</option><option value="mandala">Harmonic Mandala Petals</option><option value="nebula">Nebula Spectrum &amp; Sparks</option><option value="aurora">Aurora Silk Ribbon</option><option value="plasma">Liquid Plasma Ripples</option><option value="shockwave">Shockwave Echo Rings</option><option value="ecg">Cyber ECG Electric Wave</option><option value="helix">Orbital Dual Helix</option><option value="bars">Radial Equalizer Bars</option><option value="mirror">Dual Mirror Pulse (In/Out)</option><option value="wave">Smooth Neon Waveform</option><option value="dots">Orbital LED Dot Matrix</option><option value="rays">Chrono Needle Rays</option><option value="halo">Solid Bass Aura Halo</option></select></div>
-  <div class="row"><span>Visualizer Color</span><select id="sAudioCol"><option value="match">Match Clock Theme</option><option value="bugatti">Bugatti Orange &amp; Amber</option><option value="cyber">Cyberpunk Neon</option><option value="ferrari">Ferrari Rosso &amp; Gold</option><option value="matrix">Emerald Matrix</option><option value="sparkle">✨ Emerald Sparkle</option><option value="arctic">Arctic Ice Blue</option><option value="gold">24K Luxury Gold</option><option value="sunset">Synthwave Sunset</option></select></div>
+  <div class="row"><span>Visualizer Color</span><select id="sAudioCol"><option value="match">Match Clock Theme</option><option value="bugatti">Bugatti Orange &amp; Amber</option><option value="cyber">Cyberpunk Neon</option><option value="ferrari">Ferrari Rosso &amp; Gold</option><option value="matrix">Emerald Matrix</option><option value="sparkle">✨ Emerald Sparkle</option><option value="sswer">🐅 SSWER Tiger</option><option value="arctic">Arctic Ice Blue</option><option value="gold">24K Luxury Gold</option><option value="sunset">Synthwave Sunset</option></select></div>
   <div class="col"><div class="col-head"><span>Audio Sensitivity</span><span id="vAudioSens">140%</span></div><input type="range" id="rAudioSens" min="40" max="300" step="10" value="140"></div>
     <div class="col"><div class="col-head"><span>Visualizer Ring Gap</span><span id="vAudioGap">-14px</span></div><input type="range" id="rAudioGap" min="-250" max="250" step="1" value="-14"></div>
   <div class="col"><div class="col-head"><span>Visualizer Size (Reach)</span><span id="vAudioSize">100%</span></div><input type="range" id="rAudioSize" min="25" max="300" step="5" value="100"></div>
@@ -82,7 +82,7 @@
   <label class="row"><span>Click-Through Lock (Ctrl+Alt+L)</span><input type="checkbox" id="cLock"></label>
   <div class="col"><div class="col-head"><span>Widget Opacity</span><span id="vOpacity">100%</span></div><input type="range" id="rOpacity" min="0.25" max="1.00" step="0.05" value="1.00"></div>
   <div class="sec-title">Theme Presets &amp; Typography</div>
-  <div class="row"><span>Preset</span><select id="sPreset"><option value="">-- Choose Theme --</option><option value="default">Default Kronos</option><option value="signature">Signature Trio (Upload)</option><option value="bugatti">Bugatti Orange</option><option value="cyber">Cyberpunk Neon</option><option value="matrix">Matrix Terminal</option><option value="sparkle">✨ Emerald Sparkle</option><option value="mono">Minimal Monochrome</option><option value="swiss">Classic Swiss</option>
+  <div class="row"><span>Preset</span><select id="sPreset"><option value="">-- Choose Theme --</option><option value="default">Default Kronos</option><option value="signature">Signature Trio (Upload)</option><option value="bugatti">Bugatti Orange</option><option value="cyber">Cyberpunk Neon</option><option value="matrix">Matrix Terminal</option><option value="sparkle">✨ Emerald Sparkle</option><option value="sswer">🐅 SSWER Tiger</option><option value="mono">Minimal Monochrome</option><option value="swiss">Classic Swiss</option>
           <option value="daytona">Rolex Daytona</option>
           <option value="ferrari">Ferrari Corsa</option>
           <option value="martini">Porsche Martini</option>
@@ -266,6 +266,7 @@ function bind(id, key, isNum, isBool) {
 }
 bind("sFont","font",false,false); bind("rArcW","arcW",true,false); bind("rTrkOp","trkOp",true,false); bind("rGlow","glow",true,false); bind("rCapSz","capSz",true,false); bind("cCapRot","capRot",false,true);
 const presets = {
+  sswer:     { dial:1, bezel:0, font:"Segoe UI", arcW:4.8, trkOp:0.32, glow:16, colHr:"#ff6b00", colMin:"#38bdf8", colSec:"#f8fafc", colHero:"#fbbf24", colCpu:"#ff6b00", colRam:"#38bdf8", colBat:"#f8fafc", colTemp:"#f59e0b", colNet:"#0ea5e9", colDisk:"#fb923c" },
   signature: { dial:18, bezel:0, font:"Segoe UI", arcW:4.5, trkOp:0.32, glow:12, colHr:"#38bdf8", colMin:"#ec4899", colSec:"#2dd4bf", colHero:"#38bdf8", colCpu:"#2dd4bf", colRam:"#ec4899", colBat:"#f59e0b", colTemp:"#fbbf24", colNet:"#38bdf8", colDisk:"#f43f5e" },
   default: { dial:0, bezel:0, font:"Segoe UI", arcW:4, trkOp:0.28, glow:10, colHr:"#38bdf8", colMin:"#818cf8", colSec:"#34d399", colHero:"#4ade80", colCpu:"#f43f5e", colRam:"#a855f7", colBat:"#22c55e", colTemp:"#f97316", colNet:"#06b6d4", colDisk:"#eab308" },
   bugatti: { dial:1, bezel:0, font:"Trebuchet MS", arcW:4.5, trkOp:0.32, glow:14, colHr:"#f97316", colMin:"#fb923c", colSec:"#facc15", colHero:"#ff6b00", colCpu:"#ef4444", colRam:"#f97316", colBat:"#eab308", colTemp:"#dc2626", colNet:"#38bdf8", colDisk:"#a8a29e" },
@@ -1154,6 +1155,60 @@ if (cfg.audioViz !== false && _hasAudio) {
   }
   ctx.restore();
 
+  if (!window._brandCfg) {
+    try { window._brandCfg = JSON.parse(localStorage.getItem("kronos_brand_v1") || "null"); } catch {}
+    if (!window._brandCfg || window._brandCfg.tagline === "SSWER FITNESS • TRAIN • SWIM • PERFORM") {
+      window._brandCfg = { showTag: false, tagline: "", logoType: "none", logoData: "" };
+      try { localStorage.setItem("kronos_brand_v1", JSON.stringify(window._brandCfg)); } catch {}
+    }
+  }
+  const bCfg = window._brandCfg;
+  if (bCfg.logoData && (!window._brandImg || window._brandImgSrc !== bCfg.logoData)) {
+    window._brandImgSrc = bCfg.logoData; window._brandImg = new Image(); window._brandImg.src = bCfg.logoData;
+  }
+  const hasLogo = (bCfg.logoType && bCfg.logoType !== "none") && (bCfg.logoType !== "custom" || (window._brandImg && window._brandImg.complete && window._brandImg.naturalWidth > 0));
+  if (bCfg.showTag && ((bCfg.tagline || "").trim() || hasLogo)) {
+    const sc = cfg.dateSz || 1, by = dy + ((cfg.showDay ? 43 : 29) + 22) * sc;
+    const colA = cfg.colHr || "#ff6b00", colB = cfg.colMin || "#38bdf8", colH = cfg.colHero || "#fbbf24";
+    ctx.save(); ctx.translate(dx, by);
+    if (hasLogo) {
+      if (bCfg.logoType === "custom") {
+        const sz = 28 * sc; ctx.save(); ctx.beginPath(); ctx.arc(0, -1 * sc, sz / 2, 0, Math.PI * 2); ctx.clip();
+        ctx.drawImage(window._brandImg, -sz / 2, (-1 * sc) - sz / 2, sz, sz); ctx.restore();
+      } else if (bCfg.logoType === "lotus") {
+        ctx.shadowColor = colA; ctx.shadowBlur = 12; ctx.fillStyle = colA;
+        ctx.beginPath(); ctx.moveTo(0, -11 * sc); ctx.quadraticCurveTo(6 * sc, -3 * sc, 0, 3 * sc); ctx.quadraticCurveTo(-6 * sc, -3 * sc, 0, -11 * sc); ctx.fill();
+        ctx.fillStyle = colB; ctx.shadowColor = colB; ctx.shadowBlur = 8;
+        [-1, 1].forEach(d => { ctx.beginPath(); ctx.moveTo(d * 3 * sc, 2 * sc); ctx.quadraticCurveTo(d * 11 * sc, -5 * sc, d * 13 * sc, 2 * sc); ctx.quadraticCurveTo(d * 7 * sc, 5 * sc, d * 3 * sc, 2 * sc); ctx.fill(); });
+      } else if (bCfg.logoType === "claw") {
+        ctx.shadowColor = colA; ctx.shadowBlur = 10; ctx.lineWidth = 2.2 * sc; ctx.lineCap = "round";
+        [-6, 0, 6].forEach((ox, idx) => { ctx.strokeStyle = idx === 1 ? "#f8fafc" : colA; ctx.beginPath(); ctx.moveTo((ox - 2) * sc, -10 * sc); ctx.quadraticCurveTo((ox + 2) * sc, -2 * sc, (ox - 1) * sc, 5 * sc); ctx.stroke(); });
+      } else if (bCfg.logoType === "bolt") {
+        ctx.fillStyle = colH; ctx.shadowColor = colH; ctx.shadowBlur = 12;
+        ctx.beginPath(); ctx.moveTo(2 * sc, -12 * sc); ctx.lineTo(-6 * sc, 0); ctx.lineTo(-1 * sc, 0); ctx.lineTo(-3 * sc, 10 * sc); ctx.lineTo(6 * sc, -2 * sc); ctx.lineTo(1 * sc, -2 * sc); ctx.closePath(); ctx.fill();
+      } else if (bCfg.logoType === "crown") {
+        ctx.fillStyle = colH; ctx.shadowColor = colH; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.moveTo(-10 * sc, 4 * sc); ctx.lineTo(-10 * sc, -6 * sc); ctx.lineTo(-4 * sc, 0); ctx.lineTo(0, -9 * sc); ctx.lineTo(4 * sc, 0); ctx.lineTo(10 * sc, -6 * sc); ctx.lineTo(10 * sc, 4 * sc); ctx.closePath(); ctx.fill();
+      } else if (bCfg.logoType === "diamond") {
+        ctx.fillStyle = colB; ctx.shadowColor = colB; ctx.shadowBlur = 12;
+        ctx.beginPath(); ctx.moveTo(0, -11 * sc); ctx.lineTo(9 * sc, -2 * sc); ctx.lineTo(0, 7 * sc); ctx.lineTo(-9 * sc, -2 * sc); ctx.closePath(); ctx.fill();
+      }
+    }
+    const yOff = hasLogo ? (bCfg.logoType === "custom" ? 16 : 9) : 0;
+    const parts = (bCfg.tagline || "").split("•").map(s => s.trim()).filter(Boolean);
+    if (parts.length > 0) {
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.shadowColor = colH; ctx.shadowBlur = 8; ctx.fillStyle = "#f8fafc";
+      ctx.font = `800 ${Math.round(10.5 * sc)}px "${cfg.font || "Segoe UI"}", sans-serif`;
+      ctx.fillText(parts[0], 0, yOff * sc);
+      if (parts.length > 1) {
+        ctx.shadowBlur = 0; ctx.fillStyle = colB;
+        ctx.font = `700 ${Math.round(7.5 * sc)}px "${cfg.font || "Segoe UI"}", sans-serif`;
+        ctx.fillText(parts.slice(1).join("  •  "), 0, (yOff + 14) * sc);
+      }
+    }
+    ctx.restore();
+  }
   if (dragMode) {
     drawCapsule(kx, ky - w * cfg.clkDia - 14, "\u2725 CLOCK RINGS", "#38bdf8", 0, false, -Math.PI/2);
     drawCapsule(sx, sy + w * cfg.senDia + 14, "\u2725 SENSORS", "#f43f5e", 0, false, Math.PI/2);
@@ -1547,6 +1602,77 @@ syncUI(); requestAnimationFrame(render);
   });
 
   setTimeout(() => window.chrome?.webview?.postMessage(JSON.stringify({ type: "checkUpdate" })), 1500);
+})();
+</script>
+<script>
+(function initBrandLogoUI(){
+  setTimeout(() => {
+    const dr = document.getElementById("drawer");
+    if (!dr || document.getElementById("brandCard")) return;
+    if (!window._brandCfg) {
+      try { window._brandCfg = JSON.parse(localStorage.getItem("kronos_brand_v1") || "null"); } catch {}
+      if (!window._brandCfg) window._brandCfg = { showTag: false, tagline: "", logoType: "none", logoData: "" };
+    }
+    const b = window._brandCfg;
+    const saveB = () => { try { localStorage.setItem("kronos_brand_v1", JSON.stringify(b)); } catch {} };
+
+    const card = document.createElement("div");
+    card.id = "brandCard"; card.className = "sec"; card.dataset.cat = "clock";
+    card.style.cssText = "display:flex;flex-direction:column;gap:9px;padding:12px 13px;";
+    card.innerHTML = `
+      <div class="sec-title" style="margin-bottom:2px;">BRAND LOGO &amp; TAGLINE</div>
+      <label class="row" style="margin:0;align-items:center;justify-content:space-between;">
+        <span>Show Brand / Tagline</span>
+        <input type="checkbox" id="cShowTag">
+      </label>
+      <div class="row" style="margin:0;align-items:center;justify-content:space-between;gap:8px;">
+        <span>Logo / Emblem</span>
+        <select id="sBrandLogo" style="width:138px;padding:4px 6px;">
+          <option value="none">None</option>
+          <option value="lotus">🔥 Lotus Flame</option>
+          <option value="claw">🐅 Tiger Claw</option>
+          <option value="bolt">⚡ Lightning</option>
+          <option value="crown">👑 Crown</option>
+          <option value="diamond">💎 Diamond</option>
+          <option value="custom">🖼️ Custom Image</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:2px;">
+        <button type="button" id="btnUploadLogo" class="pill" style="flex:1;justify-content:center;padding:6px 10px;font-size:11px;">Upload Logo Image</button>
+        <button type="button" id="btnClearLogo" class="pill" style="padding:6px 12px;font-size:11px;">Clear</button>
+      </div>
+      <div style="margin-top:2px;">
+        <input type="text" id="tTagline" placeholder="Your tagline (use • for 2 lines)" style="width:100%;box-sizing:border-box;padding:7px 9px;border-radius:7px;border:1px solid rgba(255,255,255,.22);background:rgba(15,23,42,.92);color:#f8fafc;font-size:11.5px;outline:none;">
+      </div>
+    `;
+    const footer = Array.from(dr.children).find(el => /Kronos Pro v/i.test(el.textContent));
+    if (footer) dr.insertBefore(card, footer); else dr.appendChild(card);
+
+    const cTag = card.querySelector("#cShowTag"), sLogo = card.querySelector("#sBrandLogo"), tTag = card.querySelector("#tTagline");
+    cTag.checked = !!b.showTag; sLogo.value = b.logoType || "none"; tTag.value = b.tagline || "";
+
+    ["keydown", "keyup", "keypress"].forEach(ev => tTag.addEventListener(ev, e => e.stopPropagation()));
+    cTag.addEventListener("change", () => { b.showTag = cTag.checked; saveB(); });
+    tTag.addEventListener("input", () => { b.tagline = tTag.value; if (b.tagline.trim() && !b.showTag) { b.showTag = true; cTag.checked = true; } saveB(); });
+    sLogo.addEventListener("change", () => {
+      b.logoType = sLogo.value;
+      if (b.logoType !== "none") { b.showTag = true; cTag.checked = true; }
+      if (b.logoType === "custom" && !b.logoData) window.chrome?.webview?.postMessage(JSON.stringify({ type: "pickLogo" }));
+      saveB();
+    });
+    card.querySelector("#btnUploadLogo").addEventListener("click", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      window.chrome?.webview?.postMessage(JSON.stringify({ type: "pickLogo" }));
+    });
+    card.querySelector("#btnClearLogo").addEventListener("click", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      b.logoData = ""; b.logoType = "none"; sLogo.value = "none"; saveB();
+    });
+    window._onLogoPicked = (dataUrl) => {
+      b.logoData = dataUrl; b.logoType = "custom"; b.showTag = true;
+      cTag.checked = true; sLogo.value = "custom"; saveB();
+    };
+  }, 350);
 })();
 </script>
 </body></html>

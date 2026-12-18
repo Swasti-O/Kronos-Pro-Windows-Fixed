@@ -462,6 +462,28 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
                         $raw = $e.TryGetWebMessageAsString()
+        if ($raw -and $raw.Contains('"pickLogo"')) {
+        try {
+            Add-Type -AssemblyName System.Windows.Forms
+            Add-Type -AssemblyName System.Drawing
+            $dlg = New-Object System.Windows.Forms.OpenFileDialog
+            $dlg.Filter = "Images (*.png;*.jpg;*.jpeg;*.webp;*.bmp)|*.png;*.jpg;*.jpeg;*.webp;*.bmp"
+            $dlg.Title = "Select Brand Logo Image"
+            if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+                $srcImg = [System.Drawing.Image]::FromFile($dlg.FileName)
+                $bmp = New-Object System.Drawing.Bitmap(128, 128)
+                $g = [System.Drawing.Graphics]::FromImage($bmp)
+                $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+                $g.DrawImage($srcImg, 0, 0, 128, 128)
+                $ms = New-Object System.IO.MemoryStream
+                $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
+                $b64 = [Convert]::ToBase64String($ms.ToArray())
+                $g.Dispose(); $bmp.Dispose(); $srcImg.Dispose(); $ms.Dispose()
+                $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onLogoPicked && window._onLogoPicked('data:image/png;base64,$b64')")
+            }
+        } catch {}
+        return
+    }
     if ($raw -and $raw.Contains('"checkUpdate"')) {
         try {
             $vFile = Join-Path $PSScriptRoot "version.txt"
@@ -921,6 +943,28 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
                         $raw = $e.TryGetWebMessageAsString()
+        if ($raw -and $raw.Contains('"pickLogo"')) {
+        try {
+            Add-Type -AssemblyName System.Windows.Forms
+            Add-Type -AssemblyName System.Drawing
+            $dlg = New-Object System.Windows.Forms.OpenFileDialog
+            $dlg.Filter = "Images (*.png;*.jpg;*.jpeg;*.webp;*.bmp)|*.png;*.jpg;*.jpeg;*.webp;*.bmp"
+            $dlg.Title = "Select Brand Logo Image"
+            if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+                $srcImg = [System.Drawing.Image]::FromFile($dlg.FileName)
+                $bmp = New-Object System.Drawing.Bitmap(128, 128)
+                $g = [System.Drawing.Graphics]::FromImage($bmp)
+                $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+                $g.DrawImage($srcImg, 0, 0, 128, 128)
+                $ms = New-Object System.IO.MemoryStream
+                $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
+                $b64 = [Convert]::ToBase64String($ms.ToArray())
+                $g.Dispose(); $bmp.Dispose(); $srcImg.Dispose(); $ms.Dispose()
+                $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onLogoPicked && window._onLogoPicked('data:image/png;base64,$b64')")
+            }
+        } catch {}
+        return
+    }
     if ($raw -and $raw.Contains('"checkUpdate"')) {
         try {
             $vFile = Join-Path $PSScriptRoot "version.txt"
@@ -1382,6 +1426,28 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
                         $raw = $e.TryGetWebMessageAsString()
+        if ($raw -and $raw.Contains('"pickLogo"')) {
+        try {
+            Add-Type -AssemblyName System.Windows.Forms
+            Add-Type -AssemblyName System.Drawing
+            $dlg = New-Object System.Windows.Forms.OpenFileDialog
+            $dlg.Filter = "Images (*.png;*.jpg;*.jpeg;*.webp;*.bmp)|*.png;*.jpg;*.jpeg;*.webp;*.bmp"
+            $dlg.Title = "Select Brand Logo Image"
+            if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+                $srcImg = [System.Drawing.Image]::FromFile($dlg.FileName)
+                $bmp = New-Object System.Drawing.Bitmap(128, 128)
+                $g = [System.Drawing.Graphics]::FromImage($bmp)
+                $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+                $g.DrawImage($srcImg, 0, 0, 128, 128)
+                $ms = New-Object System.IO.MemoryStream
+                $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
+                $b64 = [Convert]::ToBase64String($ms.ToArray())
+                $g.Dispose(); $bmp.Dispose(); $srcImg.Dispose(); $ms.Dispose()
+                $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onLogoPicked && window._onLogoPicked('data:image/png;base64,$b64')")
+            }
+        } catch {}
+        return
+    }
     if ($raw -and $raw.Contains('"checkUpdate"')) {
         try {
             $vFile = Join-Path $PSScriptRoot "version.txt"
@@ -1843,6 +1909,28 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
                         $raw = $e.TryGetWebMessageAsString()
+        if ($raw -and $raw.Contains('"pickLogo"')) {
+        try {
+            Add-Type -AssemblyName System.Windows.Forms
+            Add-Type -AssemblyName System.Drawing
+            $dlg = New-Object System.Windows.Forms.OpenFileDialog
+            $dlg.Filter = "Images (*.png;*.jpg;*.jpeg;*.webp;*.bmp)|*.png;*.jpg;*.jpeg;*.webp;*.bmp"
+            $dlg.Title = "Select Brand Logo Image"
+            if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+                $srcImg = [System.Drawing.Image]::FromFile($dlg.FileName)
+                $bmp = New-Object System.Drawing.Bitmap(128, 128)
+                $g = [System.Drawing.Graphics]::FromImage($bmp)
+                $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+                $g.DrawImage($srcImg, 0, 0, 128, 128)
+                $ms = New-Object System.IO.MemoryStream
+                $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
+                $b64 = [Convert]::ToBase64String($ms.ToArray())
+                $g.Dispose(); $bmp.Dispose(); $srcImg.Dispose(); $ms.Dispose()
+                $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onLogoPicked && window._onLogoPicked('data:image/png;base64,$b64')")
+            }
+        } catch {}
+        return
+    }
     if ($raw -and $raw.Contains('"checkUpdate"')) {
         try {
             $vFile = Join-Path $PSScriptRoot "version.txt"
@@ -2304,6 +2392,28 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
                         $raw = $e.TryGetWebMessageAsString()
+        if ($raw -and $raw.Contains('"pickLogo"')) {
+        try {
+            Add-Type -AssemblyName System.Windows.Forms
+            Add-Type -AssemblyName System.Drawing
+            $dlg = New-Object System.Windows.Forms.OpenFileDialog
+            $dlg.Filter = "Images (*.png;*.jpg;*.jpeg;*.webp;*.bmp)|*.png;*.jpg;*.jpeg;*.webp;*.bmp"
+            $dlg.Title = "Select Brand Logo Image"
+            if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+                $srcImg = [System.Drawing.Image]::FromFile($dlg.FileName)
+                $bmp = New-Object System.Drawing.Bitmap(128, 128)
+                $g = [System.Drawing.Graphics]::FromImage($bmp)
+                $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+                $g.DrawImage($srcImg, 0, 0, 128, 128)
+                $ms = New-Object System.IO.MemoryStream
+                $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
+                $b64 = [Convert]::ToBase64String($ms.ToArray())
+                $g.Dispose(); $bmp.Dispose(); $srcImg.Dispose(); $ms.Dispose()
+                $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onLogoPicked && window._onLogoPicked('data:image/png;base64,$b64')")
+            }
+        } catch {}
+        return
+    }
     if ($raw -and $raw.Contains('"checkUpdate"')) {
         try {
             $vFile = Join-Path $PSScriptRoot "version.txt"
@@ -2590,6 +2700,28 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
                         $raw = $e.TryGetWebMessageAsString()
+        if ($raw -and $raw.Contains('"pickLogo"')) {
+        try {
+            Add-Type -AssemblyName System.Windows.Forms
+            Add-Type -AssemblyName System.Drawing
+            $dlg = New-Object System.Windows.Forms.OpenFileDialog
+            $dlg.Filter = "Images (*.png;*.jpg;*.jpeg;*.webp;*.bmp)|*.png;*.jpg;*.jpeg;*.webp;*.bmp"
+            $dlg.Title = "Select Brand Logo Image"
+            if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+                $srcImg = [System.Drawing.Image]::FromFile($dlg.FileName)
+                $bmp = New-Object System.Drawing.Bitmap(128, 128)
+                $g = [System.Drawing.Graphics]::FromImage($bmp)
+                $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+                $g.DrawImage($srcImg, 0, 0, 128, 128)
+                $ms = New-Object System.IO.MemoryStream
+                $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
+                $b64 = [Convert]::ToBase64String($ms.ToArray())
+                $g.Dispose(); $bmp.Dispose(); $srcImg.Dispose(); $ms.Dispose()
+                $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onLogoPicked && window._onLogoPicked('data:image/png;base64,$b64')")
+            }
+        } catch {}
+        return
+    }
     if ($raw -and $raw.Contains('"checkUpdate"')) {
         try {
             $vFile = Join-Path $PSScriptRoot "version.txt"
