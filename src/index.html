@@ -1536,14 +1536,14 @@ syncUI(); requestAnimationFrame(render);
     e.preventDefault(); e.stopPropagation();
     if (updateReady) {
       updBtn.textContent = "Downloading & Restarting...";
-      postHost({ type: "applyUpdate" });
+      window.chrome?.webview?.postMessage(JSON.stringify({ type: "applyUpdate" }));
     } else {
       updBtn.textContent = "Checking GitHub...";
-      postHost({ type: "checkUpdate" });
+      window.chrome?.webview?.postMessage(JSON.stringify({ type: "checkUpdate" }));
     }
   });
   resetBtn.parentElement.appendChild(updBtn);
-  setTimeout(() => postHost({ type: "checkUpdate" }), 3000);
+  setTimeout(() => window.chrome?.webview?.postMessage(JSON.stringify({ type: "checkUpdate" })), 3000);
 })();
 </script>
 </body></html>
