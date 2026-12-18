@@ -1461,6 +1461,8 @@ syncUI(); requestAnimationFrame(render);
   const firstStyle = cards.find(c => c.dataset.cat === "style");
   if (firstStyle) firstStyle.after(styleCard);
   cards.push(styleCard);
+  const vizCard = cards.find(c => c.dataset.cat === "media" && c.querySelector(".sec-title")?.textContent.includes("Visualizer"));
+  if (vizCard) { ["rAudioSens", "rAudioGlow"].forEach(id => { const r = getRow(id); if (r) { r.style.display = ""; vizCard.appendChild(r); } }); }
   if (footer) dr.appendChild(footer);
 
   // Instant search bar

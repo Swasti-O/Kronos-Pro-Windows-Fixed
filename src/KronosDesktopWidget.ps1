@@ -466,7 +466,7 @@ $wv.add_CoreWebView2InitializationCompleted({
         try {
             $vFile = Join-Path $PSScriptRoot "version.txt"
             $localVer = if (Test-Path $vFile) { ([System.IO.File]::ReadAllText($vFile)).Trim() } else { "2.0.0" }
-            $url = "https://githubusercontent.com" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $url = 'https://raw.githubusercontent.com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src/version.txt?t=' + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
             $wc = New-Object System.Net.WebClient
             $remoteVer = ($wc.DownloadString($url)).Trim()
             $hasUpd = ($remoteVer -and $remoteVer -ne $localVer)
@@ -478,7 +478,7 @@ $wv.add_CoreWebView2InitializationCompleted({
     }
     if ($raw -and $raw.Contains('"applyUpdate"')) {
         try {
-            $base = "https://githubusercontent.com"
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $base = 'https://raw.githubusercontent.com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src'
             $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
             $wc = New-Object System.Net.WebClient
             $newHtml = $wc.DownloadString("$base/index.html?t=$ts")
@@ -927,7 +927,7 @@ $wv.add_CoreWebView2InitializationCompleted({
         try {
             $vFile = Join-Path $PSScriptRoot "version.txt"
             $localVer = if (Test-Path $vFile) { ([System.IO.File]::ReadAllText($vFile)).Trim() } else { "2.0.0" }
-            $url = "https://githubusercontent.com" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $url = 'https://raw.githubusercontent.com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src/version.txt?t=' + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
             $wc = New-Object System.Net.WebClient
             $remoteVer = ($wc.DownloadString($url)).Trim()
             $hasUpd = ($remoteVer -and $remoteVer -ne $localVer)
@@ -939,7 +939,7 @@ $wv.add_CoreWebView2InitializationCompleted({
     }
     if ($raw -and $raw.Contains('"applyUpdate"')) {
         try {
-            $base = "https://githubusercontent.com"
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $base = 'https://raw.githubusercontent.com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src'
             $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
             $wc = New-Object System.Net.WebClient
             $newHtml = $wc.DownloadString("$base/index.html?t=$ts")
@@ -1388,7 +1388,7 @@ $wv.add_CoreWebView2InitializationCompleted({
         try {
             $vFile = Join-Path $PSScriptRoot "version.txt"
             $localVer = if (Test-Path $vFile) { ([System.IO.File]::ReadAllText($vFile)).Trim() } else { "2.0.0" }
-            $url = "https://githubusercontent.com" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $url = 'https://raw.githubusercontent.com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src/version.txt?t=' + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
             $wc = New-Object System.Net.WebClient
             $remoteVer = ($wc.DownloadString($url)).Trim()
             $hasUpd = ($remoteVer -and $remoteVer -ne $localVer)
@@ -1400,7 +1400,7 @@ $wv.add_CoreWebView2InitializationCompleted({
     }
     if ($raw -and $raw.Contains('"applyUpdate"')) {
         try {
-            $base = "https://githubusercontent.com"
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $base = 'https://raw.githubusercontent.com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src'
             $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
             $wc = New-Object System.Net.WebClient
             $newHtml = $wc.DownloadString("$base/index.html?t=$ts")
@@ -1849,7 +1849,7 @@ $wv.add_CoreWebView2InitializationCompleted({
         try {
             $vFile = Join-Path $PSScriptRoot "version.txt"
             $localVer = if (Test-Path $vFile) { ([System.IO.File]::ReadAllText($vFile)).Trim() } else { "2.0.0" }
-            $url = "https://githubusercontent.com" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $url = 'https://raw.githubusercontent.com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src/version.txt?t=' + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
             $wc = New-Object System.Net.WebClient
             $remoteVer = ($wc.DownloadString($url)).Trim()
             $hasUpd = ($remoteVer -and $remoteVer -ne $localVer)
@@ -1861,7 +1861,7 @@ $wv.add_CoreWebView2InitializationCompleted({
     }
     if ($raw -and $raw.Contains('"applyUpdate"')) {
         try {
-            $base = "https://githubusercontent.com"
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $base = 'https://raw.githubusercontent.com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src'
             $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
             $wc = New-Object System.Net.WebClient
             $newHtml = $wc.DownloadString("$base/index.html?t=$ts")
@@ -2310,7 +2310,7 @@ $wv.add_CoreWebView2InitializationCompleted({
         try {
             $vFile = Join-Path $PSScriptRoot "version.txt"
             $localVer = if (Test-Path $vFile) { ([System.IO.File]::ReadAllText($vFile)).Trim() } else { "2.0.0" }
-            $url = "https://githubusercontent.com" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $url = 'https://raw.githubusercontent.com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src/version.txt?t=' + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
             $wc = New-Object System.Net.WebClient
             $remoteVer = ($wc.DownloadString($url)).Trim()
             $hasUpd = ($remoteVer -and $remoteVer -ne $localVer)
@@ -2322,7 +2322,7 @@ $wv.add_CoreWebView2InitializationCompleted({
     }
     if ($raw -and $raw.Contains('"applyUpdate"')) {
         try {
-            $base = "https://githubusercontent.com"
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $base = 'https://raw.githubusercontent.com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src'
             $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
             $wc = New-Object System.Net.WebClient
             $newHtml = $wc.DownloadString("$base/index.html?t=$ts")
@@ -2596,7 +2596,7 @@ $wv.add_CoreWebView2InitializationCompleted({
         try {
             $vFile = Join-Path $PSScriptRoot "version.txt"
             $localVer = if (Test-Path $vFile) { ([System.IO.File]::ReadAllText($vFile)).Trim() } else { "2.0.0" }
-            $url = "https://githubusercontent.com" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $url = 'https://raw.githubusercontent.com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src/version.txt?t=' + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
             $wc = New-Object System.Net.WebClient
             $remoteVer = ($wc.DownloadString($url)).Trim()
             $hasUpd = ($remoteVer -and $remoteVer -ne $localVer)
@@ -2608,7 +2608,7 @@ $wv.add_CoreWebView2InitializationCompleted({
     }
     if ($raw -and $raw.Contains('"applyUpdate"')) {
         try {
-            $base = "https://githubusercontent.com"
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $base = 'https://raw.githubusercontent.com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src'
             $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
             $wc = New-Object System.Net.WebClient
             $newHtml = $wc.DownloadString("$base/index.html?t=$ts")
