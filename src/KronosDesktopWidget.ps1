@@ -461,34 +461,15 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_NavigationCompleted({ $audTimer.Start() }); $audTimer.Start()
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
-                        $raw = $e.TryGetWebMessageAsString()
-    if ($raw -and $raw.Contains('"checkUpdate"')) {
+                            $raw = $e.TryGetWebMessageAsString()
+    if ($raw -and $raw.Contains('"saveUpdate"')) {
         try {
-            $vFile = Join-Path $PSScriptRoot "version.txt"
-            $localVer = if (Test-Path $vFile) { ([System.IO.File]::ReadAllText($vFile)).Trim() } else { "2.0.0" }
-            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $url = 'https://raw.githubusercontent.com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src/version.txt?t=' + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-            $wc = New-Object System.Net.WebClient; $wc.Headers.Add("User-Agent", "KronosProUpdater/2.0")
-            $remoteVer = ($wc.DownloadString($url)).Trim()
-            $hasUpd = ($remoteVer -and $remoteVer -ne $localVer)
-            $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onUpdateCheck && window._onUpdateCheck('$localVer','$remoteVer',$($hasUpd.ToString().ToLower()))")
-        } catch {
-            $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onUpdateCheck && window._onUpdateCheck('2.0.0','offline',false)")
-        }
-        return
-    }
-    if ($raw -and $raw.Contains('"applyUpdate"')) {
-        try {
-            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $base = 'https://raw.githubusercontent.com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src'
-            $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-            $wc = New-Object System.Net.WebClient; $wc.Headers.Add("User-Agent", "KronosProUpdater/2.0")
-            $newHtml = $wc.DownloadString("$base/index.html?t=$ts")
-            $newPs = $wc.DownloadString("$base/KronosDesktopWidget.ps1?t=$ts")
-            $newVer = ($wc.DownloadString("$base/version.txt?t=$ts")).Trim()
-            if ($newHtml.Length -gt 5000 -and $newPs.Length -gt 2000) {
+            $u = $raw | ConvertFrom-Json
+            if ($u.html.Length -gt 5000 -and $u.ps.Length -gt 2000) {
                 $u8 = New-Object System.Text.UTF8Encoding($false)
-                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "index.html"), $newHtml, $u8)
-                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "KronosDesktopWidget.ps1"), $newPs, $u8)
-                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "version.txt"), $newVer, $u8)
+                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "index.html"), $u.html, $u8)
+                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "KronosDesktopWidget.ps1"), $u.ps, $u8)
+                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "version.txt"), $u.ver.Trim(), $u8)
                 Start-Process "powershell.exe" "-NoProfile -Sta -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'KronosDesktopWidget.ps1')`""
                 $win.Close()
             }
@@ -922,34 +903,15 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_NavigationCompleted({ $audTimer.Start() }); $audTimer.Start()
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
-                        $raw = $e.TryGetWebMessageAsString()
-    if ($raw -and $raw.Contains('"checkUpdate"')) {
+                            $raw = $e.TryGetWebMessageAsString()
+    if ($raw -and $raw.Contains('"saveUpdate"')) {
         try {
-            $vFile = Join-Path $PSScriptRoot "version.txt"
-            $localVer = if (Test-Path $vFile) { ([System.IO.File]::ReadAllText($vFile)).Trim() } else { "2.0.0" }
-            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $url = 'https://raw.githubusercontent.com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src/version.txt?t=' + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-            $wc = New-Object System.Net.WebClient; $wc.Headers.Add("User-Agent", "KronosProUpdater/2.0")
-            $remoteVer = ($wc.DownloadString($url)).Trim()
-            $hasUpd = ($remoteVer -and $remoteVer -ne $localVer)
-            $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onUpdateCheck && window._onUpdateCheck('$localVer','$remoteVer',$($hasUpd.ToString().ToLower()))")
-        } catch {
-            $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onUpdateCheck && window._onUpdateCheck('2.0.0','offline',false)")
-        }
-        return
-    }
-    if ($raw -and $raw.Contains('"applyUpdate"')) {
-        try {
-            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $base = 'https://raw.githubusercontent.com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src'
-            $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-            $wc = New-Object System.Net.WebClient; $wc.Headers.Add("User-Agent", "KronosProUpdater/2.0")
-            $newHtml = $wc.DownloadString("$base/index.html?t=$ts")
-            $newPs = $wc.DownloadString("$base/KronosDesktopWidget.ps1?t=$ts")
-            $newVer = ($wc.DownloadString("$base/version.txt?t=$ts")).Trim()
-            if ($newHtml.Length -gt 5000 -and $newPs.Length -gt 2000) {
+            $u = $raw | ConvertFrom-Json
+            if ($u.html.Length -gt 5000 -and $u.ps.Length -gt 2000) {
                 $u8 = New-Object System.Text.UTF8Encoding($false)
-                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "index.html"), $newHtml, $u8)
-                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "KronosDesktopWidget.ps1"), $newPs, $u8)
-                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "version.txt"), $newVer, $u8)
+                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "index.html"), $u.html, $u8)
+                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "KronosDesktopWidget.ps1"), $u.ps, $u8)
+                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "version.txt"), $u.ver.Trim(), $u8)
                 Start-Process "powershell.exe" "-NoProfile -Sta -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'KronosDesktopWidget.ps1')`""
                 $win.Close()
             }
@@ -1383,34 +1345,15 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_NavigationCompleted({ $audTimer.Start() }); $audTimer.Start()
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
-                        $raw = $e.TryGetWebMessageAsString()
-    if ($raw -and $raw.Contains('"checkUpdate"')) {
+                            $raw = $e.TryGetWebMessageAsString()
+    if ($raw -and $raw.Contains('"saveUpdate"')) {
         try {
-            $vFile = Join-Path $PSScriptRoot "version.txt"
-            $localVer = if (Test-Path $vFile) { ([System.IO.File]::ReadAllText($vFile)).Trim() } else { "2.0.0" }
-            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $url = 'https://raw.githubusercontent.com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src/version.txt?t=' + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-            $wc = New-Object System.Net.WebClient; $wc.Headers.Add("User-Agent", "KronosProUpdater/2.0")
-            $remoteVer = ($wc.DownloadString($url)).Trim()
-            $hasUpd = ($remoteVer -and $remoteVer -ne $localVer)
-            $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onUpdateCheck && window._onUpdateCheck('$localVer','$remoteVer',$($hasUpd.ToString().ToLower()))")
-        } catch {
-            $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onUpdateCheck && window._onUpdateCheck('2.0.0','offline',false)")
-        }
-        return
-    }
-    if ($raw -and $raw.Contains('"applyUpdate"')) {
-        try {
-            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $base = 'https://raw.githubusercontent.com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src'
-            $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-            $wc = New-Object System.Net.WebClient; $wc.Headers.Add("User-Agent", "KronosProUpdater/2.0")
-            $newHtml = $wc.DownloadString("$base/index.html?t=$ts")
-            $newPs = $wc.DownloadString("$base/KronosDesktopWidget.ps1?t=$ts")
-            $newVer = ($wc.DownloadString("$base/version.txt?t=$ts")).Trim()
-            if ($newHtml.Length -gt 5000 -and $newPs.Length -gt 2000) {
+            $u = $raw | ConvertFrom-Json
+            if ($u.html.Length -gt 5000 -and $u.ps.Length -gt 2000) {
                 $u8 = New-Object System.Text.UTF8Encoding($false)
-                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "index.html"), $newHtml, $u8)
-                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "KronosDesktopWidget.ps1"), $newPs, $u8)
-                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "version.txt"), $newVer, $u8)
+                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "index.html"), $u.html, $u8)
+                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "KronosDesktopWidget.ps1"), $u.ps, $u8)
+                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "version.txt"), $u.ver.Trim(), $u8)
                 Start-Process "powershell.exe" "-NoProfile -Sta -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'KronosDesktopWidget.ps1')`""
                 $win.Close()
             }
@@ -1844,34 +1787,15 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_NavigationCompleted({ $audTimer.Start() }); $audTimer.Start()
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
-                        $raw = $e.TryGetWebMessageAsString()
-    if ($raw -and $raw.Contains('"checkUpdate"')) {
+                            $raw = $e.TryGetWebMessageAsString()
+    if ($raw -and $raw.Contains('"saveUpdate"')) {
         try {
-            $vFile = Join-Path $PSScriptRoot "version.txt"
-            $localVer = if (Test-Path $vFile) { ([System.IO.File]::ReadAllText($vFile)).Trim() } else { "2.0.0" }
-            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $url = 'https://raw.githubusercontent.com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src/version.txt?t=' + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-            $wc = New-Object System.Net.WebClient; $wc.Headers.Add("User-Agent", "KronosProUpdater/2.0")
-            $remoteVer = ($wc.DownloadString($url)).Trim()
-            $hasUpd = ($remoteVer -and $remoteVer -ne $localVer)
-            $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onUpdateCheck && window._onUpdateCheck('$localVer','$remoteVer',$($hasUpd.ToString().ToLower()))")
-        } catch {
-            $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onUpdateCheck && window._onUpdateCheck('2.0.0','offline',false)")
-        }
-        return
-    }
-    if ($raw -and $raw.Contains('"applyUpdate"')) {
-        try {
-            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $base = 'https://raw.githubusercontent.com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src'
-            $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-            $wc = New-Object System.Net.WebClient; $wc.Headers.Add("User-Agent", "KronosProUpdater/2.0")
-            $newHtml = $wc.DownloadString("$base/index.html?t=$ts")
-            $newPs = $wc.DownloadString("$base/KronosDesktopWidget.ps1?t=$ts")
-            $newVer = ($wc.DownloadString("$base/version.txt?t=$ts")).Trim()
-            if ($newHtml.Length -gt 5000 -and $newPs.Length -gt 2000) {
+            $u = $raw | ConvertFrom-Json
+            if ($u.html.Length -gt 5000 -and $u.ps.Length -gt 2000) {
                 $u8 = New-Object System.Text.UTF8Encoding($false)
-                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "index.html"), $newHtml, $u8)
-                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "KronosDesktopWidget.ps1"), $newPs, $u8)
-                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "version.txt"), $newVer, $u8)
+                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "index.html"), $u.html, $u8)
+                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "KronosDesktopWidget.ps1"), $u.ps, $u8)
+                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "version.txt"), $u.ver.Trim(), $u8)
                 Start-Process "powershell.exe" "-NoProfile -Sta -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'KronosDesktopWidget.ps1')`""
                 $win.Close()
             }
@@ -2305,34 +2229,15 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_NavigationCompleted({ $audTimer.Start() }); $audTimer.Start()
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
-                        $raw = $e.TryGetWebMessageAsString()
-    if ($raw -and $raw.Contains('"checkUpdate"')) {
+                            $raw = $e.TryGetWebMessageAsString()
+    if ($raw -and $raw.Contains('"saveUpdate"')) {
         try {
-            $vFile = Join-Path $PSScriptRoot "version.txt"
-            $localVer = if (Test-Path $vFile) { ([System.IO.File]::ReadAllText($vFile)).Trim() } else { "2.0.0" }
-            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $url = 'https://raw.githubusercontent.com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src/version.txt?t=' + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-            $wc = New-Object System.Net.WebClient; $wc.Headers.Add("User-Agent", "KronosProUpdater/2.0")
-            $remoteVer = ($wc.DownloadString($url)).Trim()
-            $hasUpd = ($remoteVer -and $remoteVer -ne $localVer)
-            $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onUpdateCheck && window._onUpdateCheck('$localVer','$remoteVer',$($hasUpd.ToString().ToLower()))")
-        } catch {
-            $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onUpdateCheck && window._onUpdateCheck('2.0.0','offline',false)")
-        }
-        return
-    }
-    if ($raw -and $raw.Contains('"applyUpdate"')) {
-        try {
-            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $base = 'https://raw.githubusercontent.com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src'
-            $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-            $wc = New-Object System.Net.WebClient; $wc.Headers.Add("User-Agent", "KronosProUpdater/2.0")
-            $newHtml = $wc.DownloadString("$base/index.html?t=$ts")
-            $newPs = $wc.DownloadString("$base/KronosDesktopWidget.ps1?t=$ts")
-            $newVer = ($wc.DownloadString("$base/version.txt?t=$ts")).Trim()
-            if ($newHtml.Length -gt 5000 -and $newPs.Length -gt 2000) {
+            $u = $raw | ConvertFrom-Json
+            if ($u.html.Length -gt 5000 -and $u.ps.Length -gt 2000) {
                 $u8 = New-Object System.Text.UTF8Encoding($false)
-                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "index.html"), $newHtml, $u8)
-                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "KronosDesktopWidget.ps1"), $newPs, $u8)
-                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "version.txt"), $newVer, $u8)
+                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "index.html"), $u.html, $u8)
+                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "KronosDesktopWidget.ps1"), $u.ps, $u8)
+                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "version.txt"), $u.ver.Trim(), $u8)
                 Start-Process "powershell.exe" "-NoProfile -Sta -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'KronosDesktopWidget.ps1')`""
                 $win.Close()
             }
@@ -2591,34 +2496,15 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_NavigationCompleted({ $audTimer.Start() }); $audTimer.Start()
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
-                        $raw = $e.TryGetWebMessageAsString()
-    if ($raw -and $raw.Contains('"checkUpdate"')) {
+                            $raw = $e.TryGetWebMessageAsString()
+    if ($raw -and $raw.Contains('"saveUpdate"')) {
         try {
-            $vFile = Join-Path $PSScriptRoot "version.txt"
-            $localVer = if (Test-Path $vFile) { ([System.IO.File]::ReadAllText($vFile)).Trim() } else { "2.0.0" }
-            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $url = 'https://raw.githubusercontent.com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src/version.txt?t=' + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-            $wc = New-Object System.Net.WebClient; $wc.Headers.Add("User-Agent", "KronosProUpdater/2.0")
-            $remoteVer = ($wc.DownloadString($url)).Trim()
-            $hasUpd = ($remoteVer -and $remoteVer -ne $localVer)
-            $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onUpdateCheck && window._onUpdateCheck('$localVer','$remoteVer',$($hasUpd.ToString().ToLower()))")
-        } catch {
-            $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onUpdateCheck && window._onUpdateCheck('2.0.0','offline',false)")
-        }
-        return
-    }
-    if ($raw -and $raw.Contains('"applyUpdate"')) {
-        try {
-            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $base = 'https://raw.githubusercontent.com/Swasti-0/Kronos-Pro-Windows-Fixed/main/src'
-            $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-            $wc = New-Object System.Net.WebClient; $wc.Headers.Add("User-Agent", "KronosProUpdater/2.0")
-            $newHtml = $wc.DownloadString("$base/index.html?t=$ts")
-            $newPs = $wc.DownloadString("$base/KronosDesktopWidget.ps1?t=$ts")
-            $newVer = ($wc.DownloadString("$base/version.txt?t=$ts")).Trim()
-            if ($newHtml.Length -gt 5000 -and $newPs.Length -gt 2000) {
+            $u = $raw | ConvertFrom-Json
+            if ($u.html.Length -gt 5000 -and $u.ps.Length -gt 2000) {
                 $u8 = New-Object System.Text.UTF8Encoding($false)
-                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "index.html"), $newHtml, $u8)
-                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "KronosDesktopWidget.ps1"), $newPs, $u8)
-                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "version.txt"), $newVer, $u8)
+                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "index.html"), $u.html, $u8)
+                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "KronosDesktopWidget.ps1"), $u.ps, $u8)
+                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "version.txt"), $u.ver.Trim(), $u8)
                 Start-Process "powershell.exe" "-NoProfile -Sta -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'KronosDesktopWidget.ps1')`""
                 $win.Close()
             }
