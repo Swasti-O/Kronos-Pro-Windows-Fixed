@@ -487,12 +487,23 @@ window.addEventListener("mouseup", () => activeDrag = null);
 canvas.addEventListener("wheel", e => {
   if (dragMode) {
     e.preventDefault(); e.stopImmediatePropagation();
-    const s = e.deltaY < 0 ? 1.035 : 0.965;
+    const up = e.deltaY < 0;
     const t = window._layoutTarget || "whole";
-    const cl = (v, a, b) => Math.min(b, Math.max(a, +(v * s).toFixed(4)));
-    if (t === "whole" || t === "clock") cfg.clkDia = cl(cfg.clkDia || 0.22, 0.10, 0.48);
-    if (t === "whole" || t === "sensors") cfg.senDia = cl(cfg.senDia || 0.26, 0.10, 0.48);
-    if (t === "whole" || t === "date") cfg.dateSz = cl(cfg.dateSz || 1.0, 0.45, 2.20);
+    const cl = (v, a, b) => Math.min(b, Math.max(a, +v.toFixed(4)));
+    if (e.shiftKey) {
+      const d = up ? 2 : -2;
+      if (t === "whole" || t === "clock") cfg.clkSp = cl((cfg.clkSp ?? 20) + d, 6, 60);
+      if (t === "whole" || t === "sensors") cfg.senSp = cl((cfg.senSp ?? 12) + d, 4, 48);
+      if (t === "date") cfg.dateSz = cl((cfg.dateSz || 1.0) * (up ? 1.04 : 0.96), 0.45, 2.20);
+    } else {
+      const s = up ? 1.035 : 0.965;
+      if (t === "whole" || t === "clock") cfg.clkDia = cl((cfg.clkDia || 0.30) * s, 0.10, 0.55);
+      if (t === "whole" || t === "sensors") cfg.senDia = cl((cfg.senDia || 0.43) * s, 0.10, 0.55);
+      if (t === "whole" || t === "date") {
+        cfg.hero = cl((cfg.hero || 1.0) * s, 0.45, 2.20);
+        cfg.dateSz = cl((cfg.dateSz || 1.0) * s, 0.45, 2.20);
+      }
+    }
     saveCfg(); syncUI();
     return;
   }
