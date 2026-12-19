@@ -1481,10 +1481,10 @@ syncUI(); requestAnimationFrame(render);
     const flashHud = (txt) => { const el = document.getElementById("hubOsd"); if(!el || !window._hubPos) return; el.textContent = txt; el.style.left = hub.x + "px"; el.style.top = (hub.y + 42) + "px"; el.style.opacity = "1"; clearTimeout(window._osdT); window._osdT = setTimeout(() => el.style.opacity = "0", 950); };
     let clkTmr = null, whlAcc = 0, lastWhlT = 0;
         const barEl = document.getElementById("hubMediaBar");
-    if (barEl) barEl.querySelectorAll("button").forEach(b => b.onclick = (ev) => { ev.stopPropagation(); const a = b.dataset.act; flashHud(a === "prev" ? "&#9198; Prev" : a === "next" ? "&#9197; Next" : "&#9199; Play / Pause"); window.chrome?.webview?.postMessage(JSON.stringify({ type: "media", action: a })); });
+    if (barEl) barEl.querySelectorAll("button").forEach(b => b.onclick = (ev) => { ev.stopPropagation(); const a = b.dataset.act; flashHud(a === "prev" ? "\u23EE Prev" : a === "next" ? "\u23ED Next" : "\u23EF Play / Pause"); window.chrome?.webview?.postMessage(JSON.stringify({ type: "media", action: a })); });
     window.addEventListener("mousemove", (e) => { const hit = !dragMode && (isHubHit(e) || (barEl && barEl.matches(":hover"))); c.style.cursor = hit ? "pointer" : ""; if (barEl && window._hubPos) { barEl.style.left = hub.x + "px"; barEl.style.top = (hub.y + 62) + "px"; barEl.style.opacity = hit ? "1" : "0"; barEl.style.pointerEvents = hit ? "auto" : "none"; } }, true);
-    window.addEventListener("click", (e) => { if (!isHubHit(e)) return; clearTimeout(clkTmr); clkTmr = setTimeout(() => { flashHud("&#9199; Play / Pause"); window.chrome?.webview?.postMessage(JSON.stringify({ type: "media", action: "toggle" })); }, 220); }, true);
-    window.addEventListener("dblclick", (e) => { if (!isHubHit(e)) return; clearTimeout(clkTmr); flashHud("&#9197; Next Track"); window.chrome?.webview?.postMessage(JSON.stringify({ type: "media", action: "next" })); }, true);
+    window.addEventListener("click", (e) => { if (!isHubHit(e)) return; clearTimeout(clkTmr); clkTmr = setTimeout(() => { flashHud("\u23EF Play / Pause"); window.chrome?.webview?.postMessage(JSON.stringify({ type: "media", action: "toggle" })); }, 220); }, true);
+    window.addEventListener("dblclick", (e) => { if (!isHubHit(e)) return; clearTimeout(clkTmr); flashHud("\u23ED Next Track"); window.chrome?.webview?.postMessage(JSON.stringify({ type: "media", action: "next" })); }, true);
     window.addEventListener("wheel", (e) => { if (!isHubHit(e) || Math.abs(e.deltaY) < 6) return; e.preventDefault(); const now = performance.now(), up = e.deltaY < 0; if (now - lastWhlT > 110) { lastWhlT = now; whlAcc = 0; flashHud(up ? "\uD83D\uDD0A Vol +" : "\uD83D\uDD09 Vol -"); window.chrome?.webview?.postMessage(JSON.stringify({ type: "media", action: up ? "volUp" : "volDown" })); return; } lastWhlT = now; whlAcc += e.deltaY; const st = Math.min(6, Math.trunc(Math.abs(whlAcc) / 45)); if (st > 0) { const u = whlAcc < 0; whlAcc += u ? st * 45 : -st * 45; flashHud(u ? "\uD83D\uDD0A Vol +" : "\uD83D\uDD09 Vol -"); window.chrome?.webview?.postMessage(JSON.stringify({ type: "media", action: u ? "volUp" : "volDown", steps: st })); } }, { capture: true, passive: false });
   })();
   (function initMultiMonAndSnap(){
@@ -1496,7 +1496,7 @@ syncUI(); requestAnimationFrame(render);
   (function wireHoverMediaBar(){
     const bar = document.getElementById("hubMediaBar"), osd = document.getElementById("hubOsd"); if (!bar) return;
     const showToast = (t) => { if (!osd || !window._hubPos) return; osd.textContent = t; osd.style.left = hub.x + "px"; osd.style.top = (hub.y + 96) + "px"; osd.style.opacity = "1"; clearTimeout(window._osdT); window._osdT = setTimeout(() => osd.style.opacity = "0", 950); };
-    bar.querySelectorAll("button").forEach(b => b.onclick = (ev) => { ev.stopPropagation(); const a = b.dataset.act; showToast(a === "prev" ? "&#9198; Prev" : a === "next" ? "&#9197; Next" : "&#9199; Play / Pause"); window.chrome?.webview?.postMessage(JSON.stringify({ type: "media", action: a })); });
+    bar.querySelectorAll("button").forEach(b => b.onclick = (ev) => { ev.stopPropagation(); const a = b.dataset.act; showToast(a === "prev" ? "\u23EE Prev" : a === "next" ? "\u23ED Next" : "\u23EF Play / Pause"); window.chrome?.webview?.postMessage(JSON.stringify({ type: "media", action: a })); });
     window.addEventListener("mousemove", (e) => {
       if (!window._hubPos || (typeof dragMode !== "undefined" && dragMode)) { bar.style.opacity = "0"; bar.style.pointerEvents = "none"; return; }
       const near = Math.hypot(e.clientX - hub.x, e.clientY - hub.y) <= (window._hubPos.r + 25) || bar.matches(":hover");
@@ -1507,7 +1507,7 @@ syncUI(); requestAnimationFrame(render);
 </script>
 <div id="hubOsd" style="position:fixed;pointer-events:none;transform:translate(-50%,0);padding:4px 11px;border-radius:999px;background:rgba(15,23,42,.88);border:1px solid rgba(56,189,248,.5);color:#f8fafc;font:700 11px Segoe UI,sans-serif;opacity:0;transition:opacity .15s;z-index:99"></div>
 <div id="mediaPill" style="position:fixed;left:50%;bottom:66px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(15,23,42,.82);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.45);z-index:95;transition:opacity .25s,border-color .2s;user-select:none">
-  <span id="mediaDragGrip" style="display:none;color:#38bdf8;font-size:11px;cursor:grab;padding-right:4px">&#10021;</span>
+  
   <button data-act="prev" title="Previous Track" style="background:none;border:none;color:#f8fafc;font-size:14px;cursor:pointer;padding:2px 6px;border-radius:6px">&#9198;</button>
   <button data-act="toggle" title="Play / Pause" style="background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.4);color:#38bdf8;font-size:14px;cursor:pointer;padding:2px 9px;border-radius:999px">&#9199;</button>
   <button data-act="next" title="Next Track" style="background:none;border:none;color:#f8fafc;font-size:14px;cursor:pointer;padding:2px 6px;border-radius:6px">&#9197;</button>
@@ -1531,14 +1531,14 @@ syncUI(); requestAnimationFrame(render);
   if (rMs) { rMs.value = cfg.mediaBarScale || 1; rMs.oninput = () => { cfg.mediaBarScale = parseFloat(rMs.value); applyPillStyle(); saveCfg(); }; }
   if (rMo) { rMo.value = cfg.mediaBarOp ?? 0.9; rMo.oninput = () => { cfg.mediaBarOp = parseFloat(rMo.value); saveCfg(); }; }
   const toast = (t) => { if (!osd) return; const r = pill.getBoundingClientRect(); osd.textContent = t; osd.style.left = (r.left + r.width/2) + "px"; osd.style.top = Math.max(8, r.top - 28) + "px"; osd.style.opacity = "1"; clearTimeout(window._osdT); window._osdT = setTimeout(() => osd.style.opacity = "0", 900); };
-  pill.addEventListener("pointerdown", (e) => { const b = e.target.closest("button[data-act]"); if (!b || (typeof dragMode !== "undefined" && dragMode)) return; e.preventDefault(); e.stopPropagation(); const a = b.dataset.act; toast(a === "prev" ? "&#9198; Prev" : a === "next" ? "&#9197; Next" : "&#9199; Play / Pause"); window.chrome?.webview?.postMessage(JSON.stringify({ type: "media", action: a })); }, true);
+  pill.addEventListener("pointerdown", (e) => { const b = e.target.closest("button[data-act]"); if (!b || (typeof dragMode !== "undefined" && dragMode)) return; e.preventDefault(); e.stopPropagation(); const a = b.dataset.act; toast(a === "prev" ? "\u23EE Prev" : a === "next" ? "\u23ED Next" : "\u23EF Play / Pause"); window.chrome?.webview?.postMessage(JSON.stringify({ type: "media", action: a })); }, true);
   let drg = false, ox = 0, oy = 0;
   pill.addEventListener("mousedown", (e) => { if (typeof dragMode === "undefined" || !dragMode) return; drg = true; const r = pill.getBoundingClientRect(); ox = e.clientX - r.left; oy = e.clientY - r.top; e.preventDefault(); e.stopPropagation(); });
   window.addEventListener("mousemove", (e) => { if (!drg) return; const nx = Math.max(8, Math.min(window.innerWidth - pill.offsetWidth - 8, e.clientX - ox)), ny = Math.max(8, Math.min(window.innerHeight - pill.offsetHeight - 8, e.clientY - oy)); pill.style.left = nx + "px"; pill.style.top = ny + "px"; pill.style.bottom = "auto"; applyPillStyle(); cfg.mediaBarPos = { x: nx, y: ny }; });
   window.addEventListener("mouseup", () => { if (drg) { drg = false; saveCfg(); } });
   setInterval(() => {
     const isLay = (typeof dragMode !== "undefined" && dragMode);
-    if (grip) grip.style.display = isLay ? "inline" : "none";
+    
     pill.style.cursor = isLay ? "grab" : "default";
     const hc = (typeof cfg !== "undefined" && cfg.colHero) ? cfg.colHero : (document.getElementById("colHero")?.value || "#f97316"); const tog = pill.querySelector("[data-act=toggle]"); if (tog) { tog.style.color = hc; tog.style.borderColor = hc; tog.style.background = hc + "26"; } if (grip) grip.style.color = hc; pill.style.borderColor = isLay ? hc : (hc + "55");
     if (cfg.showMediaPill === false && !isLay) { pill.style.opacity = "0"; pill.style.pointerEvents = "none"; } else if (hud) { const op = Math.min(parseFloat(getComputedStyle(hud).opacity), cfg.mediaBarOp ?? 0.9); pill.style.opacity = isLay ? "1" : String(op); pill.style.pointerEvents = (parseFloat(pill.style.opacity) > 0.12) ? "auto" : "none"; }
