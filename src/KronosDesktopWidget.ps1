@@ -65,10 +65,27 @@ function Get-NowPlayingJson {
 }
 Add-Type -AssemblyName System.Windows.Forms -ErrorAction SilentlyContinue
 $script:pinDesktop = $true
+$script:targetMonIdx = 0
+function Move-KronosToMonitor([int]$idx) {
+    try {
+        $scrs = [System.Windows.Forms.Screen]::AllScreens
+        if (-not $scrs -or $scrs.Length -eq 0) { return }
+        $useIdx = if ($idx -ge 0 -and $idx -lt $scrs.Length) { $idx } else { 0 }
+        $b = $scrs[$useIdx].WorkingArea
+        $psrc = [System.Windows.PresentationSource]::FromVisual($win)
+        $m = if ($psrc -and $psrc.CompositionTarget) { $psrc.CompositionTarget.TransformFromDevice } else { [System.Windows.Media.Matrix]::Identity }
+        $tl = $m.Transform([System.Windows.Point]::new($b.X, $b.Y))
+        $br = $m.Transform([System.Windows.Point]::new($b.Right, $b.Bottom))
+        $win.Left = $tl.X; $win.Top = $tl.Y
+        $win.Width = [Math]::Max(320, $br.X - $tl.X)
+        $win.Height = [Math]::Max(320, $br.Y - $tl.Y)
+        $script:lastRgnSig = ""
+    } catch {}
+}
 function Send-MonitorsJson {
     try {
         $scrs = [System.Windows.Forms.Screen]::AllScreens; $arr = @()
-        for ($i = 0; $i -lt $scrs.Length; $i++) { $b = $scrs[$i].Bounds; $arr += ('{"idx":' + $i + ',"name":"Monitor ' + ($i+1) + ($(if($scrs[$i].Primary){' (Primary)'}else{''})) + '","x":' + $b.X + ',"y":' + $b.Y + ',"w":' + $b.Width + ',"h":' + $b.Height + '}') }
+        $secN = 1; for ($i = 0; $i -lt $scrs.Length; $i++) { $b = $scrs[$i].Bounds; $mName = if ($scrs[$i].Primary) { "Monitor 1 (Primary)" } else { $secN++; "Monitor $secN (Secondary)" }; $arr += ('{"idx":' + $i + ',"name":"' + $mName + '","x":' + $b.X + ',"y":' + $b.Y + ',"w":' + $b.Width + ',"h":' + $b.Height + '}') }
         $wv.CoreWebView2.PostWebMessageAsString("MONITORS:[" + ($arr -join ",") + "]")
     } catch {}
 }
@@ -136,10 +153,27 @@ function Get-NowPlayingJson {
 }
 Add-Type -AssemblyName System.Windows.Forms -ErrorAction SilentlyContinue
 $script:pinDesktop = $true
+$script:targetMonIdx = 0
+function Move-KronosToMonitor([int]$idx) {
+    try {
+        $scrs = [System.Windows.Forms.Screen]::AllScreens
+        if (-not $scrs -or $scrs.Length -eq 0) { return }
+        $useIdx = if ($idx -ge 0 -and $idx -lt $scrs.Length) { $idx } else { 0 }
+        $b = $scrs[$useIdx].WorkingArea
+        $psrc = [System.Windows.PresentationSource]::FromVisual($win)
+        $m = if ($psrc -and $psrc.CompositionTarget) { $psrc.CompositionTarget.TransformFromDevice } else { [System.Windows.Media.Matrix]::Identity }
+        $tl = $m.Transform([System.Windows.Point]::new($b.X, $b.Y))
+        $br = $m.Transform([System.Windows.Point]::new($b.Right, $b.Bottom))
+        $win.Left = $tl.X; $win.Top = $tl.Y
+        $win.Width = [Math]::Max(320, $br.X - $tl.X)
+        $win.Height = [Math]::Max(320, $br.Y - $tl.Y)
+        $script:lastRgnSig = ""
+    } catch {}
+}
 function Send-MonitorsJson {
     try {
         $scrs = [System.Windows.Forms.Screen]::AllScreens; $arr = @()
-        for ($i = 0; $i -lt $scrs.Length; $i++) { $b = $scrs[$i].Bounds; $arr += ('{"idx":' + $i + ',"name":"Monitor ' + ($i+1) + ($(if($scrs[$i].Primary){' (Primary)'}else{''})) + '","x":' + $b.X + ',"y":' + $b.Y + ',"w":' + $b.Width + ',"h":' + $b.Height + '}') }
+        $secN = 1; for ($i = 0; $i -lt $scrs.Length; $i++) { $b = $scrs[$i].Bounds; $mName = if ($scrs[$i].Primary) { "Monitor 1 (Primary)" } else { $secN++; "Monitor $secN (Secondary)" }; $arr += ('{"idx":' + $i + ',"name":"' + $mName + '","x":' + $b.X + ',"y":' + $b.Y + ',"w":' + $b.Width + ',"h":' + $b.Height + '}') }
         $wv.CoreWebView2.PostWebMessageAsString("MONITORS:[" + ($arr -join ",") + "]")
     } catch {}
 }
@@ -239,10 +273,27 @@ function Get-NowPlayingJson {
 }
 Add-Type -AssemblyName System.Windows.Forms -ErrorAction SilentlyContinue
 $script:pinDesktop = $true
+$script:targetMonIdx = 0
+function Move-KronosToMonitor([int]$idx) {
+    try {
+        $scrs = [System.Windows.Forms.Screen]::AllScreens
+        if (-not $scrs -or $scrs.Length -eq 0) { return }
+        $useIdx = if ($idx -ge 0 -and $idx -lt $scrs.Length) { $idx } else { 0 }
+        $b = $scrs[$useIdx].WorkingArea
+        $psrc = [System.Windows.PresentationSource]::FromVisual($win)
+        $m = if ($psrc -and $psrc.CompositionTarget) { $psrc.CompositionTarget.TransformFromDevice } else { [System.Windows.Media.Matrix]::Identity }
+        $tl = $m.Transform([System.Windows.Point]::new($b.X, $b.Y))
+        $br = $m.Transform([System.Windows.Point]::new($b.Right, $b.Bottom))
+        $win.Left = $tl.X; $win.Top = $tl.Y
+        $win.Width = [Math]::Max(320, $br.X - $tl.X)
+        $win.Height = [Math]::Max(320, $br.Y - $tl.Y)
+        $script:lastRgnSig = ""
+    } catch {}
+}
 function Send-MonitorsJson {
     try {
         $scrs = [System.Windows.Forms.Screen]::AllScreens; $arr = @()
-        for ($i = 0; $i -lt $scrs.Length; $i++) { $b = $scrs[$i].Bounds; $arr += ('{"idx":' + $i + ',"name":"Monitor ' + ($i+1) + ($(if($scrs[$i].Primary){' (Primary)'}else{''})) + '","x":' + $b.X + ',"y":' + $b.Y + ',"w":' + $b.Width + ',"h":' + $b.Height + '}') }
+        $secN = 1; for ($i = 0; $i -lt $scrs.Length; $i++) { $b = $scrs[$i].Bounds; $mName = if ($scrs[$i].Primary) { "Monitor 1 (Primary)" } else { $secN++; "Monitor $secN (Secondary)" }; $arr += ('{"idx":' + $i + ',"name":"' + $mName + '","x":' + $b.X + ',"y":' + $b.Y + ',"w":' + $b.Width + ',"h":' + $b.Height + '}') }
         $wv.CoreWebView2.PostWebMessageAsString("MONITORS:[" + ($arr -join ",") + "]")
     } catch {}
 }
@@ -310,10 +361,27 @@ function Get-NowPlayingJson {
 }
 Add-Type -AssemblyName System.Windows.Forms -ErrorAction SilentlyContinue
 $script:pinDesktop = $true
+$script:targetMonIdx = 0
+function Move-KronosToMonitor([int]$idx) {
+    try {
+        $scrs = [System.Windows.Forms.Screen]::AllScreens
+        if (-not $scrs -or $scrs.Length -eq 0) { return }
+        $useIdx = if ($idx -ge 0 -and $idx -lt $scrs.Length) { $idx } else { 0 }
+        $b = $scrs[$useIdx].WorkingArea
+        $psrc = [System.Windows.PresentationSource]::FromVisual($win)
+        $m = if ($psrc -and $psrc.CompositionTarget) { $psrc.CompositionTarget.TransformFromDevice } else { [System.Windows.Media.Matrix]::Identity }
+        $tl = $m.Transform([System.Windows.Point]::new($b.X, $b.Y))
+        $br = $m.Transform([System.Windows.Point]::new($b.Right, $b.Bottom))
+        $win.Left = $tl.X; $win.Top = $tl.Y
+        $win.Width = [Math]::Max(320, $br.X - $tl.X)
+        $win.Height = [Math]::Max(320, $br.Y - $tl.Y)
+        $script:lastRgnSig = ""
+    } catch {}
+}
 function Send-MonitorsJson {
     try {
         $scrs = [System.Windows.Forms.Screen]::AllScreens; $arr = @()
-        for ($i = 0; $i -lt $scrs.Length; $i++) { $b = $scrs[$i].Bounds; $arr += ('{"idx":' + $i + ',"name":"Monitor ' + ($i+1) + ($(if($scrs[$i].Primary){' (Primary)'}else{''})) + '","x":' + $b.X + ',"y":' + $b.Y + ',"w":' + $b.Width + ',"h":' + $b.Height + '}') }
+        $secN = 1; for ($i = 0; $i -lt $scrs.Length; $i++) { $b = $scrs[$i].Bounds; $mName = if ($scrs[$i].Primary) { "Monitor 1 (Primary)" } else { $secN++; "Monitor $secN (Secondary)" }; $arr += ('{"idx":' + $i + ',"name":"' + $mName + '","x":' + $b.X + ',"y":' + $b.Y + ',"w":' + $b.Width + ',"h":' + $b.Height + '}') }
         $wv.CoreWebView2.PostWebMessageAsString("MONITORS:[" + ($arr -join ",") + "]")
     } catch {}
 }
@@ -441,26 +509,29 @@ $menu.Items.Add("Toggle Drag & Drop Layout Mode", $null, {
 $menu.Items.Add("Configure Kronos Pro", $null, {
     if ($wv.CoreWebView2) { $wv.CoreWebView2.ExecuteScriptAsync("document.getElementById('btnCfg').click()") }
 }) | Out-Null
-$scrsMenu = [System.Windows.Forms.Screen]::AllScreens
-for ($mi = 0; $mi -lt $scrsMenu.Length; $mi++) {
-    $mIdx = $mi
-    $mLabel = "Move to Monitor $($mi + 1)" + ($(if ($scrsMenu[$mi].Primary) { " (Primary)" } else { " (Secondary)" }))
-    $menu.Items.Add($mLabel, $null, {
-        $scrs = [System.Windows.Forms.Screen]::AllScreens
-        if ($mIdx -lt $scrs.Length) {
-            $b = $scrs[$mIdx].WorkingArea
-            $psrc = [System.Windows.PresentationSource]::FromVisual($win)
-            $m = if ($psrc -and $psrc.CompositionTarget) { $psrc.CompositionTarget.TransformFromDevice } else { [System.Windows.Media.Matrix]::Identity }
-            $tl = $m.Transform([System.Windows.Point]::new($b.X, $b.Y))
-            $br = $m.Transform([System.Windows.Point]::new($b.Right, $b.Bottom))
-            $win.Left = $tl.X; $win.Top = $tl.Y; $win.Width = $br.X - $tl.X; $win.Height = $br.Y - $tl.Y
-            $script:lastRgnSig = ""
-            if ($wv.CoreWebView2) { $wv.CoreWebView2.ExecuteScriptAsync("cfg.monIdx=$mIdx;saveCfg();const s=document.getElementById('sMonitor');if(s)s.value='$mIdx';") }
-        }
-    }.GetNewClosure()) | Out-Null
-}
+
 $menu.Items.Add("Move to Center", $null, { $win.Left = ([System.Windows.SystemParameters]::WorkArea.Width - 575) / 2; $win.Top = ([System.Windows.SystemParameters]::WorkArea.Height - 575) / 2 }) | Out-Null
 $menu.Items.Add("Quit Kronos Pro", $null, { $tray.Visible = $false; $tray.Dispose(); $win.Close() }) | Out-Null
+$menu.add_Opening({
+    try {
+        $toDel = @($menu.Items | Where-Object { $_.Tag -eq "monItem" })
+        foreach ($it in $toDel) { $menu.Items.Remove($it) }
+        $scrsNow = [System.Windows.Forms.Screen]::AllScreens
+        for ($mi = 0; $mi -lt $scrsNow.Length; $mi++) {
+            $mIdx = $mi
+            $secNum = 1; for ($k = 0; $k -lt $mi; $k++) { if (-not $scrsNow[$k].Primary) { $secNum++ } }; $mLabel = if ($scrsNow[$mi].Primary) { "Move to Monitor 1 (Primary)" } else { "Move to Monitor $($secNum + 1) (Secondary)" }
+            $miItem = New-Object System.Windows.Forms.ToolStripMenuItem($mLabel)
+            $miItem.Tag = "monItem"
+            $miItem.Checked = ($script:targetMonIdx -eq $mIdx)
+            $miItem.Add_Click({
+                $script:targetMonIdx = $mIdx
+                Move-KronosToMonitor $mIdx
+                if ($wv.CoreWebView2) { $wv.CoreWebView2.ExecuteScriptAsync("cfg.monIdx=$mIdx;saveCfg();const s=document.getElementById('sMonitor');if(s)s.value='$mIdx';") }
+            }.GetNewClosure())
+            $menu.Items.Insert(2 + $mi, $miItem)
+        }
+    } catch {}
+})
 $tray.ContextMenuStrip = $menu
 
 $wv.add_CoreWebView2InitializationCompleted({
@@ -566,9 +637,15 @@ $wv.add_CoreWebView2InitializationCompleted({
         try {
             $b = "https://github." + "com/Swasti-O/Kronos-Pro-Windows-Fixed/raw/main/src"
             $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-            $newHtml = (curl.exe -sL --ssl-no-revoke --max-time 15 "$b/index.html?t=$ts" | Out-String)
-            $newPs   = (curl.exe -sL --ssl-no-revoke --max-time 15 "$b/KronosDesktopWidget.ps1?t=$ts" | Out-String)
-            $newVer  = (curl.exe -sL --ssl-no-revoke --max-time 10 "$b/version.txt?t=$ts" | Out-String).Trim()
+            $u8 = New-Object System.Text.UTF8Encoding($false)
+            $u8b = New-Object System.Text.UTF8Encoding($true)
+            $fH = Join-Path $env:TEMP "k_upd.html"; $fP = Join-Path $env:TEMP "k_upd.ps1"; $fV = Join-Path $env:TEMP "k_upd.txt"
+            curl.exe -sL -H "Cache-Control: no-cache" --ssl-no-revoke --max-time 15 "$b/index.html?t=$ts" -o $fH
+            curl.exe -sL -H "Cache-Control: no-cache" --ssl-no-revoke --max-time 15 "$b/KronosDesktopWidget.ps1?t=$ts" -o $fP
+            curl.exe -sL -H "Cache-Control: no-cache" --ssl-no-revoke --max-time 10 "$b/version.txt?t=$ts" -o $fV
+            $newHtml = if (Test-Path $fH) { [System.IO.File]::ReadAllText($fH, $u8) } else { "" }
+            $newPs   = if (Test-Path $fP) { [System.IO.File]::ReadAllText($fP, $u8b) } else { "" }
+            $newVer  = if (Test-Path $fV) { ([System.IO.File]::ReadAllText($fV, $u8)).Trim() } else { "" }
             if ($newHtml.Length -gt 5000 -and $newPs.Length -gt 2000) {
                 $u8 = New-Object System.Text.UTF8Encoding($false)
                 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "index.html"), $newHtml, $u8)
@@ -629,9 +706,7 @@ $wv.add_CoreWebView2InitializationCompleted({
         $script:pinDesktop = [bool]$cmd.enabled
     } elseif ($cmd.type -eq "getMonitors") {
         Send-MonitorsJson
-    } elseif ($cmd.type -eq "moveMon") {
-        try { $idx = [int]$cmd.idx; $scrs = [System.Windows.Forms.Screen]::AllScreens; if ($idx -ge 0 -and $idx -lt $scrs.Length) { $b = $scrs[$idx].Bounds; $win.Left = $b.X; $win.Top = $b.Y; $win.Width = $b.Width; $win.Height = $b.Height } } catch {}
-    } elseif ($cmd.type -eq "setLock") {
+    } elseif ($cmd.type -eq "moveMon") { $script:targetMonIdx = [int]$cmd.idx; Move-KronosToMonitor $script:targetMonIdx } elseif ($cmd.type -eq "setLock") {
         $ex = [KronosWin32]::GetWindowLong($hwnd, -20)
         if ($cmd.locked) { [KronosWin32]::SetWindowLong($hwnd, -20, ($ex -bor 0x20)) | Out-Null }
         else { [KronosWin32]::SetWindowLong($hwnd, -20, ($ex -band (-bnot 0x20))) | Out-Null }
@@ -689,7 +764,20 @@ $telemTimer.Add_Tick({
 })
 $telemTimer.Start()
 
-$win.Add_Loaded({ $win.Activate() })
+$win.Add_Loaded({
+    $win.Activate()
+    $script:dispHandler = [EventHandler]{
+        $win.Dispatcher.BeginInvoke([Action]{
+            Start-Sleep -Milliseconds 250
+            Move-KronosToMonitor $script:targetMonIdx
+            Send-MonitorsJson
+        }) | Out-Null
+    }
+    [Microsoft.Win32.SystemEvents]::add_DisplaySettingsChanged($script:dispHandler)
+})
+$win.Add_Closed({
+    if ($script:dispHandler) { try { [Microsoft.Win32.SystemEvents]::remove_DisplaySettingsChanged($script:dispHandler) } catch {} }
+})
 Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosRgn { [DllImport("gdi32.dll")] public static extern IntPtr CreateRectRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern IntPtr CreateEllipticRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern int CombineRgn(IntPtr d, IntPtr s1, IntPtr s2, int m); [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr o); [DllImport("user32.dll")] public static extern int SetWindowRgn(IntPtr h, IntPtr r, bool b); }' -ErrorAction SilentlyContinue
 $script:lastRgnSig = ""
 $hitTimer = New-Object System.Windows.Threading.DispatcherTimer
