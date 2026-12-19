@@ -356,6 +356,23 @@ $wv = New-Object Microsoft.Web.WebView2.Wpf.WebView2
 $wv.DefaultBackgroundColor = [System.Drawing.Color]::Transparent
 $win.Content = $wv
 
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosRgn { [DllImport("gdi32.dll")] public static extern IntPtr CreateRectRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern IntPtr CreateEllipticRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern int CombineRgn(IntPtr d, IntPtr s1, IntPtr s2, int m); [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr o); [DllImport("user32.dll")] public static extern int SetWindowRgn(IntPtr h, IntPtr r, bool b); }' -ErrorAction SilentlyContinue
+$script:lastRgnSig = ""
+$hitTimer = New-Object System.Windows.Threading.DispatcherTimer
+$hitTimer.Interval = [TimeSpan]::FromMilliseconds(120)
+$hitTimer.Add_Tick({
+    try {
+        $hz = $script:kronosHit; if (-not $hz) { return }
+        $sig = ($hz | ConvertTo-Json -Compress); if ($sig -eq $script:lastRgnSig) { return }; $script:lastRgnSig = $sig
+        $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; if ($hwnd -eq [IntPtr]::Zero) { return }
+        $dpi = ([System.Windows.PresentationSource]::FromVisual($win)).CompositionTarget.TransformToDevice.M11; if (-not $dpi) { $dpi = 1 }
+        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }; $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
+        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
+        if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
+        [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
+    } catch {}
+})
+$hitTimer.Start()
 $win.Add_SourceInitialized({
     Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosDeskZ { [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint f); [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int n); [DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr h, int n, int v); }' -ErrorAction SilentlyContinue
     $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle
@@ -462,7 +479,11 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
                         $raw = $e.TryGetWebMessageAsString()
-            if ($raw -and $raw.Contains('"editTagline"')) {
+                if ($raw -and $raw.Contains('"hitZones"')) {
+        try { $script:kronosHit = $raw | ConvertFrom-Json } catch {}
+        return
+    }
+    if ($raw -and $raw.Contains('"editTagline"')) {
         if ($script:tagDlgOpen) { return }
         $script:tagDlgOpen = $true
         try {
@@ -646,6 +667,23 @@ $telemTimer.Add_Tick({
 $telemTimer.Start()
 
 $win.Add_Loaded({ $win.Activate() })
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosRgn { [DllImport("gdi32.dll")] public static extern IntPtr CreateRectRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern IntPtr CreateEllipticRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern int CombineRgn(IntPtr d, IntPtr s1, IntPtr s2, int m); [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr o); [DllImport("user32.dll")] public static extern int SetWindowRgn(IntPtr h, IntPtr r, bool b); }' -ErrorAction SilentlyContinue
+$script:lastRgnSig = ""
+$hitTimer = New-Object System.Windows.Threading.DispatcherTimer
+$hitTimer.Interval = [TimeSpan]::FromMilliseconds(120)
+$hitTimer.Add_Tick({
+    try {
+        $hz = $script:kronosHit; if (-not $hz) { return }
+        $sig = ($hz | ConvertTo-Json -Compress); if ($sig -eq $script:lastRgnSig) { return }; $script:lastRgnSig = $sig
+        $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; if ($hwnd -eq [IntPtr]::Zero) { return }
+        $dpi = ([System.Windows.PresentationSource]::FromVisual($win)).CompositionTarget.TransformToDevice.M11; if (-not $dpi) { $dpi = 1 }
+        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }; $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
+        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
+        if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
+        [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
+    } catch {}
+})
+$hitTimer.Start()
 $win.Add_SourceInitialized({
     Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosDeskZ { [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint f); [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int n); [DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr h, int n, int v); }' -ErrorAction SilentlyContinue
     $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle
@@ -857,6 +895,23 @@ $wv = New-Object Microsoft.Web.WebView2.Wpf.WebView2
 $wv.DefaultBackgroundColor = [System.Drawing.Color]::Transparent
 $win.Content = $wv
 
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosRgn { [DllImport("gdi32.dll")] public static extern IntPtr CreateRectRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern IntPtr CreateEllipticRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern int CombineRgn(IntPtr d, IntPtr s1, IntPtr s2, int m); [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr o); [DllImport("user32.dll")] public static extern int SetWindowRgn(IntPtr h, IntPtr r, bool b); }' -ErrorAction SilentlyContinue
+$script:lastRgnSig = ""
+$hitTimer = New-Object System.Windows.Threading.DispatcherTimer
+$hitTimer.Interval = [TimeSpan]::FromMilliseconds(120)
+$hitTimer.Add_Tick({
+    try {
+        $hz = $script:kronosHit; if (-not $hz) { return }
+        $sig = ($hz | ConvertTo-Json -Compress); if ($sig -eq $script:lastRgnSig) { return }; $script:lastRgnSig = $sig
+        $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; if ($hwnd -eq [IntPtr]::Zero) { return }
+        $dpi = ([System.Windows.PresentationSource]::FromVisual($win)).CompositionTarget.TransformToDevice.M11; if (-not $dpi) { $dpi = 1 }
+        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }; $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
+        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
+        if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
+        [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
+    } catch {}
+})
+$hitTimer.Start()
 $win.Add_SourceInitialized({
     Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosDeskZ { [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint f); [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int n); [DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr h, int n, int v); }' -ErrorAction SilentlyContinue
     $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle
@@ -963,7 +1018,11 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
                         $raw = $e.TryGetWebMessageAsString()
-            if ($raw -and $raw.Contains('"editTagline"')) {
+                if ($raw -and $raw.Contains('"hitZones"')) {
+        try { $script:kronosHit = $raw | ConvertFrom-Json } catch {}
+        return
+    }
+    if ($raw -and $raw.Contains('"editTagline"')) {
         if ($script:tagDlgOpen) { return }
         $script:tagDlgOpen = $true
         try {
@@ -1148,6 +1207,23 @@ $telemTimer.Add_Tick({
 $telemTimer.Start()
 
 $win.Add_Loaded({ $win.Activate() })
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosRgn { [DllImport("gdi32.dll")] public static extern IntPtr CreateRectRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern IntPtr CreateEllipticRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern int CombineRgn(IntPtr d, IntPtr s1, IntPtr s2, int m); [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr o); [DllImport("user32.dll")] public static extern int SetWindowRgn(IntPtr h, IntPtr r, bool b); }' -ErrorAction SilentlyContinue
+$script:lastRgnSig = ""
+$hitTimer = New-Object System.Windows.Threading.DispatcherTimer
+$hitTimer.Interval = [TimeSpan]::FromMilliseconds(120)
+$hitTimer.Add_Tick({
+    try {
+        $hz = $script:kronosHit; if (-not $hz) { return }
+        $sig = ($hz | ConvertTo-Json -Compress); if ($sig -eq $script:lastRgnSig) { return }; $script:lastRgnSig = $sig
+        $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; if ($hwnd -eq [IntPtr]::Zero) { return }
+        $dpi = ([System.Windows.PresentationSource]::FromVisual($win)).CompositionTarget.TransformToDevice.M11; if (-not $dpi) { $dpi = 1 }
+        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }; $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
+        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
+        if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
+        [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
+    } catch {}
+})
+$hitTimer.Start()
 $win.Add_SourceInitialized({
     Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosDeskZ { [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint f); [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int n); [DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr h, int n, int v); }' -ErrorAction SilentlyContinue
     $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle
@@ -1360,6 +1436,23 @@ $wv = New-Object Microsoft.Web.WebView2.Wpf.WebView2
 $wv.DefaultBackgroundColor = [System.Drawing.Color]::Transparent
 $win.Content = $wv
 
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosRgn { [DllImport("gdi32.dll")] public static extern IntPtr CreateRectRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern IntPtr CreateEllipticRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern int CombineRgn(IntPtr d, IntPtr s1, IntPtr s2, int m); [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr o); [DllImport("user32.dll")] public static extern int SetWindowRgn(IntPtr h, IntPtr r, bool b); }' -ErrorAction SilentlyContinue
+$script:lastRgnSig = ""
+$hitTimer = New-Object System.Windows.Threading.DispatcherTimer
+$hitTimer.Interval = [TimeSpan]::FromMilliseconds(120)
+$hitTimer.Add_Tick({
+    try {
+        $hz = $script:kronosHit; if (-not $hz) { return }
+        $sig = ($hz | ConvertTo-Json -Compress); if ($sig -eq $script:lastRgnSig) { return }; $script:lastRgnSig = $sig
+        $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; if ($hwnd -eq [IntPtr]::Zero) { return }
+        $dpi = ([System.Windows.PresentationSource]::FromVisual($win)).CompositionTarget.TransformToDevice.M11; if (-not $dpi) { $dpi = 1 }
+        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }; $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
+        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
+        if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
+        [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
+    } catch {}
+})
+$hitTimer.Start()
 $win.Add_SourceInitialized({
     Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosDeskZ { [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint f); [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int n); [DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr h, int n, int v); }' -ErrorAction SilentlyContinue
     $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle
@@ -1466,7 +1559,11 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
                         $raw = $e.TryGetWebMessageAsString()
-            if ($raw -and $raw.Contains('"editTagline"')) {
+                if ($raw -and $raw.Contains('"hitZones"')) {
+        try { $script:kronosHit = $raw | ConvertFrom-Json } catch {}
+        return
+    }
+    if ($raw -and $raw.Contains('"editTagline"')) {
         if ($script:tagDlgOpen) { return }
         $script:tagDlgOpen = $true
         try {
@@ -1651,6 +1748,23 @@ $telemTimer.Add_Tick({
 $telemTimer.Start()
 
 $win.Add_Loaded({ $win.Activate() })
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosRgn { [DllImport("gdi32.dll")] public static extern IntPtr CreateRectRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern IntPtr CreateEllipticRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern int CombineRgn(IntPtr d, IntPtr s1, IntPtr s2, int m); [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr o); [DllImport("user32.dll")] public static extern int SetWindowRgn(IntPtr h, IntPtr r, bool b); }' -ErrorAction SilentlyContinue
+$script:lastRgnSig = ""
+$hitTimer = New-Object System.Windows.Threading.DispatcherTimer
+$hitTimer.Interval = [TimeSpan]::FromMilliseconds(120)
+$hitTimer.Add_Tick({
+    try {
+        $hz = $script:kronosHit; if (-not $hz) { return }
+        $sig = ($hz | ConvertTo-Json -Compress); if ($sig -eq $script:lastRgnSig) { return }; $script:lastRgnSig = $sig
+        $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; if ($hwnd -eq [IntPtr]::Zero) { return }
+        $dpi = ([System.Windows.PresentationSource]::FromVisual($win)).CompositionTarget.TransformToDevice.M11; if (-not $dpi) { $dpi = 1 }
+        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }; $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
+        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
+        if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
+        [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
+    } catch {}
+})
+$hitTimer.Start()
 $win.Add_SourceInitialized({
     Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosDeskZ { [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint f); [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int n); [DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr h, int n, int v); }' -ErrorAction SilentlyContinue
     $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle
@@ -1863,6 +1977,23 @@ $wv = New-Object Microsoft.Web.WebView2.Wpf.WebView2
 $wv.DefaultBackgroundColor = [System.Drawing.Color]::Transparent
 $win.Content = $wv
 
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosRgn { [DllImport("gdi32.dll")] public static extern IntPtr CreateRectRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern IntPtr CreateEllipticRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern int CombineRgn(IntPtr d, IntPtr s1, IntPtr s2, int m); [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr o); [DllImport("user32.dll")] public static extern int SetWindowRgn(IntPtr h, IntPtr r, bool b); }' -ErrorAction SilentlyContinue
+$script:lastRgnSig = ""
+$hitTimer = New-Object System.Windows.Threading.DispatcherTimer
+$hitTimer.Interval = [TimeSpan]::FromMilliseconds(120)
+$hitTimer.Add_Tick({
+    try {
+        $hz = $script:kronosHit; if (-not $hz) { return }
+        $sig = ($hz | ConvertTo-Json -Compress); if ($sig -eq $script:lastRgnSig) { return }; $script:lastRgnSig = $sig
+        $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; if ($hwnd -eq [IntPtr]::Zero) { return }
+        $dpi = ([System.Windows.PresentationSource]::FromVisual($win)).CompositionTarget.TransformToDevice.M11; if (-not $dpi) { $dpi = 1 }
+        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }; $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
+        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
+        if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
+        [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
+    } catch {}
+})
+$hitTimer.Start()
 $win.Add_SourceInitialized({
     Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosDeskZ { [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint f); [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int n); [DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr h, int n, int v); }' -ErrorAction SilentlyContinue
     $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle
@@ -1969,7 +2100,11 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
                         $raw = $e.TryGetWebMessageAsString()
-            if ($raw -and $raw.Contains('"editTagline"')) {
+                if ($raw -and $raw.Contains('"hitZones"')) {
+        try { $script:kronosHit = $raw | ConvertFrom-Json } catch {}
+        return
+    }
+    if ($raw -and $raw.Contains('"editTagline"')) {
         if ($script:tagDlgOpen) { return }
         $script:tagDlgOpen = $true
         try {
@@ -2154,6 +2289,23 @@ $telemTimer.Add_Tick({
 $telemTimer.Start()
 
 $win.Add_Loaded({ $win.Activate() })
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosRgn { [DllImport("gdi32.dll")] public static extern IntPtr CreateRectRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern IntPtr CreateEllipticRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern int CombineRgn(IntPtr d, IntPtr s1, IntPtr s2, int m); [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr o); [DllImport("user32.dll")] public static extern int SetWindowRgn(IntPtr h, IntPtr r, bool b); }' -ErrorAction SilentlyContinue
+$script:lastRgnSig = ""
+$hitTimer = New-Object System.Windows.Threading.DispatcherTimer
+$hitTimer.Interval = [TimeSpan]::FromMilliseconds(120)
+$hitTimer.Add_Tick({
+    try {
+        $hz = $script:kronosHit; if (-not $hz) { return }
+        $sig = ($hz | ConvertTo-Json -Compress); if ($sig -eq $script:lastRgnSig) { return }; $script:lastRgnSig = $sig
+        $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; if ($hwnd -eq [IntPtr]::Zero) { return }
+        $dpi = ([System.Windows.PresentationSource]::FromVisual($win)).CompositionTarget.TransformToDevice.M11; if (-not $dpi) { $dpi = 1 }
+        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }; $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
+        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
+        if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
+        [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
+    } catch {}
+})
+$hitTimer.Start()
 $win.Add_SourceInitialized({
     Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosDeskZ { [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint f); [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int n); [DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr h, int n, int v); }' -ErrorAction SilentlyContinue
     $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle
@@ -2366,6 +2518,23 @@ $wv = New-Object Microsoft.Web.WebView2.Wpf.WebView2
 $wv.DefaultBackgroundColor = [System.Drawing.Color]::Transparent
 $win.Content = $wv
 
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosRgn { [DllImport("gdi32.dll")] public static extern IntPtr CreateRectRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern IntPtr CreateEllipticRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern int CombineRgn(IntPtr d, IntPtr s1, IntPtr s2, int m); [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr o); [DllImport("user32.dll")] public static extern int SetWindowRgn(IntPtr h, IntPtr r, bool b); }' -ErrorAction SilentlyContinue
+$script:lastRgnSig = ""
+$hitTimer = New-Object System.Windows.Threading.DispatcherTimer
+$hitTimer.Interval = [TimeSpan]::FromMilliseconds(120)
+$hitTimer.Add_Tick({
+    try {
+        $hz = $script:kronosHit; if (-not $hz) { return }
+        $sig = ($hz | ConvertTo-Json -Compress); if ($sig -eq $script:lastRgnSig) { return }; $script:lastRgnSig = $sig
+        $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; if ($hwnd -eq [IntPtr]::Zero) { return }
+        $dpi = ([System.Windows.PresentationSource]::FromVisual($win)).CompositionTarget.TransformToDevice.M11; if (-not $dpi) { $dpi = 1 }
+        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }; $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
+        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
+        if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
+        [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
+    } catch {}
+})
+$hitTimer.Start()
 $win.Add_SourceInitialized({
     Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosDeskZ { [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint f); [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int n); [DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr h, int n, int v); }' -ErrorAction SilentlyContinue
     $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle
@@ -2472,7 +2641,11 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
                         $raw = $e.TryGetWebMessageAsString()
-            if ($raw -and $raw.Contains('"editTagline"')) {
+                if ($raw -and $raw.Contains('"hitZones"')) {
+        try { $script:kronosHit = $raw | ConvertFrom-Json } catch {}
+        return
+    }
+    if ($raw -and $raw.Contains('"editTagline"')) {
         if ($script:tagDlgOpen) { return }
         $script:tagDlgOpen = $true
         try {
@@ -2657,6 +2830,23 @@ $telemTimer.Add_Tick({
 $telemTimer.Start()
 
 $win.Add_Loaded({ $win.Activate() })
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosRgn { [DllImport("gdi32.dll")] public static extern IntPtr CreateRectRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern IntPtr CreateEllipticRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern int CombineRgn(IntPtr d, IntPtr s1, IntPtr s2, int m); [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr o); [DllImport("user32.dll")] public static extern int SetWindowRgn(IntPtr h, IntPtr r, bool b); }' -ErrorAction SilentlyContinue
+$script:lastRgnSig = ""
+$hitTimer = New-Object System.Windows.Threading.DispatcherTimer
+$hitTimer.Interval = [TimeSpan]::FromMilliseconds(120)
+$hitTimer.Add_Tick({
+    try {
+        $hz = $script:kronosHit; if (-not $hz) { return }
+        $sig = ($hz | ConvertTo-Json -Compress); if ($sig -eq $script:lastRgnSig) { return }; $script:lastRgnSig = $sig
+        $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; if ($hwnd -eq [IntPtr]::Zero) { return }
+        $dpi = ([System.Windows.PresentationSource]::FromVisual($win)).CompositionTarget.TransformToDevice.M11; if (-not $dpi) { $dpi = 1 }
+        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }; $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
+        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
+        if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
+        [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
+    } catch {}
+})
+$hitTimer.Start()
 $win.Add_SourceInitialized({
     Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosDeskZ { [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint f); [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int n); [DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr h, int n, int v); }' -ErrorAction SilentlyContinue
     $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle
@@ -2694,6 +2884,23 @@ $wv = New-Object Microsoft.Web.WebView2.Wpf.WebView2
 $wv.DefaultBackgroundColor = [System.Drawing.Color]::Transparent
 $win.Content = $wv
 
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosRgn { [DllImport("gdi32.dll")] public static extern IntPtr CreateRectRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern IntPtr CreateEllipticRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern int CombineRgn(IntPtr d, IntPtr s1, IntPtr s2, int m); [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr o); [DllImport("user32.dll")] public static extern int SetWindowRgn(IntPtr h, IntPtr r, bool b); }' -ErrorAction SilentlyContinue
+$script:lastRgnSig = ""
+$hitTimer = New-Object System.Windows.Threading.DispatcherTimer
+$hitTimer.Interval = [TimeSpan]::FromMilliseconds(120)
+$hitTimer.Add_Tick({
+    try {
+        $hz = $script:kronosHit; if (-not $hz) { return }
+        $sig = ($hz | ConvertTo-Json -Compress); if ($sig -eq $script:lastRgnSig) { return }; $script:lastRgnSig = $sig
+        $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; if ($hwnd -eq [IntPtr]::Zero) { return }
+        $dpi = ([System.Windows.PresentationSource]::FromVisual($win)).CompositionTarget.TransformToDevice.M11; if (-not $dpi) { $dpi = 1 }
+        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }; $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
+        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
+        if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
+        [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
+    } catch {}
+})
+$hitTimer.Start()
 $win.Add_SourceInitialized({
     Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosDeskZ { [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint f); [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int n); [DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr h, int n, int v); }' -ErrorAction SilentlyContinue
     $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle
@@ -2800,7 +3007,11 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
                         $raw = $e.TryGetWebMessageAsString()
-            if ($raw -and $raw.Contains('"editTagline"')) {
+                if ($raw -and $raw.Contains('"hitZones"')) {
+        try { $script:kronosHit = $raw | ConvertFrom-Json } catch {}
+        return
+    }
+    if ($raw -and $raw.Contains('"editTagline"')) {
         if ($script:tagDlgOpen) { return }
         $script:tagDlgOpen = $true
         try {
@@ -2985,6 +3196,23 @@ $telemTimer.Add_Tick({
 $telemTimer.Start()
 
 $win.Add_Loaded({ $win.Activate() })
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosRgn { [DllImport("gdi32.dll")] public static extern IntPtr CreateRectRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern IntPtr CreateEllipticRgn(int x1, int y1, int x2, int y2); [DllImport("gdi32.dll")] public static extern int CombineRgn(IntPtr d, IntPtr s1, IntPtr s2, int m); [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr o); [DllImport("user32.dll")] public static extern int SetWindowRgn(IntPtr h, IntPtr r, bool b); }' -ErrorAction SilentlyContinue
+$script:lastRgnSig = ""
+$hitTimer = New-Object System.Windows.Threading.DispatcherTimer
+$hitTimer.Interval = [TimeSpan]::FromMilliseconds(120)
+$hitTimer.Add_Tick({
+    try {
+        $hz = $script:kronosHit; if (-not $hz) { return }
+        $sig = ($hz | ConvertTo-Json -Compress); if ($sig -eq $script:lastRgnSig) { return }; $script:lastRgnSig = $sig
+        $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; if ($hwnd -eq [IntPtr]::Zero) { return }
+        $dpi = ([System.Windows.PresentationSource]::FromVisual($win)).CompositionTarget.TransformToDevice.M11; if (-not $dpi) { $dpi = 1 }
+        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }; $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
+        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
+        if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
+        [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
+    } catch {}
+})
+$hitTimer.Start()
 $win.Add_SourceInitialized({
     Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KronosDeskZ { [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint f); [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int n); [DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr h, int n, int v); }' -ErrorAction SilentlyContinue
     $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle

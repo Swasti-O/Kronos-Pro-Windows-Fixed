@@ -1209,7 +1209,7 @@ if (cfg.audioViz !== false && _hasAudio) {
     }
     ctx.restore();
   }
-  if (dragMode) {
+  window._dialCircle = { x: Math.round(dx), y: Math.round(dy), r: 465 }; if (dragMode) {
     drawCapsule(kx, ky - w * cfg.clkDia - 14, "\u2725 CLOCK RINGS", "#38bdf8", 0, false, -Math.PI/2);
     drawCapsule(sx, sy + w * cfg.senDia + 14, "\u2725 SENSORS", "#f43f5e", 0, false, Math.PI/2);
     drawCapsule(dx, dy - 48 * cfg.hero, "\u2725 DATE", "#4ade80", 0, false, -Math.PI/2);
@@ -1676,4 +1676,20 @@ syncUI(); requestAnimationFrame(render);
 })();
 </script>
 <script>(function(){const s=document.createElement("style");s.textContent="#drawer{z-index:99999!important;}";document.head.appendChild(s);})();</script>
+<script>
+(function(){
+  document.addEventListener("contextmenu", e => e.preventDefault(), true);
+  setInterval(() => {
+    const rects = [];
+    document.querySelectorAll("#drawer, #dock, .dock, .bar, [data-hit], .pill").forEach(el => {
+      const st = getComputedStyle(el);
+      if (st.display === "none" || st.visibility === "hidden" || parseFloat(st.opacity) === 0) return;
+      const r = el.getBoundingClientRect();
+      if (r.width > 4 && r.height > 4) rects.push([Math.round(r.left - 8), Math.round(r.top - 8), Math.round(r.right + 8), Math.round(r.bottom + 8)]);
+    });
+    rects.push([window.innerWidth - 480, window.innerHeight - 72, window.innerWidth, window.innerHeight]); const drEl = document.getElementById("drawer"); const full = !!(drEl && getComputedStyle(drEl).display !== "none" && drEl.offsetWidth > 0); const d = window._dialCircle || { x: window.innerWidth * 0.8, y: window.innerHeight * 0.25, r: 280 };
+    window.chrome?.webview?.postMessage(JSON.stringify({ type: "hitZones", full, dial: d, rects }));
+  }, 80);
+})();
+</script>
 </body></html>
