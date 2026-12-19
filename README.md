@@ -31,12 +31,13 @@
 * **Precision Stopwatch:** Smooth centisecond sweep with live **Lap Split (`Lap`)** tracking displayed inside the center hub.
 * **Fitted Inner-Circle Monthly Calendar:** Automatically scales to fit cleanly inside the innermost clock ring; hover over the calendar and scroll up/down to browse months.
 
-### Unified Layout Dropdown & Direct Manipulation (v2.0.7)
+### Unified Layout Dropdown & Direct Manipulation (v2.0.8)
 * **Dedicated `✥ Layout ▾` Selector:** Choose `Whole Widget`, `Time Ring`, `Sensors Ring`, or `Date & Hub` directly from the bottom dock. Selecting any move mode temporarily pauses click-through lock so you can position elements immediately, and choosing `✓ Done` saves your layout and restores your previous lock state.
 * **Part-Aware Wheel Resizing & Spacing:** Scroll the mouse wheel while a Layout target is active to resize that exact element (or scale the entire widget proportionally), or hold `Shift + Scroll` to adjust ring spacing and inner text balance.
 
 ### Customization, Presets & Native Windows Integration
-* **Instant-Open Settings Drawer & Tab Organization (v2.0.7):** Frame-1 hit-zone synchronization eliminates drawer open slicing/lag, **Brand Logo & Tagline** is organized cleanly inside the **Style** tab, and **Drag & Scroll-Resize** lives under **Layout**.
+* **Custom Sensor Threshold Warning Glows (v2.0.8):** Configure custom warning thresholds and alert colors for **CPU / RAM Load**, **CPU Temperature**, and **Low Battery** under **System -> Sensor Rings** so arcs and badges glow automatically when thresholds are crossed, alongside **14 Dial Track Profiles** (Tachymeter Chrono, Orbital Segmented, Sonar Pulse) and the **Multi-Monitor Target Selector**.
+* **Instant-Open Settings Drawer & Tab Organization (v2.0.8):** Frame-1 hit-zone synchronization eliminates drawer open slicing/lag, **Brand Logo & Tagline** is organized cleanly inside the **Style** tab, and **Drag & Scroll-Resize** lives under **Layout**.
 * **6 One-Click Theme Presets:** `Default Kronos`, `Bugatti Orange`, `Cyberpunk Neon`, `Matrix Terminal`, `Minimal Monochrome`, and `Classic Swiss`.
 * **Typography & Glow Controls:** Customize font family, capsule scale, active arc thickness, track opacity, and neon glow intensity.
 * **Native Click-Through Lock (`Ctrl + Alt + L`):** Passes all mouse clicks straight through the widget to desktop icons and windows underneath.
