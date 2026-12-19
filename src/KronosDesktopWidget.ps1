@@ -1,5 +1,5 @@
 ﻿$createdNew = $false
-$script:kronosMutex = New-Object System.Threading.Mutex($true, "Local\KronosProDesktopWidget_SingleInstance", [ref]$createdNew)
+$script:kronosMutex = New-Object System.Threading.Mutex($false, "Local\KronosProDesktopWidget_SingleInstance"); $createdNew = $false; try { $createdNew = $script:kronosMutex.WaitOne(2500) } catch [System.Threading.AbandonedMutexException] { $createdNew = $true }
 if (-not $createdNew) { exit }
 $dllDir = Join-Path $env:LOCALAPPDATA "KronosProWeb"; if (-not (Test-Path $dllDir)) { New-Item -ItemType Directory -Path $dllDir -Force | Out-Null }
 $dllPath = Join-Path $dllDir "KronosNativeHelpers_v1.dll"
