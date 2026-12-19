@@ -40,7 +40,7 @@
 <button id="donePill">&#10003; DONE EDITING</button><div id="lockToast" style="display:none; position:absolute; top:14px; left:50%; transform:translateX(-50%); background:rgba(14,18,26,0.92); border:1px solid #f59e0b; color:#fbbf24; padding:5px 12px; border-radius:14px; font-size:11px; font-weight:700; z-index:40;">&#128274; CLICK-THROUGH LOCKED &bull; PRESS CTRL+ALT+L TO UNLOCK</div>
 <div id="modeBar" style="display:none; position:absolute; bottom:46px; right:14px; background:rgba(14,18,26,0.92); border:1px solid rgba(255,255,255,0.22); border-radius:14px; padding:6px 10px; gap:6px; align-items:center; z-index:22;"></div>
 <div id="hud">
-  <button class="pill" id="btnDrag" style="display:none;"></button><select class="pill" id="selLayout" style="outline:none;"><option value="off">&#10021; Layout</option><option value="whole">&#10021; Whole Widget</option><option value="clock">&#128338; Time Ring</option><option value="sensors">&#128202; Sensors Ring</option><option value="date">&#128197; Date &amp; Hub</option></select>
+  <button class="pill" id="btnDrag" style="display:none;"></button><select class="pill" id="selLayout" style="outline:none;"><option id="optLayoutOff" value="off">&#10021; Layout</option><option value="whole">&#10021; Whole Widget</option><option value="clock">&#128338; Time Ring</option><option value="sensors">&#128202; Sensors Ring</option><option value="date">&#128197; Date &amp; Hub</option></select>
   <select class="pill" id="selMode" style="outline:none;">
     <option value="clock">&#128338; Clock</option>
     <option value="pomo">&#9201; Pomodoro</option>
@@ -255,7 +255,7 @@ function syncUI() {
   document.getElementById("cCapRot").checked = cfg.capRot;
     document.getElementById("rOpacity").value = cfg.opacity || 1.0;
   document.getElementById("vOpacity").textContent = Math.round((cfg.opacity || 1.0) * 100) + "%";
-  document.getElementById("donePill").style.display = "none"; const _sl = document.getElementById("selLayout"); if (_sl) { if (!dragMode) _sl.value = "off"; else if (_sl.value === "off") _sl.value = window._layoutTarget || "whole"; } 
+  document.getElementById("donePill").style.display = "none"; const _sl = document.getElementById("selLayout"), _oo = document.getElementById("optLayoutOff"); if (_oo) _oo.innerHTML = dragMode ? "&#10003; Done" : "&#10021; Layout"; if (_sl) { if (!dragMode) _sl.value = "off"; else if (_sl.value === "off") _sl.value = window._layoutTarget || "whole"; } 
 }
 
 function bind(id, key, isNum, isBool) {
@@ -316,8 +316,21 @@ const _selL = document.getElementById("selLayout");
 if (_selL) {
   _selL.addEventListener("change", () => {
     const v = _selL.value;
-    if (v === "off") { setDragMode(false); }
-    else { window._layoutTarget = v; setDragMode(true); }
+    if (v === "off") {
+      setDragMode(false);
+      if (window._wasLockedBeforeLayout) {
+        window._wasLockedBeforeLayout = false;
+        applyLockUI(true); postHost({ type: "setLock", locked: true });
+      }
+    } else {
+      window._layoutTarget = v;
+      const lk = document.getElementById("cLock");
+      if (lk && lk.checked) {
+        window._wasLockedBeforeLayout = true;
+        applyLockUI(false); postHost({ type: "setLock", locked: false });
+      }
+      setDragMode(true);
+    }
   });
   const _cv = document.getElementById("canvas");
   let _pd = false, _lx = 0, _ly = 0;
@@ -472,6 +485,17 @@ canvas.addEventListener("mousedown", e => {
 window.addEventListener("mousemove", e => { mousePos = { x: e.clientX, y: e.clientY }; if (activeDrag) { cfg[activeDrag] = { x: e.clientX - dragStart.x, y: e.clientY - dragStart.y }; saveCfg(); } });
 window.addEventListener("mouseup", () => activeDrag = null);
 canvas.addEventListener("wheel", e => {
+  if (dragMode) {
+    e.preventDefault(); e.stopImmediatePropagation();
+    const s = e.deltaY < 0 ? 1.035 : 0.965;
+    const t = window._layoutTarget || "whole";
+    const cl = (v, a, b) => Math.min(b, Math.max(a, +(v * s).toFixed(4)));
+    if (t === "whole" || t === "clock") cfg.clkDia = cl(cfg.clkDia || 0.22, 0.10, 0.48);
+    if (t === "whole" || t === "sensors") cfg.senDia = cl(cfg.senDia || 0.26, 0.10, 0.48);
+    if (t === "whole" || t === "date") cfg.dateSz = cl(cfg.dateSz || 1.0, 0.45, 2.20);
+    saveCfg(); syncUI();
+    return;
+  }
   const dir = e.deltaY < 0 ? 1 : -1;
   if (!dragMode && widgetMode === "pomo" && !pomoRun) {
     for (const c of capHits) {
