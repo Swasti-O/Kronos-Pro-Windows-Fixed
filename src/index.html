@@ -1580,7 +1580,7 @@ syncUI(); requestAnimationFrame(render);
     const dc = window._dialCircle || window._hubPos;
     const hub = (dc && dc.x > 0) ? { x: dc.x, y: dc.y } : { x: ov.width * 0.84, y: ov.height * 0.24 };
     const mood = (typeof cfg !== "undefined") ? (cfg._presetName || ((cfg.colHero || "").toLowerCase() === "#99f6e4" ? "tealconfetti" : ((cfg.colHero || "").toLowerCase() === "#e9d5ff" ? "cosmicsilk" : ((cfg.colHero || "").toLowerCase() === "#fde68a" ? "champagnedust" : "")))) : "";
-    if (mood === "tealconfetti" || mood === "cosmicsilk" || mood === "champagnedust") {
+    if (window._lastAmbMood !== mood) { window._lastAmbMood = mood; if (window.chrome && window.chrome.webview) { const anyOpen = document.querySelector(".drawer.open, #settingsPanel.open, #musicDrawer.open"); window.chrome.webview.postMessage({ type: "setDrawer", open: Boolean(mood || anyOpen) }); } } if (mood === "tealconfetti" || mood === "cosmicsilk" || mood === "champagnedust") {
       const bass = (typeof smoothBins !== "undefined" && smoothBins.length) ? Math.min(1.5, 1 + (smoothBins[1] || 0) * 1.1) : 1;
       const nowT = performance.now() * 0.0018;
       const outerR = (window._senCircle && window._senCircle.r > 100) ? (window._senCircle.r - 45) : (ov.width * 0.43);
@@ -1614,37 +1614,80 @@ syncUI(); requestAnimationFrame(render);
         ctx.globalCompositeOperation = "source-over";
       }
 
-      // Rich bokeh orbs, faceted diamond confetti & glittering dust drifting across the open left/lower-left zone
-      const count = 88;
-      for (let i = 0; i < count; i++) {
-        // Oscillate smoothly across the visible arc (75 deg to 265 deg) so particles stay in the open stage
-        const span = Math.PI * 1.12;
-        const baseA = Math.PI * 0.42 + ((i * 0.6180339) % 1) * span;
-        const driftA = baseA + Math.sin(nowT * 0.35 + i * 1.7) * 0.14;
-        const tw = 0.30 + 0.70 * Math.pow(0.5 + 0.5 * Math.sin(nowT * 1.25 + i * 1.31), 2);
-        const rr = outerR - 15 + ((i * 67) % 280) + Math.cos(nowT * 0.5 + i) * 10;
-        const sx = hub.x + Math.cos(driftA) * rr, sy = hub.y + Math.sin(driftA) * rr;
-        const col = pal[i % 3];
-
-        if (i % 6 === 0 && mood !== "cosmicsilk") {
-          // Soft out-of-focus bokeh circle
-          const bRad = 24 + (i % 5) * 10;
-          const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, bRad);
-          g.addColorStop(0, col + "68"); g.addColorStop(0.55, col + "24"); g.addColorStop(1, col + "00");
-          ctx.globalAlpha = 0.90 * tw; ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(sx, sy, bRad, 0, Math.PI * 2); ctx.fill();
-        } else if (i % 4 === 1 && mood !== "cosmicsilk") {
-          // Crisp faceted diamond confetti flake
-          const d = (5.0 + (i % 4) * 1.8) * (0.75 + 0.35 * tw);
-          ctx.save(); ctx.translate(sx, sy); ctx.rotate(nowT * 0.6 + i);
-          ctx.globalAlpha = Math.min(1, tw); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 14;
-          ctx.fillRect(-d * 0.5, -d * 0.5, d, d);
-          ctx.restore();
-        } else {
-          // Fine luminous star-dust speck
-          const rad = (mood === "cosmicsilk" ? 2.1 : 2.3) * (0.65 + 0.65 * tw);
-          ctx.globalAlpha = Math.min(1, tw * 0.96); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 13;
+      const span = Math.PI * 1.14;
+      if (mood === "cosmicsilk") {
+        // Keep Cosmic Silk micro-sparks 100% untouched
+        for (let i = 0; i < 88; i++) {
+          const baseA = Math.PI * 0.42 + ((i * 0.6180339) % 1) * span;
+          const driftA = baseA + Math.sin(nowT * 0.35 + i * 1.7) * 0.14;
+          const tw = 0.30 + 0.70 * Math.pow(0.5 + 0.5 * Math.sin(nowT * 1.25 + i * 1.31), 2);
+          const rr = outerR - 15 + ((i * 67) % 280) + Math.cos(nowT * 0.5 + i) * 10;
+          const sx = hub.x + Math.cos(driftA) * rr, sy = hub.y + Math.sin(driftA) * rr; const edgeFade = Math.max(0, Math.min(1, Math.min(sx, ov.width - sx, sy, ov.height - sy) / 65));
+          const rad = 2.1 * (0.65 + 0.65 * tw);
+          ctx.globalAlpha = Math.min(1, tw * 0.96); ctx.fillStyle = pal[i % 3]; ctx.shadowColor = pal[i % 3]; ctx.shadowBlur = 13;
           ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (mood === "tealconfetti") {
+        // Teal Confetti Bokeh: lush overlapping out-of-focus teal bokeh orbs + tumbling metallic mint/champagne confetti flakes
+        for (let i = 0; i < 120; i++) {
+          const baseA = Math.PI * 0.40 + ((i * 0.6180339) % 1) * span;
+          const driftA = baseA + Math.sin(nowT * 0.28 + i * 1.4) * 0.15;
+          const tw = 0.28 + 0.72 * Math.pow(0.5 + 0.5 * Math.sin(nowT * 1.35 + i * 1.17), 2);
+          const rr = outerR - 25 + ((i * 73) % 330) + Math.cos(nowT * 0.45 + i) * 12;
+          const sx = hub.x + Math.cos(driftA) * rr, sy = hub.y + Math.sin(driftA) * rr; const edgeFade = Math.max(0, Math.min(1, Math.min(sx, ov.width - sx, sy, ov.height - sy) / 65));
+          const col = pal[i % 3];
+          if (i % 5 === 0) {
+            // Large dreamy out-of-focus teal/aqua bokeh sphere
+            const edgeFade = Math.max(0, Math.min(1, 1 - Math.max(0, rr - (outerR + 180)) / 150)); const bRad = (32 + (i % 5) * 12) * (0.5 + 0.5 * edgeFade);
+            const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, bRad);
+            g.addColorStop(0, col + "72"); g.addColorStop(0.55, col + "2a"); g.addColorStop(1, col + "00");
+            ctx.globalAlpha = 0.88 * tw * edgeFade; ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(sx, sy, bRad, 0, Math.PI * 2); ctx.fill();
+          } else if (i % 3 === 1) {
+            // Tumbling 3D-foreshortened metallic confetti diamond
+            const d = (5.5 + (i % 4) * 1.8);
+            const flip = 0.35 + 0.65 * Math.abs(Math.sin(nowT * 1.6 + i * 0.9));
+            ctx.save(); ctx.translate(sx, sy); ctx.rotate(nowT * 0.75 + i); ctx.scale(1, flip);
+            ctx.globalAlpha = Math.min(1, tw * 1.05) * edgeFade; ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 14;
+            ctx.fillRect(-d * 0.5, -d * 0.5, d, d);
+            ctx.restore();
+          } else {
+            // Crisp seafoam & champagne glitter pinpoint
+            const rad = 1.9 * (0.6 + 0.75 * tw);
+            ctx.globalAlpha = Math.min(1, tw) * edgeFade; ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 11;
+            ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      } else {
+        // Champagne Gold Dust: warm golden bokeh spheres + soft square crystal bokeh + 150 fine cascading gold dust specks
+        for (let i = 0; i < 155; i++) {
+          const baseA = Math.PI * 0.40 + ((i * 0.6180339) % 1) * span;
+          const driftA = baseA + Math.sin(nowT * 0.25 + i * 1.3) * 0.13;
+          const tw = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(nowT * 1.45 + i * 1.23), 2);
+          const fall = ((nowT * 18 + i * 29) % 45) - 22;
+          const rr = outerR - 20 + ((i * 79) % 340);
+          const sx = hub.x + Math.cos(driftA) * rr, sy = hub.y + Math.sin(driftA) * rr; const edgeFade = Math.max(0, Math.min(1, Math.min(sx, ov.width - sx, sy, ov.height - sy) / 65)) + fall;
+          const col = pal[i % 3];
+          if (i % 7 === 0) {
+            // Warm out-of-focus golden bokeh orb
+            const edgeFade = Math.max(0, Math.min(1, 1 - Math.max(0, rr - (outerR + 180)) / 150)); const bRad = (28 + (i % 5) * 11) * (0.5 + 0.5 * edgeFade);
+            const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, bRad);
+            g.addColorStop(0, col + "6e"); g.addColorStop(0.55, col + "26"); g.addColorStop(1, col + "00");
+            ctx.globalAlpha = 0.90 * tw * edgeFade; ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(sx, sy, bRad, 0, Math.PI * 2); ctx.fill();
+          } else if (i % 6 === 1) {
+            // Soft blurred square-diamond gold crystal glint (matching reference photo)
+            const sq = 8 + (i % 4) * 3;
+            ctx.save(); ctx.translate(sx, sy); ctx.rotate(0.35 + (i % 5) * 0.2);
+            ctx.globalAlpha = 0.42 * tw * edgeFade; ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 16;
+            ctx.fillRect(-sq * 0.5, -sq * 0.5, sq, sq);
+            ctx.restore();
+          } else {
+            // Dense shimmering 24K gold dust micro-spark
+            const rad = (1.3 + (i % 3) * 0.65) * (0.55 + 0.85 * tw);
+            ctx.globalAlpha = Math.min(1, tw * 1.05) * edgeFade; ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 10;
+            ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill();
+          }
         }
       }
       ctx.restore();
@@ -1660,7 +1703,7 @@ syncUI(); requestAnimationFrame(render);
         const rr = sp.r + Math.sin(nowT * 0.6 + sp.ph) * 4 * bass;
         const sx = hub.x + Math.cos(sp.a) * rr, sy = hub.y + Math.sin(sp.a) * rr;
         const rad = sp.sz * (0.6 + 0.9 * tw) * (sp.big ? bass : 1);
-        ctx.globalAlpha = Math.min(1, tw);
+        ctx.globalAlpha = Math.min(1, tw) * edgeFade;
         ctx.fillStyle = sp.col; ctx.shadowColor = sp.col; ctx.shadowBlur = sp.big ? 18 : 10;
         ctx.beginPath();
         ctx.moveTo(sx, sy - rad * 2.2); ctx.quadraticCurveTo(sx, sy, sx + rad * 2.2, sy);
@@ -1964,7 +2007,7 @@ syncUI(); requestAnimationFrame(render);
       const r = el.getBoundingClientRect();
       if (r.width > 4 && r.height > 4) rects.push([Math.round(r.left - 8), Math.round(r.top - 8), Math.round(r.right + 8), Math.round(r.bottom + 8)]);
     });
-    rects.push([window.innerWidth - 480, window.innerHeight - 72, window.innerWidth, window.innerHeight]); const drEl = document.getElementById("drawer"); const full = !!((typeof dragMode !== "undefined" && dragMode) || (drEl && getComputedStyle(drEl).display !== "none" && drEl.offsetWidth > 0)); const d = window._dialCircle || { x: window.innerWidth * 0.8, y: window.innerHeight * 0.25, r: 280 };
+    rects.push([window.innerWidth - 480, window.innerHeight - 72, window.innerWidth, window.innerHeight]); const drEl = document.getElementById("drawer"); const full = !!((typeof dragMode !== "undefined" && dragMode) || (drEl && getComputedStyle(drEl).display !== "none" && drEl.offsetWidth > 0)); const _bd = window._dialCircle || { x: window.innerWidth * 0.8, y: window.innerHeight * 0.25, r: 280 }; const d = window._lastAmbMood ? { x: _bd.x, y: _bd.y, r: _bd.r + 340 } : _bd;
     window.chrome?.webview?.postMessage(JSON.stringify({ type: "hitZones", full, dial: d, sen: window._senCircle, date: window._dateCircle, rects }));
   }; setInterval(_pushHitZones, 30); document.addEventListener("click", () => { _pushHitZones(); requestAnimationFrame(_pushHitZones); }, true);
 })();
