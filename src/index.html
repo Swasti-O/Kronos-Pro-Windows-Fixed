@@ -1737,7 +1737,7 @@ syncUI(); requestAnimationFrame(render);
 <script>
 (function(){
   document.addEventListener("contextmenu", e => e.preventDefault(), true);
-  setInterval(() => {
+  const _pushHitZones = () => {
     const rects = [];
     document.querySelectorAll("#drawer, #dock, .dock, .bar, [data-hit], .pill").forEach(el => {
       const st = getComputedStyle(el);
@@ -1747,7 +1747,7 @@ syncUI(); requestAnimationFrame(render);
     });
     rects.push([window.innerWidth - 480, window.innerHeight - 72, window.innerWidth, window.innerHeight]); const drEl = document.getElementById("drawer"); const full = !!((typeof dragMode !== "undefined" && dragMode) || (drEl && getComputedStyle(drEl).display !== "none" && drEl.offsetWidth > 0)); const d = window._dialCircle || { x: window.innerWidth * 0.8, y: window.innerHeight * 0.25, r: 280 };
     window.chrome?.webview?.postMessage(JSON.stringify({ type: "hitZones", full, dial: d, sen: window._senCircle, date: window._dateCircle, rects }));
-  }, 80);
+  }; setInterval(_pushHitZones, 30); document.addEventListener("click", () => { _pushHitZones(); requestAnimationFrame(_pushHitZones); }, true);
 })();
 </script>
 </body></html>
