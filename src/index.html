@@ -1209,10 +1209,10 @@ if (cfg.audioViz !== false && _hasAudio) {
     }
     ctx.restore();
   }
-  window._dialCircle = { x: Math.round(dx), y: Math.round(dy), r: 465 }; if (dragMode) {
+  window._dialCircle = { x: Math.round(kx), y: Math.round(ky), r: Math.round(w * cfg.clkDia + 95) }; window._senCircle = { x: Math.round(sx), y: Math.round(sy), r: Math.round(w * cfg.senDia + 95) }; window._dateCircle = { x: Math.round(dx), y: Math.round(dy), r: Math.round(135 * (cfg.hero || 1)) }; if (dragMode) {
     drawCapsule(kx, ky - w * cfg.clkDia - 14, "\u2725 CLOCK RINGS", "#38bdf8", 0, false, -Math.PI/2);
     drawCapsule(sx, sy + w * cfg.senDia + 14, "\u2725 SENSORS", "#f43f5e", 0, false, Math.PI/2);
-    drawCapsule(dx, dy - 48 * cfg.hero, "\u2725 DATE", "#4ade80", 0, false, -Math.PI/2);
+    drawCapsule(dx, dy - 48 * cfg.hero, "\u2725 DATE", "#4ade80", 0, false, -Math.PI/2); drawCapsule(kx, ky - w * cfg.clkDia - 46, "\u2725 WHOLE WIDGET", "#f59e0b", 0, false, -Math.PI/2);
   }
   requestAnimationFrame(render);
 }
@@ -1687,9 +1687,33 @@ syncUI(); requestAnimationFrame(render);
       const r = el.getBoundingClientRect();
       if (r.width > 4 && r.height > 4) rects.push([Math.round(r.left - 8), Math.round(r.top - 8), Math.round(r.right + 8), Math.round(r.bottom + 8)]);
     });
-    rects.push([window.innerWidth - 480, window.innerHeight - 72, window.innerWidth, window.innerHeight]); const drEl = document.getElementById("drawer"); const full = !!(drEl && getComputedStyle(drEl).display !== "none" && drEl.offsetWidth > 0); const d = window._dialCircle || { x: window.innerWidth * 0.8, y: window.innerHeight * 0.25, r: 280 };
-    window.chrome?.webview?.postMessage(JSON.stringify({ type: "hitZones", full, dial: d, rects }));
+    rects.push([window.innerWidth - 480, window.innerHeight - 72, window.innerWidth, window.innerHeight]); const drEl = document.getElementById("drawer"); const full = !!((typeof dragMode !== "undefined" && dragMode) || (drEl && getComputedStyle(drEl).display !== "none" && drEl.offsetWidth > 0)); const d = window._dialCircle || { x: window.innerWidth * 0.8, y: window.innerHeight * 0.25, r: 280 };
+    window.chrome?.webview?.postMessage(JSON.stringify({ type: "hitZones", full, dial: d, sen: window._senCircle, date: window._dateCircle, rects }));
   }, 80);
+})();
+</script>
+<script>
+(function(){
+  const cv = document.getElementById("c");
+  if (!cv) return;
+  let wDrag = false, lx = 0, ly = 0;
+  cv.addEventListener("pointerdown", e => {
+    if (typeof dragMode === "undefined" || !dragMode || !window._dialCircle) return;
+    const hx = window._dialCircle.x, hy = window._dialCircle.y - (window._dialCircle.r - 95) - 46;
+    if (Math.abs(e.clientX - hx) <= 78 && Math.abs(e.clientY - hy) <= 22) {
+      wDrag = true; lx = e.clientX; ly = e.clientY;
+      e.preventDefault(); e.stopImmediatePropagation();
+    }
+  }, true);
+  window.addEventListener("pointermove", e => {
+    if (!wDrag) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly;
+    lx = e.clientX; ly = e.clientY;
+    cfg.clkOff.x += dx; cfg.clkOff.y += dy;
+    cfg.senOff.x += dx; cfg.senOff.y += dy;
+    saveCfg();
+  }, true);
+  window.addEventListener("pointerup", () => { wDrag = false; }, true);
 })();
 </script>
 </body></html>
