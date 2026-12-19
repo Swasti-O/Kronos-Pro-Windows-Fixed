@@ -347,7 +347,7 @@ if (_selL) {
     if (!_pd || !dragMode) return;
     const dx = e.clientX - _lx, dy = e.clientY - _ly; _lx = e.clientX; _ly = e.clientY;
     const t = window._layoutTarget || "whole";
-    if (t === "whole") { cfg.clkOff.x += dx; cfg.clkOff.y += dy; cfg.senOff.x += dx; cfg.senOff.y += dy; }
+    if (t === "whole") { cfg.clkOff.x += dx; cfg.clkOff.y += dy; cfg.senOff.x += dx; cfg.senOff.y += dy; cfg.dateOff.x += dx; cfg.dateOff.y += dy; }
     else if (t === "clock") { cfg.clkOff.x += dx; cfg.clkOff.y += dy; }
     else if (t === "sensors") { cfg.senOff.x += dx; cfg.senOff.y += dy; }
     else if (t === "date") { cfg.dateOff.x += dx; cfg.dateOff.y += dy; }
@@ -1156,7 +1156,7 @@ function render() {
   }
 
   capHits = [];
-  const _bad = o => !o || !Number.isFinite(o.x) || !Number.isFinite(o.y) || Math.abs(o.x) > 850 || Math.abs(o.y) > 550; if (_bad(cfg.clkOff) || _bad(cfg.senOff) || _bad(cfg.dateOff)) { cfg.clkOff = { x: 0, y: 0 }; cfg.senOff = { x: 0, y: 0 }; cfg.dateOff = { x: 0, y: 0 }; saveCfg(); } const kx = cx + cfg.clkOff.x, ky = cy + cfg.clkOff.y; window._hubPos = { x: kx + (cfg.dateOff?.x || 0), y: ky + (cfg.dateOff?.y || 0), r: 105 * (cfg.dateSz || 1) };
+  const _bad = o => !o || !Number.isFinite(o.x) || !Number.isFinite(o.y) || Math.abs(o.x) > w * 0.95 || Math.abs(o.y) > h * 0.95; if (_bad(cfg.clkOff) || _bad(cfg.senOff) || _bad(cfg.dateOff)) { cfg.clkOff = { x: 0, y: 0 }; cfg.senOff = { x: 0, y: 0 }; cfg.dateOff = { x: 0, y: 0 }; saveCfg(); } const kx = cx + cfg.clkOff.x, ky = cy + cfg.clkOff.y; window._hubPos = { x: kx + (cfg.dateOff?.x || 0), y: ky + (cfg.dateOff?.y || 0), r: 105 * (cfg.dateSz || 1) };
   const _hasAudio = (window._aL > 0.001 || window._aR > 0.001 || (window._sparks && window._sparks.length > 0) || (window._ripples && window._ripples.length > 0) || (window._bands && window._bands[0] > 0.003));
 if (cfg.audioViz !== false && _hasAudio) {
     const rawGap = (cfg.audioGap !== undefined) ? cfg.audioGap : -14, vizR = Math.max(16, (w * cfg.clkDia) + rawGap), sens = cfg.audioSens || 1.40, vSize = cfg.audioSize || 1.0, vThick = cfg.audioThick || 1.0, glowAmt = ((cfg.audioGlow !== undefined) ? cfg.audioGlow : 65) / 100;
