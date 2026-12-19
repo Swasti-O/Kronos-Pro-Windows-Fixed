@@ -1,4 +1,7 @@
-﻿$dllDir = Join-Path $env:LOCALAPPDATA "KronosProWeb"; if (-not (Test-Path $dllDir)) { New-Item -ItemType Directory -Path $dllDir -Force | Out-Null }
+﻿$createdNew = $false
+$script:kronosMutex = New-Object System.Threading.Mutex($true, "Local\KronosProDesktopWidget_SingleInstance", [ref]$createdNew)
+if (-not $createdNew) { exit }
+$dllDir = Join-Path $env:LOCALAPPDATA "KronosProWeb"; if (-not (Test-Path $dllDir)) { New-Item -ItemType Directory -Path $dllDir -Force | Out-Null }
 $dllPath = Join-Path $dllDir "KronosNativeHelpers_v1.dll"
 if (-not (Test-Path $dllPath)) {
     Add-Type -OutputAssembly $dllPath -TypeDefinition @"
@@ -553,7 +556,7 @@ $wv.add_CoreWebView2InitializationCompleted({
                 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "index.html"), $newHtml, $u8)
                 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "KronosDesktopWidget.ps1"), $newPs, $u8)
                 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "version.txt"), $newVer, $u8)
-                Start-Process "powershell.exe" "-NoProfile -Sta -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'KronosDesktopWidget.ps1')`""
+                try { $script:kronosMutex.ReleaseMutex(); $script:kronosMutex.Dispose() } catch {}; Start-Process "powershell.exe" "-NoProfile -Sta -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'KronosDesktopWidget.ps1')`""
                 $win.Close()
             }
         } catch {}
@@ -1097,7 +1100,7 @@ $wv.add_CoreWebView2InitializationCompleted({
                 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "index.html"), $newHtml, $u8)
                 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "KronosDesktopWidget.ps1"), $newPs, $u8)
                 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "version.txt"), $newVer, $u8)
-                Start-Process "powershell.exe" "-NoProfile -Sta -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'KronosDesktopWidget.ps1')`""
+                try { $script:kronosMutex.ReleaseMutex(); $script:kronosMutex.Dispose() } catch {}; Start-Process "powershell.exe" "-NoProfile -Sta -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'KronosDesktopWidget.ps1')`""
                 $win.Close()
             }
         } catch {}
@@ -1642,7 +1645,7 @@ $wv.add_CoreWebView2InitializationCompleted({
                 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "index.html"), $newHtml, $u8)
                 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "KronosDesktopWidget.ps1"), $newPs, $u8)
                 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "version.txt"), $newVer, $u8)
-                Start-Process "powershell.exe" "-NoProfile -Sta -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'KronosDesktopWidget.ps1')`""
+                try { $script:kronosMutex.ReleaseMutex(); $script:kronosMutex.Dispose() } catch {}; Start-Process "powershell.exe" "-NoProfile -Sta -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'KronosDesktopWidget.ps1')`""
                 $win.Close()
             }
         } catch {}
@@ -2187,7 +2190,7 @@ $wv.add_CoreWebView2InitializationCompleted({
                 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "index.html"), $newHtml, $u8)
                 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "KronosDesktopWidget.ps1"), $newPs, $u8)
                 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "version.txt"), $newVer, $u8)
-                Start-Process "powershell.exe" "-NoProfile -Sta -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'KronosDesktopWidget.ps1')`""
+                try { $script:kronosMutex.ReleaseMutex(); $script:kronosMutex.Dispose() } catch {}; Start-Process "powershell.exe" "-NoProfile -Sta -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'KronosDesktopWidget.ps1')`""
                 $win.Close()
             }
         } catch {}
@@ -2732,7 +2735,7 @@ $wv.add_CoreWebView2InitializationCompleted({
                 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "index.html"), $newHtml, $u8)
                 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "KronosDesktopWidget.ps1"), $newPs, $u8)
                 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "version.txt"), $newVer, $u8)
-                Start-Process "powershell.exe" "-NoProfile -Sta -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'KronosDesktopWidget.ps1')`""
+                try { $script:kronosMutex.ReleaseMutex(); $script:kronosMutex.Dispose() } catch {}; Start-Process "powershell.exe" "-NoProfile -Sta -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'KronosDesktopWidget.ps1')`""
                 $win.Close()
             }
         } catch {}
@@ -3102,7 +3105,7 @@ $wv.add_CoreWebView2InitializationCompleted({
                 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "index.html"), $newHtml, $u8)
                 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "KronosDesktopWidget.ps1"), $newPs, $u8)
                 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "version.txt"), $newVer, $u8)
-                Start-Process "powershell.exe" "-NoProfile -Sta -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'KronosDesktopWidget.ps1')`""
+                try { $script:kronosMutex.ReleaseMutex(); $script:kronosMutex.Dispose() } catch {}; Start-Process "powershell.exe" "-NoProfile -Sta -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'KronosDesktopWidget.ps1')`""
                 $win.Close()
             }
         } catch {}
