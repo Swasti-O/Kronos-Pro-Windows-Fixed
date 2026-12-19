@@ -555,7 +555,7 @@ $wv.add_CoreWebView2InitializationCompleted({
             if ($newHtml.Length -gt 5000 -and $newPs.Length -gt 2000) {
                 $u8 = New-Object System.Text.UTF8Encoding($false)
                 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "index.html"), $newHtml, $u8)
-                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "KronosDesktopWidget.ps1"), $newPs, $u8)
+                [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "KronosDesktopWidget.ps1"), $newPs, $u8b)
                 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "version.txt"), $newVer, $u8)
                 try { $script:kronosMutex.ReleaseMutex(); $script:kronosMutex.Dispose() } catch {}; Start-Process "powershell.exe" "-NoProfile -Sta -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'KronosDesktopWidget.ps1')`""
                 $win.Close()
