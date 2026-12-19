@@ -362,12 +362,14 @@ $hitTimer = New-Object System.Windows.Threading.DispatcherTimer
 $hitTimer.Interval = [TimeSpan]::FromMilliseconds(120)
 $hitTimer.Add_Tick({
     try {
-        $hz = $script:kronosHit; if (-not $hz) { return }
+        $hz = $script:kronosHit; if (-not $hz -or -not $hz.dial -or $hz.dial.r -lt 20) { return }
         $sig = ($hz | ConvertTo-Json -Compress); if ($sig -eq $script:lastRgnSig) { return }; $script:lastRgnSig = $sig
         $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; if ($hwnd -eq [IntPtr]::Zero) { return }
+        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }
         $dpi = ([System.Windows.PresentationSource]::FromVisual($win)).CompositionTarget.TransformToDevice.M11; if (-not $dpi) { $dpi = 1 }
-        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }; $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
-        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr); foreach ($extra in @($hz.sen, $hz.date)) { if ($extra) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
+        $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
+        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
+        foreach ($extra in @($hz.sen, $hz.date)) { if ($extra -and $extra.r -gt 5) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
         if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
         [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
     } catch {}
@@ -673,12 +675,14 @@ $hitTimer = New-Object System.Windows.Threading.DispatcherTimer
 $hitTimer.Interval = [TimeSpan]::FromMilliseconds(120)
 $hitTimer.Add_Tick({
     try {
-        $hz = $script:kronosHit; if (-not $hz) { return }
+        $hz = $script:kronosHit; if (-not $hz -or -not $hz.dial -or $hz.dial.r -lt 20) { return }
         $sig = ($hz | ConvertTo-Json -Compress); if ($sig -eq $script:lastRgnSig) { return }; $script:lastRgnSig = $sig
         $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; if ($hwnd -eq [IntPtr]::Zero) { return }
+        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }
         $dpi = ([System.Windows.PresentationSource]::FromVisual($win)).CompositionTarget.TransformToDevice.M11; if (-not $dpi) { $dpi = 1 }
-        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }; $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
-        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr); foreach ($extra in @($hz.sen, $hz.date)) { if ($extra) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
+        $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
+        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
+        foreach ($extra in @($hz.sen, $hz.date)) { if ($extra -and $extra.r -gt 5) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
         if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
         [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
     } catch {}
@@ -901,12 +905,14 @@ $hitTimer = New-Object System.Windows.Threading.DispatcherTimer
 $hitTimer.Interval = [TimeSpan]::FromMilliseconds(120)
 $hitTimer.Add_Tick({
     try {
-        $hz = $script:kronosHit; if (-not $hz) { return }
+        $hz = $script:kronosHit; if (-not $hz -or -not $hz.dial -or $hz.dial.r -lt 20) { return }
         $sig = ($hz | ConvertTo-Json -Compress); if ($sig -eq $script:lastRgnSig) { return }; $script:lastRgnSig = $sig
         $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; if ($hwnd -eq [IntPtr]::Zero) { return }
+        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }
         $dpi = ([System.Windows.PresentationSource]::FromVisual($win)).CompositionTarget.TransformToDevice.M11; if (-not $dpi) { $dpi = 1 }
-        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }; $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
-        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr); foreach ($extra in @($hz.sen, $hz.date)) { if ($extra) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
+        $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
+        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
+        foreach ($extra in @($hz.sen, $hz.date)) { if ($extra -and $extra.r -gt 5) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
         if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
         [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
     } catch {}
@@ -1213,12 +1219,14 @@ $hitTimer = New-Object System.Windows.Threading.DispatcherTimer
 $hitTimer.Interval = [TimeSpan]::FromMilliseconds(120)
 $hitTimer.Add_Tick({
     try {
-        $hz = $script:kronosHit; if (-not $hz) { return }
+        $hz = $script:kronosHit; if (-not $hz -or -not $hz.dial -or $hz.dial.r -lt 20) { return }
         $sig = ($hz | ConvertTo-Json -Compress); if ($sig -eq $script:lastRgnSig) { return }; $script:lastRgnSig = $sig
         $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; if ($hwnd -eq [IntPtr]::Zero) { return }
+        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }
         $dpi = ([System.Windows.PresentationSource]::FromVisual($win)).CompositionTarget.TransformToDevice.M11; if (-not $dpi) { $dpi = 1 }
-        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }; $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
-        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr); foreach ($extra in @($hz.sen, $hz.date)) { if ($extra) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
+        $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
+        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
+        foreach ($extra in @($hz.sen, $hz.date)) { if ($extra -and $extra.r -gt 5) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
         if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
         [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
     } catch {}
@@ -1442,12 +1450,14 @@ $hitTimer = New-Object System.Windows.Threading.DispatcherTimer
 $hitTimer.Interval = [TimeSpan]::FromMilliseconds(120)
 $hitTimer.Add_Tick({
     try {
-        $hz = $script:kronosHit; if (-not $hz) { return }
+        $hz = $script:kronosHit; if (-not $hz -or -not $hz.dial -or $hz.dial.r -lt 20) { return }
         $sig = ($hz | ConvertTo-Json -Compress); if ($sig -eq $script:lastRgnSig) { return }; $script:lastRgnSig = $sig
         $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; if ($hwnd -eq [IntPtr]::Zero) { return }
+        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }
         $dpi = ([System.Windows.PresentationSource]::FromVisual($win)).CompositionTarget.TransformToDevice.M11; if (-not $dpi) { $dpi = 1 }
-        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }; $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
-        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr); foreach ($extra in @($hz.sen, $hz.date)) { if ($extra) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
+        $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
+        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
+        foreach ($extra in @($hz.sen, $hz.date)) { if ($extra -and $extra.r -gt 5) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
         if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
         [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
     } catch {}
@@ -1754,12 +1764,14 @@ $hitTimer = New-Object System.Windows.Threading.DispatcherTimer
 $hitTimer.Interval = [TimeSpan]::FromMilliseconds(120)
 $hitTimer.Add_Tick({
     try {
-        $hz = $script:kronosHit; if (-not $hz) { return }
+        $hz = $script:kronosHit; if (-not $hz -or -not $hz.dial -or $hz.dial.r -lt 20) { return }
         $sig = ($hz | ConvertTo-Json -Compress); if ($sig -eq $script:lastRgnSig) { return }; $script:lastRgnSig = $sig
         $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; if ($hwnd -eq [IntPtr]::Zero) { return }
+        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }
         $dpi = ([System.Windows.PresentationSource]::FromVisual($win)).CompositionTarget.TransformToDevice.M11; if (-not $dpi) { $dpi = 1 }
-        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }; $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
-        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr); foreach ($extra in @($hz.sen, $hz.date)) { if ($extra) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
+        $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
+        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
+        foreach ($extra in @($hz.sen, $hz.date)) { if ($extra -and $extra.r -gt 5) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
         if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
         [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
     } catch {}
@@ -1983,12 +1995,14 @@ $hitTimer = New-Object System.Windows.Threading.DispatcherTimer
 $hitTimer.Interval = [TimeSpan]::FromMilliseconds(120)
 $hitTimer.Add_Tick({
     try {
-        $hz = $script:kronosHit; if (-not $hz) { return }
+        $hz = $script:kronosHit; if (-not $hz -or -not $hz.dial -or $hz.dial.r -lt 20) { return }
         $sig = ($hz | ConvertTo-Json -Compress); if ($sig -eq $script:lastRgnSig) { return }; $script:lastRgnSig = $sig
         $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; if ($hwnd -eq [IntPtr]::Zero) { return }
+        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }
         $dpi = ([System.Windows.PresentationSource]::FromVisual($win)).CompositionTarget.TransformToDevice.M11; if (-not $dpi) { $dpi = 1 }
-        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }; $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
-        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr); foreach ($extra in @($hz.sen, $hz.date)) { if ($extra) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
+        $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
+        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
+        foreach ($extra in @($hz.sen, $hz.date)) { if ($extra -and $extra.r -gt 5) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
         if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
         [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
     } catch {}
@@ -2295,12 +2309,14 @@ $hitTimer = New-Object System.Windows.Threading.DispatcherTimer
 $hitTimer.Interval = [TimeSpan]::FromMilliseconds(120)
 $hitTimer.Add_Tick({
     try {
-        $hz = $script:kronosHit; if (-not $hz) { return }
+        $hz = $script:kronosHit; if (-not $hz -or -not $hz.dial -or $hz.dial.r -lt 20) { return }
         $sig = ($hz | ConvertTo-Json -Compress); if ($sig -eq $script:lastRgnSig) { return }; $script:lastRgnSig = $sig
         $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; if ($hwnd -eq [IntPtr]::Zero) { return }
+        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }
         $dpi = ([System.Windows.PresentationSource]::FromVisual($win)).CompositionTarget.TransformToDevice.M11; if (-not $dpi) { $dpi = 1 }
-        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }; $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
-        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr); foreach ($extra in @($hz.sen, $hz.date)) { if ($extra) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
+        $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
+        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
+        foreach ($extra in @($hz.sen, $hz.date)) { if ($extra -and $extra.r -gt 5) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
         if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
         [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
     } catch {}
@@ -2524,12 +2540,14 @@ $hitTimer = New-Object System.Windows.Threading.DispatcherTimer
 $hitTimer.Interval = [TimeSpan]::FromMilliseconds(120)
 $hitTimer.Add_Tick({
     try {
-        $hz = $script:kronosHit; if (-not $hz) { return }
+        $hz = $script:kronosHit; if (-not $hz -or -not $hz.dial -or $hz.dial.r -lt 20) { return }
         $sig = ($hz | ConvertTo-Json -Compress); if ($sig -eq $script:lastRgnSig) { return }; $script:lastRgnSig = $sig
         $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; if ($hwnd -eq [IntPtr]::Zero) { return }
+        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }
         $dpi = ([System.Windows.PresentationSource]::FromVisual($win)).CompositionTarget.TransformToDevice.M11; if (-not $dpi) { $dpi = 1 }
-        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }; $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
-        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr); foreach ($extra in @($hz.sen, $hz.date)) { if ($extra) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
+        $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
+        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
+        foreach ($extra in @($hz.sen, $hz.date)) { if ($extra -and $extra.r -gt 5) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
         if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
         [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
     } catch {}
@@ -2836,12 +2854,14 @@ $hitTimer = New-Object System.Windows.Threading.DispatcherTimer
 $hitTimer.Interval = [TimeSpan]::FromMilliseconds(120)
 $hitTimer.Add_Tick({
     try {
-        $hz = $script:kronosHit; if (-not $hz) { return }
+        $hz = $script:kronosHit; if (-not $hz -or -not $hz.dial -or $hz.dial.r -lt 20) { return }
         $sig = ($hz | ConvertTo-Json -Compress); if ($sig -eq $script:lastRgnSig) { return }; $script:lastRgnSig = $sig
         $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; if ($hwnd -eq [IntPtr]::Zero) { return }
+        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }
         $dpi = ([System.Windows.PresentationSource]::FromVisual($win)).CompositionTarget.TransformToDevice.M11; if (-not $dpi) { $dpi = 1 }
-        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }; $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
-        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr); foreach ($extra in @($hz.sen, $hz.date)) { if ($extra) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
+        $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
+        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
+        foreach ($extra in @($hz.sen, $hz.date)) { if ($extra -and $extra.r -gt 5) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
         if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
         [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
     } catch {}
@@ -2890,12 +2910,14 @@ $hitTimer = New-Object System.Windows.Threading.DispatcherTimer
 $hitTimer.Interval = [TimeSpan]::FromMilliseconds(120)
 $hitTimer.Add_Tick({
     try {
-        $hz = $script:kronosHit; if (-not $hz) { return }
+        $hz = $script:kronosHit; if (-not $hz -or -not $hz.dial -or $hz.dial.r -lt 20) { return }
         $sig = ($hz | ConvertTo-Json -Compress); if ($sig -eq $script:lastRgnSig) { return }; $script:lastRgnSig = $sig
         $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; if ($hwnd -eq [IntPtr]::Zero) { return }
+        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }
         $dpi = ([System.Windows.PresentationSource]::FromVisual($win)).CompositionTarget.TransformToDevice.M11; if (-not $dpi) { $dpi = 1 }
-        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }; $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
-        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr); foreach ($extra in @($hz.sen, $hz.date)) { if ($extra) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
+        $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
+        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
+        foreach ($extra in @($hz.sen, $hz.date)) { if ($extra -and $extra.r -gt 5) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
         if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
         [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
     } catch {}
@@ -3202,12 +3224,14 @@ $hitTimer = New-Object System.Windows.Threading.DispatcherTimer
 $hitTimer.Interval = [TimeSpan]::FromMilliseconds(120)
 $hitTimer.Add_Tick({
     try {
-        $hz = $script:kronosHit; if (-not $hz) { return }
+        $hz = $script:kronosHit; if (-not $hz -or -not $hz.dial -or $hz.dial.r -lt 20) { return }
         $sig = ($hz | ConvertTo-Json -Compress); if ($sig -eq $script:lastRgnSig) { return }; $script:lastRgnSig = $sig
         $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; if ($hwnd -eq [IntPtr]::Zero) { return }
+        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }
         $dpi = ([System.Windows.PresentationSource]::FromVisual($win)).CompositionTarget.TransformToDevice.M11; if (-not $dpi) { $dpi = 1 }
-        if ($hz.full) { [KronosRgn]::SetWindowRgn($hwnd, [IntPtr]::Zero, $true) | Out-Null; return }; $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
-        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr); foreach ($extra in @($hz.sen, $hz.date)) { if ($extra) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
+        $dx = [int]($hz.dial.x * $dpi); $dy = [int]($hz.dial.y * $dpi); $dr = [int]($hz.dial.r * $dpi)
+        $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
+        foreach ($extra in @($hz.sen, $hz.date)) { if ($extra -and $extra.r -gt 5) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
         if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
         [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
     } catch {}

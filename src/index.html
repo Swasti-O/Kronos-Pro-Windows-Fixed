@@ -40,7 +40,7 @@
 <button id="donePill">&#10003; DONE EDITING</button><div id="lockToast" style="display:none; position:absolute; top:14px; left:50%; transform:translateX(-50%); background:rgba(14,18,26,0.92); border:1px solid #f59e0b; color:#fbbf24; padding:5px 12px; border-radius:14px; font-size:11px; font-weight:700; z-index:40;">&#128274; CLICK-THROUGH LOCKED &bull; PRESS CTRL+ALT+L TO UNLOCK</div>
 <div id="modeBar" style="display:none; position:absolute; bottom:46px; right:14px; background:rgba(14,18,26,0.92); border:1px solid rgba(255,255,255,0.22); border-radius:14px; padding:6px 10px; gap:6px; align-items:center; z-index:22;"></div>
 <div id="hud">
-  <button class="pill" id="btnDrag">&#10021; Layout</button>
+  <button class="pill" id="btnDrag" style="display:none;"></button><select class="pill" id="selLayout" style="outline:none;"><option value="off">&#10021; Layout</option><option value="whole">&#10021; Whole Widget</option><option value="clock">&#128338; Time Ring</option><option value="sensors">&#128202; Sensors Ring</option><option value="date">&#128197; Date &amp; Hub</option></select>
   <select class="pill" id="selMode" style="outline:none;">
     <option value="clock">&#128338; Clock</option>
     <option value="pomo">&#9201; Pomodoro</option>
@@ -171,7 +171,7 @@ let isLocked = false;
 function updateTightWindow() { return;
   if (dragMode) return;
   const maxDia = Math.max(cfg.clkDia || 0.22, cfg.senDia || 0.26);
-  const maxOff = Math.max(Math.abs(cfg.clkOff.x), Math.abs(cfg.clkOff.y), Math.abs(cfg.senOff.x), Math.abs(cfg.senOff.y));
+  if (!cfg.opac || cfg.opac < 0.15) { cfg.opac = 1; saveCfg(); } if (!cfg.clkDia || cfg.clkDia < 0.05) { cfg.clkDia = 0.24; saveCfg(); } const maxOff = Math.max(Math.abs(cfg.clkOff.x), Math.abs(cfg.clkOff.y), Math.abs(cfg.senOff.x), Math.abs(cfg.senOff.y));
   const tightSz = Math.round((maxDia * 920 + maxOff + 58) * 2);
   if (Math.abs(tightSz - lastWinSz) > 6) {
     lastWinSz = tightSz;
@@ -255,7 +255,7 @@ function syncUI() {
   document.getElementById("cCapRot").checked = cfg.capRot;
     document.getElementById("rOpacity").value = cfg.opacity || 1.0;
   document.getElementById("vOpacity").textContent = Math.round((cfg.opacity || 1.0) * 100) + "%";
-  document.getElementById("donePill").style.display = dragMode ? "block" : "none"; 
+  document.getElementById("donePill").style.display = "none"; const _sl = document.getElementById("selLayout"); if (_sl) { if (!dragMode) _sl.value = "off"; else if (_sl.value === "off") _sl.value = window._layoutTarget || "whole"; } 
 }
 
 function bind(id, key, isNum, isBool) {
@@ -311,6 +311,29 @@ bind("rRot","rot",true,false); bind("rSenRot","senRot",true,false); bind("cSenCc
 
 function setDragMode(v) { dragMode = v; syncUI(); }
 document.getElementById("cDrag").addEventListener("change", e => setDragMode(e.target.checked));
+window._layoutTarget = "whole";
+const _selL = document.getElementById("selLayout");
+if (_selL) {
+  _selL.addEventListener("change", () => {
+    const v = _selL.value;
+    if (v === "off") { setDragMode(false); }
+    else { window._layoutTarget = v; setDragMode(true); }
+  });
+  const _cv = document.getElementById("canvas");
+  let _pd = false, _lx = 0, _ly = 0;
+  _cv.addEventListener("pointerdown", e => { if (!dragMode) return; _pd = true; _lx = e.clientX; _ly = e.clientY; e.preventDefault(); e.stopImmediatePropagation(); }, true);
+  window.addEventListener("pointermove", e => {
+    if (!_pd || !dragMode) return;
+    const dx = e.clientX - _lx, dy = e.clientY - _ly; _lx = e.clientX; _ly = e.clientY;
+    const t = window._layoutTarget || "whole";
+    if (t === "whole") { cfg.clkOff.x += dx; cfg.clkOff.y += dy; cfg.senOff.x += dx; cfg.senOff.y += dy; }
+    else if (t === "clock") { cfg.clkOff.x += dx; cfg.clkOff.y += dy; }
+    else if (t === "sensors") { cfg.senOff.x += dx; cfg.senOff.y += dy; }
+    else if (t === "date") { cfg.dateOff.x += dx; cfg.dateOff.y += dy; }
+    saveCfg();
+  }, true);
+  window.addEventListener("pointerup", () => { if (_pd) { _pd = false; saveCfg(); } }, true);
+}
 document.getElementById("btnDrag").addEventListener("click", () => setDragMode(!dragMode));
 document.getElementById("donePill").addEventListener("click", () => setDragMode(false));
 document.getElementById("btnCfg").addEventListener("click", () => { document.getElementById("drawer").classList.toggle("open"); updateRingRegion(); });
@@ -952,7 +975,7 @@ function render() {
   }
 
   capHits = [];
-  const kx = cx + cfg.clkOff.x, ky = cy + cfg.clkOff.y; window._hubPos = { x: kx + (cfg.dateOff?.x || 0), y: ky + (cfg.dateOff?.y || 0), r: 105 * (cfg.dateSz || 1) };
+  const _bad = o => !o || !Number.isFinite(o.x) || !Number.isFinite(o.y) || Math.abs(o.x) > 850 || Math.abs(o.y) > 550; if (_bad(cfg.clkOff) || _bad(cfg.senOff) || _bad(cfg.dateOff)) { cfg.clkOff = { x: 0, y: 0 }; cfg.senOff = { x: 0, y: 0 }; cfg.dateOff = { x: 0, y: 0 }; saveCfg(); } const kx = cx + cfg.clkOff.x, ky = cy + cfg.clkOff.y; window._hubPos = { x: kx + (cfg.dateOff?.x || 0), y: ky + (cfg.dateOff?.y || 0), r: 105 * (cfg.dateSz || 1) };
   const _hasAudio = (window._aL > 0.001 || window._aR > 0.001 || (window._sparks && window._sparks.length > 0) || (window._ripples && window._ripples.length > 0) || (window._bands && window._bands[0] > 0.003));
 if (cfg.audioViz !== false && _hasAudio) {
     const rawGap = (cfg.audioGap !== undefined) ? cfg.audioGap : -14, vizR = Math.max(16, (w * cfg.clkDia) + rawGap), sens = cfg.audioSens || 1.40, vSize = cfg.audioSize || 1.0, vThick = cfg.audioThick || 1.0, glowAmt = ((cfg.audioGlow !== undefined) ? cfg.audioGlow : 65) / 100;
@@ -1212,7 +1235,7 @@ if (cfg.audioViz !== false && _hasAudio) {
   window._dialCircle = { x: Math.round(kx), y: Math.round(ky), r: Math.round(w * cfg.clkDia + 95) }; window._senCircle = { x: Math.round(sx), y: Math.round(sy), r: Math.round(w * cfg.senDia + 95) }; window._dateCircle = { x: Math.round(dx), y: Math.round(dy), r: Math.round(135 * (cfg.hero || 1)) }; if (dragMode) {
     drawCapsule(kx, ky - w * cfg.clkDia - 14, "\u2725 CLOCK RINGS", "#38bdf8", 0, false, -Math.PI/2);
     drawCapsule(sx, sy + w * cfg.senDia + 14, "\u2725 SENSORS", "#f43f5e", 0, false, Math.PI/2);
-    drawCapsule(dx, dy - 48 * cfg.hero, "\u2725 DATE", "#4ade80", 0, false, -Math.PI/2); drawCapsule(kx, ky - w * cfg.clkDia - 46, "\u2725 WHOLE WIDGET", "#f59e0b", 0, false, -Math.PI/2);
+    drawCapsule(dx, dy - 48 * cfg.hero, "\u2725 DATE", "#4ade80", 0, false, -Math.PI/2);
   }
   requestAnimationFrame(render);
 }
@@ -1690,30 +1713,6 @@ syncUI(); requestAnimationFrame(render);
     rects.push([window.innerWidth - 480, window.innerHeight - 72, window.innerWidth, window.innerHeight]); const drEl = document.getElementById("drawer"); const full = !!((typeof dragMode !== "undefined" && dragMode) || (drEl && getComputedStyle(drEl).display !== "none" && drEl.offsetWidth > 0)); const d = window._dialCircle || { x: window.innerWidth * 0.8, y: window.innerHeight * 0.25, r: 280 };
     window.chrome?.webview?.postMessage(JSON.stringify({ type: "hitZones", full, dial: d, sen: window._senCircle, date: window._dateCircle, rects }));
   }, 80);
-})();
-</script>
-<script>
-(function(){
-  const cv = document.getElementById("c");
-  if (!cv) return;
-  let wDrag = false, lx = 0, ly = 0;
-  cv.addEventListener("pointerdown", e => {
-    if (typeof dragMode === "undefined" || !dragMode || !window._dialCircle) return;
-    const hx = window._dialCircle.x, hy = window._dialCircle.y - (window._dialCircle.r - 95) - 46;
-    if (Math.abs(e.clientX - hx) <= 78 && Math.abs(e.clientY - hy) <= 22) {
-      wDrag = true; lx = e.clientX; ly = e.clientY;
-      e.preventDefault(); e.stopImmediatePropagation();
-    }
-  }, true);
-  window.addEventListener("pointermove", e => {
-    if (!wDrag) return;
-    const dx = e.clientX - lx, dy = e.clientY - ly;
-    lx = e.clientX; ly = e.clientY;
-    cfg.clkOff.x += dx; cfg.clkOff.y += dy;
-    cfg.senOff.x += dx; cfg.senOff.y += dy;
-    saveCfg();
-  }, true);
-  window.addEventListener("pointerup", () => { wDrag = false; }, true);
 })();
 </script>
 </body></html>
