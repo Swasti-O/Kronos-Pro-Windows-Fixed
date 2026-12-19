@@ -80,7 +80,7 @@
   <label class="row"><span>Pin to Desktop (Win+D Immune)</span><input type="checkbox" id="cPinDesk" checked></label>
   <label class="row"><span>Auto-Start on Windows Boot</span><input type="checkbox" id="cStartup"></label>
   <label class="row"><span>Click-Through Lock (Ctrl+Alt+L)</span><input type="checkbox" id="cLock"></label>
-  <div class="col"><div class="col-head"><span>Widget Opacity</span><span id="vOpacity">100%</span></div><input type="range" id="rOpacity" min="0.25" max="1.00" step="0.05" value="1.00"></div>
+  <label class="row"><span>Lite / Eco Mode (30 FPS)</span><input type="checkbox" id="cLiteMode"></label><div class="col"><div class="col-head"><span>Widget Opacity</span><span id="vOpacity">100%</span></div><input type="range" id="rOpacity" min="0.25" max="1.00" step="0.05" value="1.00"></div>
   <div class="sec-title">Theme Presets &amp; Typography</div>
   <div class="row"><span>Preset</span><select id="sPreset"><option value="">-- Choose Theme --</option><option value="default">Default Kronos</option><option value="signature">Signature Trio (Upload)</option><option value="bugatti">Bugatti Orange</option><option value="cyber">Cyberpunk Neon</option><option value="matrix">Matrix Terminal</option><option value="sparkle">&#10024; Emerald Sparkle</option><option value="sswer">&#128005; SSWER Tiger</option><option value="mono">Minimal Monochrome</option><option value="swiss">Classic Swiss</option>
           <option value="daytona">Rolex Daytona</option>
@@ -803,7 +803,7 @@ function drawTrack(x, y, r, startA, sweepA, color, style, maxVal, rotOffset, hid
       ctx.beginPath();
       for (let i = 0; i <= segs; i++) {
         const f = i / segs, a = a0 + sweepA * f;
-        const wave = Math.sin(f * Math.PI * 6 + t * (wIdx === 0 ? 1 : -1.3) + wIdx * 1.6) * 4.5;
+        const wave = Math.sin(f * Math.PI * 4 + t * (wIdx === 0 ? 1 : -1.3) + wIdx * 1.6) * 1.6;
         const rr = r + wave;
         const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
         if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
@@ -812,7 +812,7 @@ function drawTrack(x, y, r, startA, sweepA, color, style, maxVal, rotOffset, hid
     }
     for (let i = 0; i <= 24; i++) {
       const f = i / 24, a = a0 + sweepA * f;
-      const rr = r + Math.cos(f * Math.PI * 6 + t) * 5.5;
+      const rr = r + Math.cos(f * Math.PI * 4 + t) * 2.0;
       ctx.globalAlpha = i % 3 === 0 ? Math.min(1, cfg.trkOp * 2.5) : cfg.trkOp * 1.2;
       ctx.beginPath(); ctx.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr, i % 3 === 0 ? 2.1 : 1.2, 0, Math.PI * 2); ctx.fill();
     }
@@ -1079,7 +1079,7 @@ function drawCapsule(x, y, text, color, bezel, isClock, angleRad) {
   ctx.fillText(text, 0, 0.5 * sc);
   ctx.restore();
 }
-function render() {
+let _lastRenderTs = 0; function render(ts) { if (cfg.liteMode && ts && (ts - _lastRenderTs) < 31) { requestAnimationFrame(render); return; } _lastRenderTs = ts || 0;
   if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
     canvas.width = window.innerWidth; canvas.height = window.innerHeight;
   }
@@ -1432,6 +1432,9 @@ document.getElementById("rClkCapSz")?.addEventListener("input", (e) => {
   document.getElementById("vClkCapSz").textContent = cfg.clkCapSz.toFixed(2) + "x";
   saveCfg();
 });
+if (cfg.liteMode === undefined) { cfg.liteMode = (navigator.deviceMemory && navigator.deviceMemory <= 8); saveCfg(); }
+const _cLite = document.getElementById("cLiteMode");
+if (_cLite) { _cLite.checked = !!cfg.liteMode; _cLite.addEventListener("change", () => { cfg.liteMode = _cLite.checked; saveCfg(); }); }
 syncUI(); requestAnimationFrame(render);
   (function(){
     const cV=document.getElementById("cAudioViz"), sS=document.getElementById("sAudioStyle"), sC=document.getElementById("sAudioCol"), rS=document.getElementById("rAudioSens"), rG=document.getElementById("rAudioGap");
@@ -1573,7 +1576,11 @@ syncUI(); requestAnimationFrame(render);
     if (sel && !sel._spHook) { sel._spHook = true; sel.addEventListener("change", () => { if (sel.value === "sparkle") applySparkleViz(); else if (typeof cfg !== "undefined") { cfg.theme = sel.value; if (typeof saveCfg === "function") saveCfg(); } }); }
     return sel;
   };
-  function frame(){
+  let _lastOvTs = 0;
+  function frame(ts){
+    const isLite = (typeof cfg !== "undefined" && !!cfg.liteMode);
+    if (isLite && ts && (ts - _lastOvTs) < 31) { requestAnimationFrame(frame); return; }
+    _lastOvTs = ts || 0;
     ctx.clearRect(0, 0, ov.width, ov.height);
     const sel = wireSel();
     const active = (typeof cfg !== "undefined" && (cfg.colHero || "").toLowerCase() === "#10b981"); if (!active) window._spVizApplied = false; if (active && !window._spVizApplied) { window._spVizApplied = true; applySparkleViz(); }
@@ -1592,12 +1599,12 @@ syncUI(); requestAnimationFrame(render);
         ctx.globalCompositeOperation = "lighter";
         for (let band = 0; band < 3; band++) {
           const c = pal[band];
-          for (let strand = 0; strand < 5; strand++) {
+          const maxStrands = isLite ? 3 : 5; for (let strand = 0; strand < maxStrands; strand++) {
             ctx.beginPath();
             for (let i = 0; i <= 160; i++) {
               const f = i / 160;
               // Sweep from top-left (265 deg) through left (180 deg) to bottom-right (75 deg)
-              const ang = (Math.PI * 0.42) + f * (Math.PI * 1.12);
+              const ang = (Math.PI * 0.42) + f * (Math.PI * 2);
               const env = Math.sin(f * Math.PI);
               const wave = Math.sin(f * Math.PI * 4 + nowT * (band === 1 ? -0.9 : 0.8) + band * 1.8) * (34 + 12 * bass) * env
                          + Math.cos(f * Math.PI * 6 - nowT * 0.55 + strand * 0.25) * (10 + strand * 3);
@@ -1608,20 +1615,20 @@ syncUI(); requestAnimationFrame(render);
             ctx.strokeStyle = c; ctx.shadowColor = c; ctx.shadowBlur = strand === 2 ? 18 : 6;
             ctx.lineWidth = strand === 2 ? 2.2 : 0.8;
             ctx.globalAlpha = strand === 2 ? 0.82 : 0.32;
-            ctx.stroke();
+            ctx.closePath(); ctx.stroke();
           }
         }
         ctx.globalCompositeOperation = "source-over";
       }
 
-      const span = Math.PI * 1.14;
+      const span = Math.PI * 2;
       if (mood === "cosmicsilk") {
         // Keep Cosmic Silk micro-sparks 100% untouched
         for (let i = 0; i < 88; i++) {
           const baseA = Math.PI * 0.42 + ((i * 0.6180339) % 1) * span;
           const driftA = baseA + Math.sin(nowT * 0.35 + i * 1.7) * 0.14;
           const tw = 0.30 + 0.70 * Math.pow(0.5 + 0.5 * Math.sin(nowT * 1.25 + i * 1.31), 2);
-          const rr = outerR - 15 + ((i * 67) % 135) + Math.cos(nowT * 0.5 + i) * 10;
+          const rr = outerR - 15 + ((i * 67) % 115) + Math.cos(nowT * 0.5 + i) * 10;
           const sx = hub.x + Math.cos(driftA) * rr, sy = hub.y + Math.sin(driftA) * rr; const edgeFade = Math.max(0, Math.min(1, Math.min(sx, ov.width - sx, sy, ov.height - sy) / 65));
           const rad = 2.1 * (0.65 + 0.65 * tw);
           ctx.globalAlpha = Math.min(1, tw * 0.96); ctx.fillStyle = pal[i % 3]; ctx.shadowColor = pal[i % 3]; ctx.shadowBlur = 13;
@@ -1629,16 +1636,16 @@ syncUI(); requestAnimationFrame(render);
         }
       } else if (mood === "tealconfetti") {
         // Teal Confetti Bokeh: lush overlapping out-of-focus teal bokeh orbs + tumbling metallic mint/champagne confetti flakes
-        for (let i = 0; i < 120; i++) {
+        const tCnt = isLite ? 48 : 120; for (let i = 0; i < tCnt; i++) {
           const baseA = Math.PI * 0.40 + ((i * 0.6180339) % 1) * span;
           const driftA = baseA + Math.sin(nowT * 0.28 + i * 1.4) * 0.15;
           const tw = 0.28 + 0.72 * Math.pow(0.5 + 0.5 * Math.sin(nowT * 1.35 + i * 1.17), 2);
-          const rr = outerR - 25 + ((i * 73) % 145) + Math.cos(nowT * 0.45 + i) * 12;
+          const rr = outerR - 25 + ((i * 73) % 120) + Math.cos(nowT * 0.45 + i) * 12;
           const sx = hub.x + Math.cos(driftA) * rr, sy = hub.y + Math.sin(driftA) * rr; const edgeFade = Math.max(0, Math.min(1, Math.min(sx, ov.width - sx, sy, ov.height - sy) / 65));
           const col = pal[i % 3];
           if (i % 5 === 0) {
             // Large dreamy out-of-focus teal/aqua bokeh sphere
-            const edgeFade = Math.max(0, Math.min(1, 1 - Math.max(0, rr - (outerR + 55)) / 55)); const bRad = (32 + (i % 5) * 12) * (0.5 + 0.5 * edgeFade);
+            const edgeFade = Math.max(0, Math.min(1, 1 - Math.max(0, rr - (outerR + 95)) / 50)); const bRad = (32 + (i % 5) * 12) * (0.5 + 0.5 * edgeFade);
             const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, bRad);
             g.addColorStop(0, col + "72"); g.addColorStop(0.55, col + "2a"); g.addColorStop(1, col + "00");
             ctx.globalAlpha = 0.88 * tw * edgeFade; ctx.fillStyle = g;
@@ -1660,17 +1667,17 @@ syncUI(); requestAnimationFrame(render);
         }
       } else {
         // Champagne Gold Dust: warm golden bokeh spheres + soft square crystal bokeh + 150 fine cascading gold dust specks
-        for (let i = 0; i < 155; i++) {
+        const cCnt = isLite ? 56 : 155; for (let i = 0; i < cCnt; i++) {
           const baseA = Math.PI * 0.40 + ((i * 0.6180339) % 1) * span;
           const driftA = baseA + Math.sin(nowT * 0.25 + i * 1.3) * 0.13;
           const tw = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(nowT * 1.45 + i * 1.23), 2);
           const fall = ((nowT * 18 + i * 29) % 45) - 22;
-          const rr = outerR - 20 + ((i * 79) % 145);
+          const rr = outerR - 20 + ((i * 79) % 120);
           const sx = hub.x + Math.cos(driftA) * rr, sy = hub.y + Math.sin(driftA) * rr; const edgeFade = Math.max(0, Math.min(1, Math.min(sx, ov.width - sx, sy, ov.height - sy) / 65)) + fall;
           const col = pal[i % 3];
           if (i % 7 === 0) {
             // Warm out-of-focus golden bokeh orb
-            const edgeFade = Math.max(0, Math.min(1, 1 - Math.max(0, rr - (outerR + 55)) / 55)); const bRad = (28 + (i % 5) * 11) * (0.5 + 0.5 * edgeFade);
+            const edgeFade = Math.max(0, Math.min(1, 1 - Math.max(0, rr - (outerR + 95)) / 50)); const bRad = (28 + (i % 5) * 11) * (0.5 + 0.5 * edgeFade);
             const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, bRad);
             g.addColorStop(0, col + "6e"); g.addColorStop(0.55, col + "26"); g.addColorStop(1, col + "00");
             ctx.globalAlpha = 0.90 * tw * edgeFade; ctx.fillStyle = g;
@@ -1788,7 +1795,7 @@ syncUI(); requestAnimationFrame(render);
     { cat: "media", title: "Visualizer Ring FX", ids: ["cAudioViz", "sAudioSty", "sAudioCol", "rAudioSens", "rAudioGlow"] },
 
     { cat: "sys", title: "Sensor Rings (Telemetry Data & Colors)", ids: ["cSenNums", "sCpu", "colCpu", "sRam", "colRam", "sBat", "colBat", "sTemp", "colTemp", "sNet", "colNet", "sDisk", "colDisk"] },
-    { cat: "sys", title: "Window & Startup", ids: ["sMonitor", "cPinDesk", "cStartup", "cLock", "rOpacity"] },
+    { cat: "sys", title: "Window & Startup", ids: ["sMonitor", "cPinDesk", "cStartup", "cLock", "cLiteMode", "rOpacity"] },
     { cat: "sys", title: "Profile Backup & Sharing", ids: ["btnExport", "btnImport", "btnReset"] }
   ];
 
@@ -2007,7 +2014,7 @@ syncUI(); requestAnimationFrame(render);
       const r = el.getBoundingClientRect();
       if (r.width > 4 && r.height > 4) rects.push([Math.round(r.left - 8), Math.round(r.top - 8), Math.round(r.right + 8), Math.round(r.bottom + 8)]);
     });
-    rects.push([window.innerWidth - 480, window.innerHeight - 72, window.innerWidth, window.innerHeight]); const drEl = document.getElementById("drawer"); const full = !!((typeof dragMode !== "undefined" && dragMode) || (drEl && getComputedStyle(drEl).display !== "none" && drEl.offsetWidth > 0)); const _bd = window._dialCircle || { x: window.innerWidth * 0.8, y: window.innerHeight * 0.25, r: 280 }; const d = window._lastAmbMood ? { x: _bd.x, y: _bd.y, r: _bd.r + 135 } : _bd;
+    rects.push([window.innerWidth - 480, window.innerHeight - 72, window.innerWidth, window.innerHeight]); const drEl = document.getElementById("drawer"); const full = !!((typeof dragMode !== "undefined" && dragMode) || (drEl && getComputedStyle(drEl).display !== "none" && drEl.offsetWidth > 0)); const _bd = window._dialCircle || { x: window.innerWidth * 0.8, y: window.innerHeight * 0.25, r: 280 }; const d = window._lastAmbMood ? { x: _bd.x, y: _bd.y, r: _bd.r + 175 } : _bd;
     window.chrome?.webview?.postMessage(JSON.stringify({ type: "hitZones", full, dial: d, sen: window._senCircle, date: window._dateCircle, rects }));
   }; setInterval(_pushHitZones, 30); document.addEventListener("click", () => { _pushHitZones(); requestAnimationFrame(_pushHitZones); }, true);
 })();

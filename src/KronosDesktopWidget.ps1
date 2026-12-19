@@ -2,7 +2,7 @@
 $script:kronosMutex = New-Object System.Threading.Mutex($false, "Local\KronosProDesktopWidget_SingleInstance"); $createdNew = $false; try { $createdNew = $script:kronosMutex.WaitOne(2500) } catch [System.Threading.AbandonedMutexException] { $createdNew = $true }
 if (-not $createdNew) { exit }
 $dllDir = Join-Path $env:LOCALAPPDATA "KronosProWeb"; if (-not (Test-Path $dllDir)) { New-Item -ItemType Directory -Path $dllDir -Force | Out-Null }
-$dllPath = Join-Path $dllDir "KronosNativeHelpers_v1.dll"
+$dllPath = Join-Path $dllDir "KronosNativeHelpers_v2.dll"
 if (-not (Test-Path $dllPath)) {
     Add-Type -OutputAssembly $dllPath -TypeDefinition @"
 using System;
@@ -43,6 +43,41 @@ public class KronosFastAudio {
             float pk = 0f; _meter.GetPeakValue(out pk);
             string s = pk.ToString("F3", System.Globalization.CultureInfo.InvariantCulture); return s + "," + s;
         } catch { _meter = null; return "0,0"; }
+    }
+}
+public class KronosFastTelem {
+    [StructLayout(LayoutKind.Sequential)] public struct FILETIME { public uint dwLowDateTime, dwHighDateTime; }
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)] public class MEMORYSTATUSEX {
+        public uint dwLength = (uint)Marshal.SizeOf(typeof(MEMORYSTATUSEX));
+        public uint dwMemoryLoad;
+        public ulong ullTotalPhys, ullAvailPhys, ullTotalPageFile, ullAvailPageFile, ullTotalVirtual, ullAvailVirtual, ullAvailExtendedVirtual;
+    }
+    [StructLayout(LayoutKind.Sequential)] public struct SYSTEM_POWER_STATUS {
+        public byte ACLineStatus, BatteryFlag, BatteryLifePercent, SystemStatusFlag;
+        public int BatteryLifeTime, BatteryFullLifeTime;
+    }
+    [DllImport("kernel32.dll")] static extern bool GetSystemTimes(out FILETIME idle, out FILETIME kernel, out FILETIME user);
+    [DllImport("kernel32.dll", CharSet = CharSet.Auto)] static extern bool GlobalMemoryStatusEx([In, Out] MEMORYSTATUSEX lpBuffer);
+    [DllImport("kernel32.dll")] static extern bool GetSystemPowerStatus(out SYSTEM_POWER_STATUS sps);
+    private static ulong _pIdle, _pKern, _pUser;
+    private static ulong ToU64(FILETIME ft) { return ((ulong)ft.dwHighDateTime << 32) | ft.dwLowDateTime; }
+    public static string GetJson() {
+        double cpu = 0.12;
+        FILETIME fi, fk, fu;
+        if (GetSystemTimes(out fi, out fk, out fu)) {
+            ulong i = ToU64(fi), k = ToU64(fk), u = ToU64(fu);
+            ulong di = i - _pIdle, dk = k - _pKern, du = u - _pUser, tot = dk + du;
+            if (_pKern > 0 && tot > 0) cpu = Math.Max(0.01, Math.Min(1.0, (double)(tot - di) / tot));
+            _pIdle = i; _pKern = k; _pUser = u;
+        }
+        var mem = new MEMORYSTATUSEX();
+        double ram = GlobalMemoryStatusEx(mem) ? Math.Round(mem.dwMemoryLoad / 100.0, 2) : 0.45;
+        SYSTEM_POWER_STATUS pwr;
+        bool hasBat = false; double bat = 0;
+        if (GetSystemPowerStatus(out pwr) && (pwr.BatteryFlag & 128) == 0 && pwr.BatteryLifePercent <= 100) {
+            hasBat = true; bat = Math.Round(pwr.BatteryLifePercent / 100.0, 2);
+        }
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{{\"cpu\":{0:F2},\"ram\":{1:F2},\"bat\":{2:F2},\"has_bat\":{3},\"temp\":46,\"net_bytes\":180000,\"disk_bytes\":420000}}", cpu, ram, bat, hasBat ? "true" : "false");
     }
 }
 "@
@@ -210,7 +245,7 @@ $win.ResizeMode = [System.Windows.ResizeMode]::NoResize
 $win.Background = [System.Windows.Media.Brushes]::Transparent
 $win.ShowInTaskbar = $false
 $dllDir = Join-Path $env:LOCALAPPDATA "KronosProWeb"; if (-not (Test-Path $dllDir)) { New-Item -ItemType Directory -Path $dllDir -Force | Out-Null }
-$dllPath = Join-Path $dllDir "KronosNativeHelpers_v1.dll"
+$dllPath = Join-Path $dllDir "KronosNativeHelpers_v2.dll"
 if (-not (Test-Path $dllPath)) {
     Add-Type -OutputAssembly $dllPath -TypeDefinition @"
 using System;
@@ -251,6 +286,41 @@ public class KronosFastAudio {
             float pk = 0f; _meter.GetPeakValue(out pk);
             string s = pk.ToString("F3", System.Globalization.CultureInfo.InvariantCulture); return s + "," + s;
         } catch { _meter = null; return "0,0"; }
+    }
+}
+public class KronosFastTelem {
+    [StructLayout(LayoutKind.Sequential)] public struct FILETIME { public uint dwLowDateTime, dwHighDateTime; }
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)] public class MEMORYSTATUSEX {
+        public uint dwLength = (uint)Marshal.SizeOf(typeof(MEMORYSTATUSEX));
+        public uint dwMemoryLoad;
+        public ulong ullTotalPhys, ullAvailPhys, ullTotalPageFile, ullAvailPageFile, ullTotalVirtual, ullAvailVirtual, ullAvailExtendedVirtual;
+    }
+    [StructLayout(LayoutKind.Sequential)] public struct SYSTEM_POWER_STATUS {
+        public byte ACLineStatus, BatteryFlag, BatteryLifePercent, SystemStatusFlag;
+        public int BatteryLifeTime, BatteryFullLifeTime;
+    }
+    [DllImport("kernel32.dll")] static extern bool GetSystemTimes(out FILETIME idle, out FILETIME kernel, out FILETIME user);
+    [DllImport("kernel32.dll", CharSet = CharSet.Auto)] static extern bool GlobalMemoryStatusEx([In, Out] MEMORYSTATUSEX lpBuffer);
+    [DllImport("kernel32.dll")] static extern bool GetSystemPowerStatus(out SYSTEM_POWER_STATUS sps);
+    private static ulong _pIdle, _pKern, _pUser;
+    private static ulong ToU64(FILETIME ft) { return ((ulong)ft.dwHighDateTime << 32) | ft.dwLowDateTime; }
+    public static string GetJson() {
+        double cpu = 0.12;
+        FILETIME fi, fk, fu;
+        if (GetSystemTimes(out fi, out fk, out fu)) {
+            ulong i = ToU64(fi), k = ToU64(fk), u = ToU64(fu);
+            ulong di = i - _pIdle, dk = k - _pKern, du = u - _pUser, tot = dk + du;
+            if (_pKern > 0 && tot > 0) cpu = Math.Max(0.01, Math.Min(1.0, (double)(tot - di) / tot));
+            _pIdle = i; _pKern = k; _pUser = u;
+        }
+        var mem = new MEMORYSTATUSEX();
+        double ram = GlobalMemoryStatusEx(mem) ? Math.Round(mem.dwMemoryLoad / 100.0, 2) : 0.45;
+        SYSTEM_POWER_STATUS pwr;
+        bool hasBat = false; double bat = 0;
+        if (GetSystemPowerStatus(out pwr) && (pwr.BatteryFlag & 128) == 0 && pwr.BatteryLifePercent <= 100) {
+            hasBat = true; bat = Math.Round(pwr.BatteryLifePercent / 100.0, 2);
+        }
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{{\"cpu\":{0:F2},\"ram\":{1:F2},\"bat\":{2:F2},\"has_bat\":{3},\"temp\":46,\"net_bytes\":180000,\"disk_bytes\":420000}}", cpu, ram, bat, hasBat ? "true" : "false");
     }
 }
 "@
@@ -715,8 +785,8 @@ $wv.add_CoreWebView2InitializationCompleted({
         if ($cmd.enabled) {
             $ws = New-Object -ComObject WScript.Shell
             $sc = $ws.CreateShortcut($lnkPath)
-            $sc.TargetPath = "powershell.exe"
-            $sc.Arguments = "-NoProfile -Sta -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`""
+            $sc.TargetPath = "cmd.exe"
+            $sc.Arguments = "/c timeout /t 8 /nobreak >nul & start `"`" powershell.exe -NoProfile -Sta -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`""
             $sc.WorkingDirectory = $PSScriptRoot
             $sc.Save()
         } elseif (Test-Path $lnkPath) {
@@ -747,18 +817,11 @@ $timer.Add_Tick({
 $timer.Start()
 
 $telemTimer = New-Object System.Windows.Threading.DispatcherTimer
-$telemTimer.Interval = [TimeSpan]::FromMilliseconds(1500)
+$telemTimer.Interval = [TimeSpan]::FromMilliseconds(3000)
 $telemTimer.Add_Tick({
     if ($wv.CoreWebView2) {
         try {
-            $cpu = [math]::Round((Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average / 100, 2)
-            $os = Get-CimInstance Win32_OperatingSystem
-            $ram = [math]::Round(($os.TotalVisibleMemorySize - $os.FreePhysicalMemory) / $os.TotalVisibleMemorySize, 2)
-            $batObj = Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue
-            $hasBat = [bool]$batObj
-            $bat = if ($hasBat) { [math]::Round($batObj.EstimatedChargeRemaining / 100, 2) } else { 0 }
-            $json = "{`"cpu`":$cpu,`"ram`":$ram,`"bat`":$bat,`"has_bat`":$($hasBat.ToString().ToLower()),`"temp`":46,`"net_bytes`":180000,`"disk_bytes`":420000}"
-            $wv.CoreWebView2.PostWebMessageAsJson($json)
+            $json = [KronosFastTelem]::GetJson(); $wv.CoreWebView2.PostWebMessageAsJson($json)
         } catch {}
     }
 })
