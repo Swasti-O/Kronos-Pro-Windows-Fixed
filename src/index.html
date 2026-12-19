@@ -1544,7 +1544,7 @@ syncUI(); requestAnimationFrame(render);
     if (cfg.showMediaPill === false && !isLay) { pill.style.opacity = "0"; pill.style.pointerEvents = "none"; } else if (hud) { const op = Math.min(parseFloat(getComputedStyle(hud).opacity), cfg.mediaBarOp ?? 0.9); pill.style.opacity = isLay ? "1" : String(op); pill.style.pointerEvents = (parseFloat(pill.style.opacity) > 0.12) ? "auto" : "none"; }
   }, 150);
 })();
-</script><canvas id="sparkleOverlay" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:1"></canvas>
+</script><canvas id="sparkleOverlay" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:-1"></canvas>
 <script>
 (function initEmeraldSparkleFX(){
   const ov = document.getElementById("sparkleOverlay"); if (!ov) return;
@@ -1582,65 +1582,69 @@ syncUI(); requestAnimationFrame(render);
     const mood = (typeof cfg !== "undefined") ? (cfg._presetName || ((cfg.colHero || "").toLowerCase() === "#99f6e4" ? "tealconfetti" : ((cfg.colHero || "").toLowerCase() === "#e9d5ff" ? "cosmicsilk" : ((cfg.colHero || "").toLowerCase() === "#fde68a" ? "champagnedust" : "")))) : "";
     if (mood === "tealconfetti" || mood === "cosmicsilk" || mood === "champagnedust") {
       const bass = (typeof smoothBins !== "undefined" && smoothBins.length) ? Math.min(1.5, 1 + (smoothBins[1] || 0) * 1.1) : 1;
-      const nowT = performance.now() * 0.0022;
-      const scaleR = (typeof cfg !== "undefined" && cfg.clkDia) ? (cfg.clkDia / 0.30) : 1;
-      ctx.save();
+      const nowT = performance.now() * 0.0018;
+      const outerR = (window._senCircle && window._senCircle.r > 100) ? (window._senCircle.r - 45) : (ov.width * 0.43);
       const pal = mood === "tealconfetti" ? ["#14b8a6", "#5eead4", "#fde68a"] : (mood === "cosmicsilk" ? ["#ff7b00", "#c084fc", "#38bdf8"] : ["#f59e0b", "#fbbf24", "#fef3c7"]);
-      // Soft radial glass aura backing behind the rings
-      const auraR = 320 * scaleR;
-      const aura = ctx.createRadialGradient(hub.x, hub.y, 40 * scaleR, hub.x, hub.y, auraR);
-      aura.addColorStop(0, "rgba(10,14,22,0.52)");
-      aura.addColorStop(0.55, pal[0] + "1c");
-      aura.addColorStop(1, "rgba(10,14,22,0)");
-      ctx.globalAlpha = 0.95; ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(hub.x, hub.y, auraR, 0, Math.PI * 2); ctx.fill();
 
+      ctx.save();
       if (mood === "cosmicsilk") {
-        // Multi-strand luminous silk wave ribbons sweeping around the outer ring perimeter
+        // Sweeping multi-filament silk ribbon curtains streaming across the visible left/bottom-left outer arc
         ctx.globalCompositeOperation = "lighter";
-        for (let w = 0; w < 6; w++) {
-          ctx.beginPath();
-          for (let i = 0; i <= 180; i++) {
-            const ang = (i / 180) * Math.PI * 2;
-            const env = 0.55 + 0.45 * Math.sin(ang * 2 + w * 0.9);
-            const wave = Math.sin(ang * 3 + nowT * (w % 2 === 0 ? 0.9 : -1.05) + w * 1.1) * (22 + 9 * bass) * env
-                       + Math.cos(ang * 5 - nowT * 0.6 + w * 0.7) * 11;
-            const rr = (195 + (w % 3) * 26) * scaleR + wave;
-            const px = hub.x + Math.cos(ang) * rr, py = hub.y + Math.sin(ang) * rr;
-            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        for (let band = 0; band < 3; band++) {
+          const c = pal[band];
+          for (let strand = 0; strand < 5; strand++) {
+            ctx.beginPath();
+            for (let i = 0; i <= 160; i++) {
+              const f = i / 160;
+              // Sweep from top-left (265 deg) through left (180 deg) to bottom-right (75 deg)
+              const ang = (Math.PI * 0.42) + f * (Math.PI * 1.12);
+              const env = Math.sin(f * Math.PI);
+              const wave = Math.sin(f * Math.PI * 4 + nowT * (band === 1 ? -0.9 : 0.8) + band * 1.8) * (34 + 12 * bass) * env
+                         + Math.cos(f * Math.PI * 6 - nowT * 0.55 + strand * 0.25) * (10 + strand * 3);
+              const rr = outerR + 18 + band * 24 + strand * 3.8 + wave;
+              const px = hub.x + Math.cos(ang) * rr, py = hub.y + Math.sin(ang) * rr;
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = c; ctx.shadowColor = c; ctx.shadowBlur = strand === 2 ? 18 : 6;
+            ctx.lineWidth = strand === 2 ? 2.2 : 0.8;
+            ctx.globalAlpha = strand === 2 ? 0.82 : 0.32;
+            ctx.stroke();
           }
-          ctx.closePath();
-          const c = pal[w % 3];
-          ctx.strokeStyle = c; ctx.shadowColor = c; ctx.shadowBlur = 18;
-          ctx.lineWidth = w < 3 ? 2.4 : 1.1; ctx.globalAlpha = w < 3 ? 0.72 : 0.36; ctx.stroke();
         }
         ctx.globalCompositeOperation = "source-over";
       }
 
-      for (let i = 0; i < stars.length; i++) {
-        const sp = stars[i];
-        sp.a += sp.spd * (0.7 + 0.25 * bass);
-        const tw = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(nowT * 1.2 + sp.ph), 2);
-        // Keep bokeh & confetti concentrated along the outer ring halo (175px - 375px)
-        const rr = (175 + (i * 53) % 205) * scaleR + Math.sin(nowT * 0.65 + sp.ph) * 6;
-        const sx = hub.x + Math.cos(sp.a) * rr, sy = hub.y + Math.sin(sp.a) * rr;
+      // Rich bokeh orbs, faceted diamond confetti & glittering dust drifting across the open left/lower-left zone
+      const count = 88;
+      for (let i = 0; i < count; i++) {
+        // Oscillate smoothly across the visible arc (75 deg to 265 deg) so particles stay in the open stage
+        const span = Math.PI * 1.12;
+        const baseA = Math.PI * 0.42 + ((i * 0.6180339) % 1) * span;
+        const driftA = baseA + Math.sin(nowT * 0.35 + i * 1.7) * 0.14;
+        const tw = 0.30 + 0.70 * Math.pow(0.5 + 0.5 * Math.sin(nowT * 1.25 + i * 1.31), 2);
+        const rr = outerR - 15 + ((i * 67) % 280) + Math.cos(nowT * 0.5 + i) * 10;
+        const sx = hub.x + Math.cos(driftA) * rr, sy = hub.y + Math.sin(driftA) * rr;
         const col = pal[i % 3];
-        if (i % 4 === 0 && mood !== "cosmicsilk") {
-          const bRad = (24 + (i % 5) * 7) * (0.88 + 0.18 * tw);
+
+        if (i % 6 === 0 && mood !== "cosmicsilk") {
+          // Soft out-of-focus bokeh circle
+          const bRad = 24 + (i % 5) * 10;
           const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, bRad);
-          g.addColorStop(0, col + "66"); g.addColorStop(0.5, col + "22"); g.addColorStop(1, col + "00");
-          ctx.globalAlpha = 0.9 * tw; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, bRad, 0, Math.PI * 2); ctx.fill();
-        } else if (i % 3 === 1 && mood !== "cosmicsilk") {
-          const d = (5.0 + (i % 3) * 1.8) * (0.75 + 0.4 * tw);
-          ctx.save(); ctx.translate(sx, sy); ctx.rotate(nowT * 0.6 + sp.ph);
-          ctx.globalAlpha = Math.min(1, tw * 0.95); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 14;
-          ctx.fillRect(-d * 0.5, -d * 0.5, d, d); ctx.restore();
+          g.addColorStop(0, col + "68"); g.addColorStop(0.55, col + "24"); g.addColorStop(1, col + "00");
+          ctx.globalAlpha = 0.90 * tw; ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(sx, sy, bRad, 0, Math.PI * 2); ctx.fill();
+        } else if (i % 4 === 1 && mood !== "cosmicsilk") {
+          // Crisp faceted diamond confetti flake
+          const d = (5.0 + (i % 4) * 1.8) * (0.75 + 0.35 * tw);
+          ctx.save(); ctx.translate(sx, sy); ctx.rotate(nowT * 0.6 + i);
+          ctx.globalAlpha = Math.min(1, tw); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 14;
+          ctx.fillRect(-d * 0.5, -d * 0.5, d, d);
+          ctx.restore();
         } else {
-          const rad = (mood === "cosmicsilk" ? 2.5 : 3.4) * (0.7 + 0.6 * tw);
-          ctx.globalAlpha = Math.min(1, tw); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 16;
-          ctx.beginPath();
-          ctx.moveTo(sx, sy - rad * 2.1); ctx.quadraticCurveTo(sx, sy, sx + rad * 2.1, sy);
-          ctx.quadraticCurveTo(sx, sy, sx, sy + rad * 2.1); ctx.quadraticCurveTo(sx, sy, sx - rad * 2.1, sy);
-          ctx.quadraticCurveTo(sx, sy, sx, sy - rad * 2.1); ctx.fill();
+          // Fine luminous star-dust speck
+          const rad = (mood === "cosmicsilk" ? 2.1 : 2.3) * (0.65 + 0.65 * tw);
+          ctx.globalAlpha = Math.min(1, tw * 0.96); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 13;
+          ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill();
         }
       }
       ctx.restore();
