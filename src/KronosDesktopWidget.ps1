@@ -441,7 +441,24 @@ $menu.Items.Add("Toggle Drag & Drop Layout Mode", $null, {
 $menu.Items.Add("Configure Kronos Pro", $null, {
     if ($wv.CoreWebView2) { $wv.CoreWebView2.ExecuteScriptAsync("document.getElementById('btnCfg').click()") }
 }) | Out-Null
-$menu.Items.Add("Move to Top-Right", $null, { $win.Left = $_pb.X; $win.Top = $_pb.Y }) | Out-Null
+$scrsMenu = [System.Windows.Forms.Screen]::AllScreens
+for ($mi = 0; $mi -lt $scrsMenu.Length; $mi++) {
+    $mIdx = $mi
+    $mLabel = "Move to Monitor $($mi + 1)" + ($(if ($scrsMenu[$mi].Primary) { " (Primary)" } else { " (Secondary)" }))
+    $menu.Items.Add($mLabel, $null, {
+        $scrs = [System.Windows.Forms.Screen]::AllScreens
+        if ($mIdx -lt $scrs.Length) {
+            $b = $scrs[$mIdx].WorkingArea
+            $psrc = [System.Windows.PresentationSource]::FromVisual($win)
+            $m = if ($psrc -and $psrc.CompositionTarget) { $psrc.CompositionTarget.TransformFromDevice } else { [System.Windows.Media.Matrix]::Identity }
+            $tl = $m.Transform([System.Windows.Point]::new($b.X, $b.Y))
+            $br = $m.Transform([System.Windows.Point]::new($b.Right, $b.Bottom))
+            $win.Left = $tl.X; $win.Top = $tl.Y; $win.Width = $br.X - $tl.X; $win.Height = $br.Y - $tl.Y
+            $script:lastRgnSig = ""
+            if ($wv.CoreWebView2) { $wv.CoreWebView2.ExecuteScriptAsync("cfg.monIdx=$mIdx;saveCfg();const s=document.getElementById('sMonitor');if(s)s.value='$mIdx';") }
+        }
+    }.GetNewClosure()) | Out-Null
+}
 $menu.Items.Add("Move to Center", $null, { $win.Left = ([System.Windows.SystemParameters]::WorkArea.Width - 575) / 2; $win.Top = ([System.Windows.SystemParameters]::WorkArea.Height - 575) / 2 }) | Out-Null
 $menu.Items.Add("Quit Kronos Pro", $null, { $tray.Visible = $false; $tray.Dispose(); $win.Close() }) | Out-Null
 $tray.ContextMenuStrip = $menu
