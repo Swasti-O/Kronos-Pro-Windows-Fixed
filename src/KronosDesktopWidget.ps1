@@ -534,8 +534,9 @@ $wv.add_CoreWebView2InitializationCompleted({
         try {
             $vFile = Join-Path $PSScriptRoot "version.txt"
             $localVer = if (Test-Path $vFile) { ([System.IO.File]::ReadAllText($vFile)).Trim() } else { "2.0.0" }
-            $u = "https://raw." + "githubusercontent" + ".com/Swasti-O/Kronos-Pro-Windows-Fixed/main/src/version.txt?t=" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-            $remoteVer = (Invoke-RestMethod -Uri $u -UseBasicParsing -TimeoutSec 8).ToString().Trim()
+            $u = "https://github." + "com/Swasti-O/Kronos-Pro-Windows-Fixed/raw/main/src/version.txt?t=" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+        $remoteVer = (curl.exe -sL --ssl-no-revoke --max-time 12 $u | Out-String).Trim()
+        if (-not $remoteVer -or $remoteVer -notmatch '^\d+\.\d+') { throw "Could not reach GitHub" }
             $hasUpd = ($remoteVer -and $remoteVer -ne $localVer)
             $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onUpdateCheck && window._onUpdateCheck('$localVer','$remoteVer',$($hasUpd.ToString().ToLower()))")
         } catch {
@@ -546,11 +547,11 @@ $wv.add_CoreWebView2InitializationCompleted({
     }
     if ($raw -and $raw.Contains('"applyUpdate"')) {
         try {
-            $b = "https://raw." + "githubusercontent" + ".com/Swasti-O/Kronos-Pro-Windows-Fixed/main/src"
+            $b = "https://github." + "com/Swasti-O/Kronos-Pro-Windows-Fixed/raw/main/src"
             $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-            $newHtml = (Invoke-RestMethod -Uri "$b/index.html?t=$ts" -UseBasicParsing -TimeoutSec 15).ToString()
-            $newPs   = (Invoke-RestMethod -Uri "$b/KronosDesktopWidget.ps1?t=$ts" -UseBasicParsing -TimeoutSec 15).ToString()
-            $newVer  = (Invoke-RestMethod -Uri "$b/version.txt?t=$ts" -UseBasicParsing -TimeoutSec 10).ToString().Trim()
+            $newHtml = (curl.exe -sL --ssl-no-revoke --max-time 15 "$b/index.html?t=$ts" | Out-String)
+            $newPs   = (curl.exe -sL --ssl-no-revoke --max-time 15 "$b/KronosDesktopWidget.ps1?t=$ts" | Out-String)
+            $newVer  = (curl.exe -sL --ssl-no-revoke --max-time 10 "$b/version.txt?t=$ts" | Out-String).Trim()
             if ($newHtml.Length -gt 5000 -and $newPs.Length -gt 2000) {
                 $u8 = New-Object System.Text.UTF8Encoding($false)
                 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "index.html"), $newHtml, $u8)
@@ -1077,7 +1078,7 @@ $wv.add_CoreWebView2InitializationCompleted({
         try {
             $vFile = Join-Path $PSScriptRoot "version.txt"
             $localVer = if (Test-Path $vFile) { ([System.IO.File]::ReadAllText($vFile)).Trim() } else { "2.0.0" }
-            $url = "https://githubusercontent.com" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+            $url = "https://github.com" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
             $wc = New-Object System.Net.WebClient
             $remoteVer = ($wc.DownloadString($url)).Trim()
             $hasUpd = ($remoteVer -and $remoteVer -ne $localVer)
@@ -1089,7 +1090,7 @@ $wv.add_CoreWebView2InitializationCompleted({
     }
     if ($raw -and $raw.Contains('"applyUpdate"')) {
         try {
-            $base = "https://githubusercontent.com"
+            $base = "https://github.com"
             $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
             $wc = New-Object System.Net.WebClient
             $newHtml = $wc.DownloadString("$base/index.html?t=$ts")
@@ -1622,7 +1623,7 @@ $wv.add_CoreWebView2InitializationCompleted({
         try {
             $vFile = Join-Path $PSScriptRoot "version.txt"
             $localVer = if (Test-Path $vFile) { ([System.IO.File]::ReadAllText($vFile)).Trim() } else { "2.0.0" }
-            $url = "https://githubusercontent.com" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+            $url = "https://github.com" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
             $wc = New-Object System.Net.WebClient
             $remoteVer = ($wc.DownloadString($url)).Trim()
             $hasUpd = ($remoteVer -and $remoteVer -ne $localVer)
@@ -1634,7 +1635,7 @@ $wv.add_CoreWebView2InitializationCompleted({
     }
     if ($raw -and $raw.Contains('"applyUpdate"')) {
         try {
-            $base = "https://githubusercontent.com"
+            $base = "https://github.com"
             $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
             $wc = New-Object System.Net.WebClient
             $newHtml = $wc.DownloadString("$base/index.html?t=$ts")
@@ -2167,7 +2168,7 @@ $wv.add_CoreWebView2InitializationCompleted({
         try {
             $vFile = Join-Path $PSScriptRoot "version.txt"
             $localVer = if (Test-Path $vFile) { ([System.IO.File]::ReadAllText($vFile)).Trim() } else { "2.0.0" }
-            $url = "https://githubusercontent.com" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+            $url = "https://github.com" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
             $wc = New-Object System.Net.WebClient
             $remoteVer = ($wc.DownloadString($url)).Trim()
             $hasUpd = ($remoteVer -and $remoteVer -ne $localVer)
@@ -2179,7 +2180,7 @@ $wv.add_CoreWebView2InitializationCompleted({
     }
     if ($raw -and $raw.Contains('"applyUpdate"')) {
         try {
-            $base = "https://githubusercontent.com"
+            $base = "https://github.com"
             $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
             $wc = New-Object System.Net.WebClient
             $newHtml = $wc.DownloadString("$base/index.html?t=$ts")
@@ -2712,7 +2713,7 @@ $wv.add_CoreWebView2InitializationCompleted({
         try {
             $vFile = Join-Path $PSScriptRoot "version.txt"
             $localVer = if (Test-Path $vFile) { ([System.IO.File]::ReadAllText($vFile)).Trim() } else { "2.0.0" }
-            $url = "https://githubusercontent.com" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+            $url = "https://github.com" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
             $wc = New-Object System.Net.WebClient
             $remoteVer = ($wc.DownloadString($url)).Trim()
             $hasUpd = ($remoteVer -and $remoteVer -ne $localVer)
@@ -2724,7 +2725,7 @@ $wv.add_CoreWebView2InitializationCompleted({
     }
     if ($raw -and $raw.Contains('"applyUpdate"')) {
         try {
-            $base = "https://githubusercontent.com"
+            $base = "https://github.com"
             $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
             $wc = New-Object System.Net.WebClient
             $newHtml = $wc.DownloadString("$base/index.html?t=$ts")
@@ -3082,7 +3083,7 @@ $wv.add_CoreWebView2InitializationCompleted({
         try {
             $vFile = Join-Path $PSScriptRoot "version.txt"
             $localVer = if (Test-Path $vFile) { ([System.IO.File]::ReadAllText($vFile)).Trim() } else { "2.0.0" }
-            $url = "https://githubusercontent.com" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+            $url = "https://github.com" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
             $wc = New-Object System.Net.WebClient
             $remoteVer = ($wc.DownloadString($url)).Trim()
             $hasUpd = ($remoteVer -and $remoteVer -ne $localVer)
@@ -3094,7 +3095,7 @@ $wv.add_CoreWebView2InitializationCompleted({
     }
     if ($raw -and $raw.Contains('"applyUpdate"')) {
         try {
-            $base = "https://githubusercontent.com"
+            $base = "https://github.com"
             $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
             $wc = New-Object System.Net.WebClient
             $newHtml = $wc.DownloadString("$base/index.html?t=$ts")

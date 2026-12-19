@@ -155,7 +155,8 @@
   <div class="row"><label><input type="checkbox" id="sBat" checked> Battery</label><input type="color" id="colBat" value="#22c55e"></div>
   <div class="row"><label><input type="checkbox" id="sTemp" checked> CPU Temp</label><input type="color" id="colTemp" value="#f97316"></div>
   <div class="row"><label><input type="checkbox" id="sNet" checked> Network I/O</label><input type="color" id="colNet" value="#06b6d4"></div>
-  <div class="row"><label><input type="checkbox" id="sDisk" checked> Disk I/O</label><input type="color" id="colDisk" value="#eab308"></div>
+  <div class="row"><label><input type="checkbox" id="sDisk" checked> Disk I/O</label>
+<input type="color" id="colDisk" value="#eab308"></div>
     <div class="sec-title">Profile Backup &amp; Sharing</div>
   <div class="row" style="gap:6px;">
     <button class="pill" id="btnExport" style="flex:1; text-align:center;">&#11015; Export JSON</button>
@@ -964,10 +965,10 @@ function render() {
   const sStart = (cfg.senRot * Math.PI) / 180, sSweep = ((cfg.senCcw ? -1 : 1) * cfg.senArc * Math.PI) / 180;
   const fmtRate = b => b >= 1048576 ? (b / 1048576).toFixed(1) + " MB/s" : Math.round(b / 1024) + " KB/s";
   const sensors = [
-    { on: cfg.sCpu, val: telem.cpu, col: cfg.colCpu, sym: "\u2699", name: "CPU LOAD", detail: Math.round(telem.cpu * 100) + "%" },
-    { on: cfg.sRam, val: telem.ram, col: cfg.colRam, sym: "\u25A6", name: "RAM USAGE", detail: Math.round(telem.ram * 100) + "%" },
-    { on: cfg.sBat && telem.has_bat, val: telem.bat, col: cfg.colBat, sym: "\u26A1", name: "BATTERY", detail: Math.round(telem.bat * 100) + "%" },
-    { on: cfg.sTemp, val: Math.min(1, telem.temp / 100), col: cfg.colTemp, sym: "\u2668", name: "CPU TEMP", detail: Math.round(telem.temp) + "\u00B0C" },
+    { on: cfg.sCpu, val: telem.cpu, col: (cfg.cWarnGlow !== false && telem.cpu * 100 >= (cfg.rWarnLoad ?? 85)) ? (cfg.colWarn || "#ff3b30") : cfg.colCpu, sym: "\u2699", name: "CPU LOAD", detail: Math.round(telem.cpu * 100) + "%" },
+    { on: cfg.sRam, val: telem.ram, col: (cfg.cWarnGlow !== false && telem.ram * 100 >= (cfg.rWarnLoad ?? 85)) ? (cfg.colWarn || "#ff3b30") : cfg.colRam, sym: "\u25A6", name: "RAM USAGE", detail: Math.round(telem.ram * 100) + "%" },
+    { on: cfg.sBat && telem.has_bat, val: telem.bat, col: (cfg.cWarnGlow !== false && telem.bat * 100 <= (cfg.rWarnBat ?? 20)) ? (cfg.colWarn || "#ff3b30") : cfg.colBat, sym: "\u26A1", name: "BATTERY", detail: Math.round(telem.bat * 100) + "%" },
+    { on: cfg.sTemp, val: Math.min(1, telem.temp / 100), col: (cfg.cWarnGlow !== false && telem.temp >= (cfg.rWarnTemp ?? 80)) ? (cfg.colWarn || "#ff3b30") : cfg.colTemp, sym: "\u2668", name: "CPU TEMP", detail: Math.round(telem.temp) + "\u00B0C" },
     { on: cfg.sNet, val: Math.min(1, telem.net_bytes / 1048576), col: cfg.colNet, sym: "\u21C5", name: "NETWORK I/O", detail: fmtRate(telem.net_bytes) },
     { on: cfg.sDisk, val: Math.min(1, telem.disk_bytes / 2097152), col: cfg.colDisk, sym: "\u26C1", name: "DISK I/O", detail: fmtRate(telem.disk_bytes) }
   ].filter(s => s.on);
@@ -1562,6 +1563,7 @@ syncUI(); requestAnimationFrame(render);
     });
     dr.appendChild(card);
     cards.push(card);
+
   });
 
   const vizSel = Array.from(dr.querySelectorAll("select")).find(s => /Visualizer Style/i.test(s.parentElement?.textContent || ""));
@@ -1748,6 +1750,34 @@ syncUI(); requestAnimationFrame(render);
     rects.push([window.innerWidth - 480, window.innerHeight - 72, window.innerWidth, window.innerHeight]); const drEl = document.getElementById("drawer"); const full = !!((typeof dragMode !== "undefined" && dragMode) || (drEl && getComputedStyle(drEl).display !== "none" && drEl.offsetWidth > 0)); const d = window._dialCircle || { x: window.innerWidth * 0.8, y: window.innerHeight * 0.25, r: 280 };
     window.chrome?.webview?.postMessage(JSON.stringify({ type: "hitZones", full, dial: d, sen: window._senCircle, date: window._dateCircle, rects }));
   }; setInterval(_pushHitZones, 30); document.addEventListener("click", () => { _pushHitZones(); requestAnimationFrame(_pushHitZones); }, true);
+})();
+</script>
+<script>
+(() => {
+  const dEl = document.getElementById("colDisk");
+  const sCard = dEl ? dEl.closest(".set-card") : null;
+  if (sCard && !document.getElementById("cWarnGlow")) {
+    const wBox = document.createElement("div");
+    wBox.style.cssText = "display:flex;flex-direction:column;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);width:100%;";
+    wBox.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;width:100%"><label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="cWarnGlow"> Threshold Warning Glow</label><input type="color" id="colWarn" value="#ff3b30"></div>
+      <div style="display:flex;flex-direction:column;gap:3px;width:100%"><div style="display:flex;justify-content:space-between"><span>CPU / RAM Alert</span><b id="vWarnLoad">85%</b></div><input type="range" id="rWarnLoad" min="50" max="98" step="1" value="85" style="width:100%"></div>
+      <div style="display:flex;flex-direction:column;gap:3px;width:100%"><div style="display:flex;justify-content:space-between"><span>CPU Temp Alert</span><b id="vWarnTemp">80°C</b></div><input type="range" id="rWarnTemp" min="55" max="100" step="1" value="80" style="width:100%"></div>
+      <div style="display:flex;flex-direction:column;gap:3px;width:100%"><div style="display:flex;justify-content:space-between"><span>Battery Low Alert</span><b id="vWarnBat">20%</b></div><input type="range" id="rWarnBat" min="5" max="50" step="1" value="20" style="width:100%"></div>
+    `;
+    sCard.appendChild(wBox);
+    const cg = document.getElementById("cWarnGlow"), cw = document.getElementById("colWarn");
+    cg.checked = cfg.cWarnGlow !== false;
+    if (cfg.colWarn) cw.value = cfg.colWarn;
+    cg.addEventListener("change", () => { cfg.cWarnGlow = cg.checked; saveCfg(); });
+    cw.addEventListener("input", () => { cfg.colWarn = cw.value; saveCfg(); });
+    [["rWarnLoad","vWarnLoad","%"],["rWarnTemp","vWarnTemp","°C"],["rWarnBat","vWarnBat","%"]].forEach(([id,vid,suf]) => {
+      const el = document.getElementById(id), vb = document.getElementById(vid);
+      if (cfg[id] != null) el.value = cfg[id];
+      vb.textContent = el.value + suf;
+      el.addEventListener("input", () => { cfg[id] = parseInt(el.value, 10); vb.textContent = el.value + suf; saveCfg(); });
+    });
+  }
 })();
 </script>
 </body></html>
