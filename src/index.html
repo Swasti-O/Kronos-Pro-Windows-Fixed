@@ -1514,11 +1514,11 @@ syncUI(); requestAnimationFrame(render);
     { cat: "style", title: "Theme Presets", ids: ["sPreset"] },
     { cat: "style", title: "Master Colors & Glow", ids: ["colHr", "colMin", "colSec", "colHero", "rTrkOp", "rGlow"] },
 
-    { cat: "clock", title: "Clock Rings (Mechanics & Dial)", ids: ["cTriple", "c24h", "sDial", "sBezel", "cDialNums", "cRotDial", "cCcw", "cQuartz", "cDrag"] },
+    { cat: "clock", title: "Clock Rings (Mechanics & Dial)", ids: ["cTriple", "c24h", "sDial", "sBezel", "cDialNums", "cRotDial", "cCcw", "cQuartz"] },
     { cat: "clock", title: "Center Hub & Date", ids: ["cShowHero", "sDateFmt", "cShowDay", "cShowAmpm"] },
     { cat: "clock", title: "Built-in Pomodoro & Stopwatch", ids: ["cPomoChime", "cPomoAuto", "pPhase", "pDec", "pInc", "pTog", "pRst", "swTog", "swLap", "swRst"] },
 
-    { cat: "layout", title: "Clock Rings Geometry", ids: ["rClkDia", "rClkSp", "rClkArc", "rRot", "rHero", "rDate"] },
+    { cat: "layout", title: "Clock Rings Geometry", ids: ["cDrag", "rClkDia", "rClkSp", "rClkArc", "rRot", "rHero", "rDate"] },
     { cat: "layout", title: "Sensor Rings Geometry", ids: ["rSenDia", "rSenSp", "rSenArc", "rSenRot", "cSenCcw"] },
     { cat: "layout", title: "Visualizer Ring Geometry", ids: ["rAudioGap", "rAudioSize", "rAudioThick"] },
     { cat: "layout", title: "Shared Ring & Capsule Scale", ids: ["rArcW", "rCapSz", "rFontSz", "cCapRot"] },
@@ -1579,7 +1579,7 @@ syncUI(); requestAnimationFrame(render);
   if (footer) dr.appendChild(footer);
 
   // Instant search bar
-  let curCat = "style";
+  let curCat = "style"; window._kronosCards = cards; window._applyCat = () => applyCat(curCat);
   if (dragBar && !document.getElementById("cfgSearch")) {
     const inp = document.createElement("input");
     inp.id = "cfgSearch"; inp.type = "search"; inp.placeholder = "🔍 Filter settings (e.g. sparkle, sensor, opacity)...";
@@ -1675,8 +1675,8 @@ syncUI(); requestAnimationFrame(render);
     const saveB = () => { try { localStorage.setItem("kronos_brand_v1", JSON.stringify(b)); } catch {} };
 
     const card = document.createElement("div");
-    card.id = "brandCard"; card.className = "sec"; card.dataset.cat = "clock";
-    card.style.cssText = "display:flex;flex-direction:column;gap:9px;padding:12px 13px;";
+    card.id = "brandCard"; card.className = "set-card"; card.dataset.cat = "style";
+    card.style.cssText = "background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:9px 10px;margin-bottom:9px;display:flex;flex-direction:column;gap:9px;";
     card.innerHTML = `
       <div class="sec-title" style="margin-bottom:2px;">BRAND LOGO &amp; TAGLINE</div>
       <label class="row" style="margin:0;align-items:center;justify-content:space-between;">
@@ -1704,7 +1704,7 @@ syncUI(); requestAnimationFrame(render);
       </div>
     `;
     const footer = Array.from(dr.children).find(el => /Kronos Pro v/i.test(el.textContent));
-    if (footer) dr.insertBefore(card, footer); else dr.appendChild(card);
+    if (footer) dr.insertBefore(card, footer); else dr.appendChild(card); if (window._kronosCards) { window._kronosCards.push(card); if (window._applyCat) window._applyCat(); }
 
     const cTag = card.querySelector("#cShowTag"), sLogo = card.querySelector("#sBrandLogo"), tTag = card.querySelector("#tTagline");
     cTag.checked = !!b.showTag; sLogo.value = b.logoType || "none"; tTag.value = b.tagline || "";
