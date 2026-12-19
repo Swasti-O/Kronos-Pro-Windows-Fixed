@@ -1544,7 +1544,7 @@ syncUI(); requestAnimationFrame(render);
     if (cfg.showMediaPill === false && !isLay) { pill.style.opacity = "0"; pill.style.pointerEvents = "none"; } else if (hud) { const op = Math.min(parseFloat(getComputedStyle(hud).opacity), cfg.mediaBarOp ?? 0.9); pill.style.opacity = isLay ? "1" : String(op); pill.style.pointerEvents = (parseFloat(pill.style.opacity) > 0.12) ? "auto" : "none"; }
   }, 150);
 })();
-</script><canvas id="sparkleOverlay" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:12"></canvas>
+</script><canvas id="sparkleOverlay" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:1"></canvas>
 <script>
 (function initEmeraldSparkleFX(){
   const ov = document.getElementById("sparkleOverlay"); if (!ov) return;
@@ -1585,47 +1585,62 @@ syncUI(); requestAnimationFrame(render);
       const nowT = performance.now() * 0.0022;
       const scaleR = (typeof cfg !== "undefined" && cfg.clkDia) ? (cfg.clkDia / 0.30) : 1;
       ctx.save();
+      const pal = mood === "tealconfetti" ? ["#14b8a6", "#5eead4", "#fde68a"] : (mood === "cosmicsilk" ? ["#ff7b00", "#c084fc", "#38bdf8"] : ["#f59e0b", "#fbbf24", "#fef3c7"]);
+      // Soft radial glass aura backing behind the rings
+      const auraR = 320 * scaleR;
+      const aura = ctx.createRadialGradient(hub.x, hub.y, 40 * scaleR, hub.x, hub.y, auraR);
+      aura.addColorStop(0, "rgba(10,14,22,0.52)");
+      aura.addColorStop(0.55, pal[0] + "1c");
+      aura.addColorStop(1, "rgba(10,14,22,0)");
+      ctx.globalAlpha = 0.95; ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(hub.x, hub.y, auraR, 0, Math.PI * 2); ctx.fill();
+
       if (mood === "cosmicsilk") {
-        const ribCols = ["#ff7b00", "#c084fc", "#38bdf8"];
-        for (let w = 0; w < 3; w++) {
+        // Multi-strand luminous silk wave ribbons sweeping around the outer ring perimeter
+        ctx.globalCompositeOperation = "lighter";
+        for (let w = 0; w < 6; w++) {
           ctx.beginPath();
-          for (let i = 0; i <= 140; i++) {
-            const ang = (i / 140) * Math.PI * 2;
-            const wave = Math.sin(ang * 3 + nowT * (w === 1 ? -1.1 : 0.95) + w * 2.1) * (16 + 7 * bass) + Math.cos(ang * 5 - nowT * 0.7 + w) * 8;
-            const rr = (155 + w * 24) * scaleR + wave;
+          for (let i = 0; i <= 180; i++) {
+            const ang = (i / 180) * Math.PI * 2;
+            const env = 0.55 + 0.45 * Math.sin(ang * 2 + w * 0.9);
+            const wave = Math.sin(ang * 3 + nowT * (w % 2 === 0 ? 0.9 : -1.05) + w * 1.1) * (22 + 9 * bass) * env
+                       + Math.cos(ang * 5 - nowT * 0.6 + w * 0.7) * 11;
+            const rr = (195 + (w % 3) * 26) * scaleR + wave;
             const px = hub.x + Math.cos(ang) * rr, py = hub.y + Math.sin(ang) * rr;
             if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
           }
           ctx.closePath();
-          ctx.strokeStyle = ribCols[w]; ctx.shadowColor = ribCols[w]; ctx.shadowBlur = 16;
-          ctx.lineWidth = w === 0 ? 2.6 : 1.8; ctx.globalAlpha = 0.78; ctx.stroke();
+          const c = pal[w % 3];
+          ctx.strokeStyle = c; ctx.shadowColor = c; ctx.shadowBlur = 18;
+          ctx.lineWidth = w < 3 ? 2.4 : 1.1; ctx.globalAlpha = w < 3 ? 0.72 : 0.36; ctx.stroke();
         }
+        ctx.globalCompositeOperation = "source-over";
       }
-      const pal = mood === "tealconfetti" ? ["#14b8a6", "#5eead4", "#fde68a"] : (mood === "cosmicsilk" ? ["#fb923c", "#e879f9", "#38bdf8"] : ["#f59e0b", "#fbbf24", "#fef3c7"]);
+
       for (let i = 0; i < stars.length; i++) {
         const sp = stars[i];
-        sp.a += sp.spd * (0.75 + 0.25 * bass);
-        const tw = 0.3 + 0.7 * Math.pow(0.5 + 0.5 * Math.sin(nowT * 1.3 + sp.ph), 2);
-        const rr = (65 + (i * 43) % 240) * scaleR + Math.sin(nowT * 0.7 + sp.ph) * 5;
+        sp.a += sp.spd * (0.7 + 0.25 * bass);
+        const tw = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(nowT * 1.2 + sp.ph), 2);
+        // Keep bokeh & confetti concentrated along the outer ring halo (175px - 375px)
+        const rr = (175 + (i * 53) % 205) * scaleR + Math.sin(nowT * 0.65 + sp.ph) * 6;
         const sx = hub.x + Math.cos(sp.a) * rr, sy = hub.y + Math.sin(sp.a) * rr;
         const col = pal[i % 3];
-        if (i % 5 === 0 && mood !== "cosmicsilk") {
-          const bRad = (18 + (i % 4) * 6) * (0.85 + 0.2 * tw);
+        if (i % 4 === 0 && mood !== "cosmicsilk") {
+          const bRad = (24 + (i % 5) * 7) * (0.88 + 0.18 * tw);
           const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, bRad);
-          g.addColorStop(0, col + "77"); g.addColorStop(0.55, col + "28"); g.addColorStop(1, col + "00");
-          ctx.globalAlpha = 0.85 * tw; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, bRad, 0, Math.PI * 2); ctx.fill();
+          g.addColorStop(0, col + "66"); g.addColorStop(0.5, col + "22"); g.addColorStop(1, col + "00");
+          ctx.globalAlpha = 0.9 * tw; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, bRad, 0, Math.PI * 2); ctx.fill();
         } else if (i % 3 === 1 && mood !== "cosmicsilk") {
-          const d = (4.2 + (i % 3) * 1.4) * (0.7 + 0.45 * tw);
-          ctx.save(); ctx.translate(sx, sy); ctx.rotate(nowT * 0.7 + sp.ph);
-          ctx.globalAlpha = Math.min(1, tw); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 12;
+          const d = (5.0 + (i % 3) * 1.8) * (0.75 + 0.4 * tw);
+          ctx.save(); ctx.translate(sx, sy); ctx.rotate(nowT * 0.6 + sp.ph);
+          ctx.globalAlpha = Math.min(1, tw * 0.95); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 14;
           ctx.fillRect(-d * 0.5, -d * 0.5, d, d); ctx.restore();
         } else {
-          const rad = (mood === "cosmicsilk" ? 2.4 : 3.2) * (0.65 + 0.7 * tw);
-          ctx.globalAlpha = Math.min(1, tw); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 14;
+          const rad = (mood === "cosmicsilk" ? 2.5 : 3.4) * (0.7 + 0.6 * tw);
+          ctx.globalAlpha = Math.min(1, tw); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 16;
           ctx.beginPath();
-          ctx.moveTo(sx, sy - rad * 2); ctx.quadraticCurveTo(sx, sy, sx + rad * 2, sy);
-          ctx.quadraticCurveTo(sx, sy, sx, sy + rad * 2); ctx.quadraticCurveTo(sx, sy, sx - rad * 2, sy);
-          ctx.quadraticCurveTo(sx, sy, sx, sy - rad * 2); ctx.fill();
+          ctx.moveTo(sx, sy - rad * 2.1); ctx.quadraticCurveTo(sx, sy, sx + rad * 2.1, sy);
+          ctx.quadraticCurveTo(sx, sy, sx, sy + rad * 2.1); ctx.quadraticCurveTo(sx, sy, sx - rad * 2.1, sy);
+          ctx.quadraticCurveTo(sx, sy, sx, sy - rad * 2.1); ctx.fill();
         }
       }
       ctx.restore();
