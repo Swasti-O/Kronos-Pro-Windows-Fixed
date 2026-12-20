@@ -33,6 +33,51 @@
   #drawer::-webkit-scrollbar-thumb { background: rgba(148,163,184,.45); border-radius: 6px; }
   #drawer::-webkit-scrollbar-thumb:hover { background: rgba(56,189,248,.75); }
 </style>
+<style>
+  #drawer, #mediaPill, #topBar, .hud-pill {
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
+  }
+</style>
+<script>
+(function(){
+  window._lastWakeTs = performance.now();
+  const wake = () => { window._lastWakeTs = performance.now(); };
+  ["pointermove","pointerdown","wheel","keydown"].forEach(ev => window.addEventListener(ev, wake, { passive: true }));
+  window._isKronosIdle = () => {
+    if (typeof dragMode !== "undefined" && dragMode) return false;
+    const dr = document.getElementById("drawer");
+    if (dr && dr.classList.contains("open")) return false;
+    if ((performance.now() - (window._lastWakeTs || 0)) < 1800) return false;
+    const lvl = (typeof audL !== "undefined" ? audL : 0) + (typeof audR !== "undefined" ? audR : 0);
+    if (lvl > 0.008) return false;
+    if (typeof cfg !== "undefined" && (cfg.smoothSec || cfg.trackStyle === 19 || cfg.trackStyle === 24)) return false;
+    return true;
+  };
+  window._faceCache = new Map();
+  window._drawCachedDialPlate = function(ctx, cx, cy, r, key, paintFn) {
+    if (r < 12) { paintFn(ctx, cx, cy, r); return; }
+    let ent = window._faceCache.get(key);
+    if (!ent) {
+      const pad = Math.ceil(r + 24), sz = pad * 2;
+      const oc = document.createElement("canvas");
+      oc.width = sz; oc.height = sz;
+      paintFn(oc.getContext("2d"), pad, pad, r);
+      if (window._faceCache.size > 24) window._faceCache.clear();
+      ent = { oc, pad };
+      window._faceCache.set(key, ent);
+    }
+    ctx.drawImage(ent.oc, cx - ent.pad, cy - ent.pad);
+  };
+  window.addEventListener("resize", () => window._faceCache.clear(), { passive: true });
+  window._setFastText = function(el, txt) {
+    if (!el) return;
+    const s = String(txt);
+    if (el._lastTxt !== s) { el._lastTxt = s; el.textContent = s; }
+  };
+})();
+</script>
 </head>
 <body>
 <canvas id="canvas"></canvas>

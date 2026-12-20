@@ -98,7 +98,7 @@ public class KronosFastTelem {
 $null = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
 $script:asTaskMethod = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]
 function Await-WinRT($op, $type) { $t = $script:asTaskMethod.MakeGenericMethod($type).Invoke($null, @($op)); $t.Wait(400) | Out-Null; return $t.Result }
-$script:mediaMgr = $null; try { $script:mediaMgr = Await-WinRT ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]) } catch {}
+$script:mediaDirty = $true; $script:mediaMgr = $null; try { $script:mediaMgr = Await-WinRT ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]); if ($script:mediaMgr) { $script:mediaMgr.add_CurrentSessionChanged({ $script:mediaDirty = $true }) | Out-Null } } catch {}
 function Get-NowPlayingJson {
     try {
         if (-not $script:mediaMgr) { return '{"playing":false}' }
@@ -112,7 +112,7 @@ function Get-NowPlayingJson {
 $localLib = Join-Path $PSScriptRoot "lib"
 if (Test-Path $localLib) {
     $env:PATH = "$localLib;$env:PATH"
-    Get-ChildItem $PSScriptRoot -Recurse | Unblock-File -ErrorAction SilentlyContinue
+    if (Get-Item (Join-Path $localLib "Microsoft.Web.WebView2.Core.dll") -Stream Zone.Identifier -ErrorAction SilentlyContinue) { Get-ChildItem $PSScriptRoot -Recurse | Unblock-File -ErrorAction SilentlyContinue }
     Add-Type -Path (Join-Path $localLib "Microsoft.Web.WebView2.Core.dll")
     Add-Type -Path (Join-Path $localLib "Microsoft.Web.WebView2.Wpf.dll")
 } else {
@@ -274,7 +274,7 @@ $wv.add_CoreWebView2InitializationCompleted({
                     if ($audTimer.Interval.TotalMilliseconds -gt 25) { $audTimer.Interval = [TimeSpan]::FromMilliseconds(25) }
                     $wv.CoreWebView2.PostWebMessageAsString($val)
                     if (-not $script:mTick) { $script:mTick = 0; $script:lastMedia = "" }
-                    if (($script:mTick++ % 60) -eq 0) {
+                    if ($script:mediaDirty -or ($script:mTick++ % 160) -eq 0) { $script:mediaDirty = $false;
                         $mj = Get-NowPlayingJson
                         if ($mj -ne $script:lastMedia) { $script:lastMedia = $mj; $wv.CoreWebView2.PostWebMessageAsString("MEDIA:" + $mj) }
                     }
@@ -322,7 +322,7 @@ $wv.add_CoreWebView2InitializationCompleted({
         if ($raw -and $raw.Contains('"checkUpdate"')) {
             try {
                 $vFile = Join-Path $PSScriptRoot "version.txt"
-                $localVer = if (Test-Path $vFile) { ([System.IO.File]::ReadAllText($vFile)).Trim() } else { "2.4.0" }
+                $localVer = if (Test-Path $vFile) { ([System.IO.File]::ReadAllText($vFile)).Trim() } else { "2.5.0" }
                 $u = "https://github." + "com/Swasti-O/Kronos-Pro-Windows-Fixed/raw/main/src/version.txt?t=" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
                 $remoteVer = (curl.exe -sL --ssl-no-revoke --max-time 12 $u | Out-String).Trim()
                 if (-not $remoteVer -or $remoteVer -notmatch '^\d+\.\d+') { throw "Could not reach GitHub" }
@@ -330,7 +330,7 @@ $wv.add_CoreWebView2InitializationCompleted({
                 $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onUpdateCheck && window._onUpdateCheck('$localVer','$remoteVer',$($hasUpd.ToString().ToLower()))")
             } catch {
                 $err = ($_.Exception.Message -replace "['\r\n]", "")
-                $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onUpdateCheck && window._onUpdateCheck('2.4.0','err:$err',false)")
+                $null = $wv.CoreWebView2.ExecuteScriptAsync("window._onUpdateCheck && window._onUpdateCheck('2.5.0','err:$err',false)")
             }
             return
         }
