@@ -2296,4 +2296,26 @@ syncUI(); requestAnimationFrame(render);
 })();
 </script>
 
+<script>
+(function keepAboveTaskbar(){
+  const adjust = () => {
+    const tb = Math.max(0, (window.screen && window.screen.height && window.screen.availHeight) ? (window.screen.height - window.screen.availHeight) : 0);
+    // If window covers full screen height (including taskbar), offset bottom UI by exact taskbar height; otherwise keep standard 14px
+    const coversTb = (window.innerHeight >= (window.screen?.availHeight || 0) + Math.min(24, tb * 0.5)) && tb > 0;
+    const pad = coversTb ? tb : 0;
+    const hud = document.getElementById("hud");
+    const dr = document.getElementById("drawer");
+    const mp = document.getElementById("mediaPill");
+    if (hud) hud.style.bottom = (14 + pad) + "px";
+    if (dr && !cfg?.drawerPos) {
+      dr.style.bottom = (54 + pad) + "px";
+      dr.style.setProperty("max-height", `calc(100vh - ${76 + pad}px)`, "important");
+    }
+    if (mp && !cfg?.mediaBarPos) mp.style.bottom = (66 + pad) + "px";
+  };
+  adjust();
+  window.addEventListener("resize", adjust);
+  setInterval(adjust, 1000);
+})();
+</script>
 </body></html>
