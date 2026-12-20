@@ -1232,7 +1232,13 @@ if (cfg.audioViz !== false && _hasAudio) {
         const a = (i / segs) * Math.PI * 2 - Math.PI / 2, sym = Math.abs(((i % 90) / 90) * 2 - 1);
         const bVal = Math.min(1.4, window._bands[Math.min(11, Math.floor(sym * 12))] * sens);
         const spike = Math.pow(bVal, 1.35) * (0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(i * 0.42 + nowMs * 0.0055), 2)) * (0.6 + 0.4 * Math.cos(i * 0.95 - nowMs * 0.004));
-        const r = vizR + (2 + spike * 68) * vSize, col = ((typeof cfg !== "undefined" && ((cfg.colHero || "").toLowerCase() === "#10b981"))) ? ((t) => { const w = 0.5 + 0.5 * Math.sin(t * Math.PI * 2); const r = Math.round(16 + (253 - 16) * w), g = Math.round(185 + (230 - 185) * w), b = Math.round(129 + (138 - 129) * Math.pow(w, 1.4)); return `rgb(${r},${g},${b})`; })(i / segs) : (vTheme === "match" ? `hsl(${Math.round((i / segs) * 360)}, 96%, 60%)` : pal[i % 3]);
+        const _lerpHex = (c1, c2, t) => {
+          const p = c => { const s = (c || "#38bdf8").replace("#", ""); const n = parseInt(s.length === 3 ? s.split("").map(x=>x+x).join("") : s, 16) || 0x38bdf8; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+          const [r1, g1, b1] = p(c1), [r2, g2, b2] = p(c2);
+          return `rgb(${Math.round(r1 + (r2 - r1) * t)},${Math.round(g1 + (g2 - g1) * t)},${Math.round(b1 + (b2 - b1) * t)})`;
+        };
+        const _u = ((i / segs) * 3) % 3, _idx = Math.floor(_u), _frac = 0.5 - 0.5 * Math.cos((_u - _idx) * Math.PI);
+        const r = vizR + (2 + spike * 68) * vSize, col = _lerpHex(pal[_idx % 3], pal[(_idx + 1) % 3], _frac);
         pts.push({ a, r, spike, col, x: kx + Math.cos(a) * r, y: ky + Math.sin(a) * r });
       }
       for (let i = 0; i < segs; i++) {
