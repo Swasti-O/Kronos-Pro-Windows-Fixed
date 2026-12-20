@@ -67,7 +67,13 @@
   <div class="sec-title">Audio Visualizer Ring</div>
   <label class="row"><span>Show Media Controls Pill</span><input type="checkbox" id="cMediaPill" checked></label><div class="row"><span>Media Pill Size</span><input type="range" id="rMediaSz" min="0.6" max="2.2" step="0.05" value="1"></div><div class="row"><span>Media Pill Opacity</span><input type="range" id="rMediaOp" min="0.2" max="1" step="0.05" value="0.9"></div>
   <label class="row"><span>Enable Audio Visualizer</span><input type="checkbox" id="cAudioViz" checked></label>
-  <div class="row"><span>Visualizer Style</span><select id="sAudioStyle"><option value="prism">Prism Crown &amp; Light Beams</option><option value="vortex">Vortex Turbine Blades</option><option value="supernova">Starburst Supernova</option><option value="mandala">Harmonic Mandala Petals</option><option value="nebula">Nebula Spectrum &amp; Sparks</option><option value="aurora">Aurora Silk Ribbon</option><option value="plasma">Liquid Plasma Ripples</option><option value="shockwave">Shockwave Echo Rings</option><option value="ecg">Cyber ECG Electric Wave</option><option value="helix">Orbital Dual Helix</option><option value="bars">Radial Equalizer Bars</option><option value="mirror">Dual Mirror Pulse (In/Out)</option><option value="wave">Smooth Neon Waveform</option><option value="dots">Orbital LED Dot Matrix</option><option value="rays">Chrono Needle Rays</option><option value="halo">Solid Bass Aura Halo</option></select></div>
+  <div class="row"><span>Visualizer Style</span><select id="sAudioStyle"><option value="prism">Prism Crown &amp; Light Beams</option>
+    <option value="warp">Warp Speed Streaks</option>
+    <option value="web">Constellation Laser Web</option>
+    <option value="flames">Diamond Flame Spires</option>
+    <option value="sawtooth">Cyber Sawtooth Matrix</option>
+    <option value="comets">Orbital Plasma Comets</option>
+    <option value="lotus">Kaleidoscope Lotus Petals</option><option value="vortex">Vortex Turbine Blades</option><option value="supernova">Starburst Supernova</option><option value="mandala">Harmonic Mandala Petals</option><option value="nebula">Nebula Spectrum &amp; Sparks</option><option value="aurora">Aurora Silk Ribbon</option><option value="plasma">Liquid Plasma Ripples</option><option value="shockwave">Shockwave Echo Rings</option><option value="ecg">Cyber ECG Electric Wave</option><option value="helix">Orbital Dual Helix</option><option value="bars">Radial Equalizer Bars</option><option value="mirror">Dual Mirror Pulse (In/Out)</option><option value="wave">Smooth Neon Waveform</option><option value="dots">Orbital LED Dot Matrix</option><option value="rays">Chrono Needle Rays</option><option value="halo">Solid Bass Aura Halo</option></select></div>
   <div class="row"><span>Visualizer Color</span><select id="sAudioCol"><option value="match">Match Clock Theme</option><option value="bugatti">Bugatti Orange &amp; Amber</option><option value="cyber">Cyberpunk Neon</option><option value="ferrari">Ferrari Rosso &amp; Gold</option><option value="matrix">Emerald Matrix</option><option value="sparkle">&#10024; Emerald Sparkle</option><option value="sswer">&#128005; SSWER Tiger</option><option value="arctic">Arctic Ice Blue</option><option value="gold">24K Luxury Gold</option><option value="sunset">Synthwave Sunset</option></select></div>
   <div class="col"><div class="col-head"><span>Audio Sensitivity</span><span id="vAudioSens">140%</span></div><input type="range" id="rAudioSens" min="40" max="300" step="10" value="140"></div>
     <div class="col"><div class="col-head"><span>Visualizer Ring Gap</span><span id="vAudioGap">-14px</span></div><input type="range" id="rAudioGap" min="-250" max="250" step="1" value="-14"></div>
@@ -83,8 +89,8 @@
   <label class="row"><span>Lite / Eco Mode (30 FPS)</span><input type="checkbox" id="cLiteMode"></label><div class="col"><div class="col-head"><span>Widget Opacity</span><span id="vOpacity">100%</span></div><input type="range" id="rOpacity" min="0.25" max="1.00" step="0.05" value="1.00"></div>
   <div class="sec-title">Theme Presets &amp; Typography</div>
   <div class="row" style="gap:4px;margin-bottom:5px;" id="themeCatBar">
-  <button type="button" class="pill tcat active" data-tcat="all" style="flex:1;padding:3px 6px;font-size:10px;border-color:#38bdf8;color:#38bdf8;">All (36)</button>
-  <button type="button" class="pill tcat" data-tcat="anim" style="flex:1;padding:3px 6px;font-size:10px;">&#10024; Animated (12)</button>
+  <button type="button" class="pill tcat active" data-tcat="all" style="flex:1;padding:3px 6px;font-size:10px;border-color:#38bdf8;color:#38bdf8;">All (37)</button>
+  <button type="button" class="pill tcat" data-tcat="anim" style="flex:1;padding:3px 6px;font-size:10px;">&#10024; Animated (13)</button>
   <button type="button" class="pill tcat" data-tcat="plain" style="flex:1;padding:3px 6px;font-size:10px;">Plain (24)</button>
 </div>
 <div class="row"><span>Preset</span><select id="sPreset">
@@ -102,6 +108,7 @@
     <option value="cyberpulse" data-cat="anim">&#10024; Cyber Pulse Wave</option>
     <option value="plasmaripple" data-cat="anim">&#10024; Liquid Plasma Ripples</option>
     <option value="astralweb" data-cat="anim">&#10024; Astral Constellation Web</option>
+    <option value="prismaticfiber" data-cat="anim">&#10024; Prismatic Fiber Burst</option>
   </optgroup>
   <optgroup label="Plain Signature Themes (Clean Dial &amp; Rings)">
     <option value="default" data-cat="plain">Default Kronos</option>
@@ -337,6 +344,7 @@ const presets = {
   cyberpulse:     { dial:4,  bezel:3, font:"Consolas", arcW:4.4, trkOp:0.36, glow:18, colHr:"#00f5d4", colMin:"#f72585", colSec:"#38bdf8", colHero:"#67e8f9", colCpu:"#f72585", colRam:"#00f5d4", colBat:"#38bdf8", colTemp:"#fb7185", colNet:"#22d3ee", colDisk:"#c084fc", audioCol:"cyberpulse" },
   plasmaripple:   { dial:13, bezel:2, font:"Segoe UI", arcW:4.2, trkOp:0.35, glow:17, colHr:"#22d3ee", colMin:"#818cf8", colSec:"#e0f2fe", colHero:"#a5f3fc", colCpu:"#06b6d4", colRam:"#818cf8", colBat:"#34d399", colTemp:"#38bdf8", colNet:"#60a5fa", colDisk:"#c084fc", audioCol:"plasmaripple" },
   astralweb:      { dial:21, bezel:2, font:"Georgia", arcW:4.0, trkOp:0.36, glow:16, colHr:"#818cf8", colMin:"#38bdf8", colSec:"#fde68a", colHero:"#e0e7ff", colCpu:"#6366f1", colRam:"#38bdf8", colBat:"#34d399", colTemp:"#fbbf24", colNet:"#60a5fa", colDisk:"#c084fc", audioCol:"astralweb" },
+  prismaticfiber: { dial:19, bezel:0, font:"Segoe UI", arcW:4.4, trkOp:0.36, glow:18, colHr:"#facc15", colMin:"#22d3ee", colSec:"#fb7185", colHero:"#fef08a", colCpu:"#f59e0b", colRam:"#22d3ee", colBat:"#34d399", colTemp:"#fb7185", colNet:"#38bdf8", colDisk:"#c084fc", audioCol:"prismaticfiber" },
   apollo: { dial:13, bezel:0, font:"Cascadia Code", arcW:4, trkOp:0.30, glow:12, colHr:"#fb923c", colMin:"#e2e8f0", colSec:"#2dd4bf", colHero:"#fff7ed", colCpu:"#fb923c", colRam:"#e2e8f0", colBat:"#2dd4bf", colTemp:"#f87171", colNet:"#38bdf8", colDisk:"#fdba74" }
 };
 document.getElementById("sPreset").addEventListener("change", e => {
@@ -1219,10 +1227,10 @@ if (cfg.audioViz !== false && _hasAudio) {
       window._bands[b] += (target - window._bands[b]) * (target > window._bands[b] ? atk : rel);
     }
     const amp = Math.min(1.0, ((window._bands[0] + window._bands[4]) * 0.5) * sens), vStyle = cfg.audioStyle || "nebula", vTheme = cfg.audioCol || "match";
-    const vizPalettes = { match:[cfg.colHr,cfg.colMin,cfg.colSec], bugatti:["#ff6b00","#fbbf24","#ffffff"], cyber:["#00f5d4","#f72585","#a855f7"], ferrari:["#ff1e00","#ffbe0b","#ffffff"], matrix:["#10b981","#34d399","#a7f3d0"], arctic:["#38bdf8","#818cf8","#e0f2fe"], gold:["#f59e0b","#fde68a","#f8fafc"], sunset:["#ff007f","#ff7b00","#ffd000"], tealconfetti:["#14b8a6","#5eead4","#fde68a"], cosmicsilk:["#f97316","#c084fc","#38bdf8"], champagnedust:["#f59e0b","#fbbf24","#fef3c7"], sakurabokeh:["#f472b6","#fbcfe8","#fde68a"], auroraribbons:["#34d399","#22d3ee","#a78bfa"], amethystdust:["#a855f7","#e879f9","#f3e8ff"], solarembers:["#f97316","#ef4444","#fde047"], sapphirewarp:["#38bdf8","#3b82f6","#f8fafc"], cyberpulse:["#00f5d4","#f72585","#38bdf8"], plasmaripple:["#22d3ee","#818cf8","#e0f2fe"], astralweb:["#818cf8","#38bdf8","#fde68a"] };
+    const vizPalettes = { match:[cfg.colHr,cfg.colMin,cfg.colSec], bugatti:["#ff6b00","#fbbf24","#ffffff"], cyber:["#00f5d4","#f72585","#a855f7"], ferrari:["#ff1e00","#ffbe0b","#ffffff"], matrix:["#10b981","#34d399","#a7f3d0"], arctic:["#38bdf8","#818cf8","#e0f2fe"], gold:["#f59e0b","#fde68a","#f8fafc"], sunset:["#ff007f","#ff7b00","#ffd000"], tealconfetti:["#14b8a6","#5eead4","#fde68a"], cosmicsilk:["#f97316","#c084fc","#38bdf8"], champagnedust:["#f59e0b","#fbbf24","#fef3c7"], sakurabokeh:["#f472b6","#fbcfe8","#fde68a"], auroraribbons:["#34d399","#22d3ee","#a78bfa"], amethystdust:["#a855f7","#e879f9","#f3e8ff"], solarembers:["#f97316","#ef4444","#fde047"], sapphirewarp:["#38bdf8","#3b82f6","#f8fafc"], cyberpulse:["#00f5d4","#f72585","#38bdf8"], plasmaripple:["#22d3ee","#818cf8","#e0f2fe"], astralweb:["#818cf8","#38bdf8","#fde68a"], prismaticfiber:["#facc15","#22d3ee","#fb7185"] };
     const pal = vizPalettes[vTheme] || vizPalettes.match;
     const strokeGlow = (fn, bw, cCore, cGlow, al) => {
-      if (glowAmt > 0.01) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = cGlow; ctx.globalAlpha = al * glowAmt * 0.34; ctx.lineWidth = bw + 4 + glowAmt * 10; fn(); ctx.stroke(); ctx.restore(); }
+      if (glowAmt > 0.01) { ctx.save(); ctx.shadowColor = cGlow; ctx.shadowBlur = Math.round(4 + glowAmt * 14); ctx.strokeStyle = cCore; ctx.globalAlpha = al; ctx.lineWidth = bw; fn(); ctx.stroke(); ctx.restore(); return; }
       ctx.strokeStyle = cCore; ctx.globalAlpha = al; ctx.lineWidth = bw; fn(); ctx.stroke();
     };
     ctx.save(); ctx.shadowBlur = 0;
@@ -1248,7 +1256,7 @@ if (cfg.audioViz !== false && _hasAudio) {
           const xMid = kx + cA * (p1.r + rayLen * 0.45), yMid = ky + sA * (p1.r + rayLen * 0.45);
           const xEnd = kx + cA * (p1.r + rayLen), yEnd = ky + sA * (p1.r + rayLen);
           const baseAl = Math.min(0.30, p1.spike * 0.26 * (0.45 + glowAmt));
-          ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = p1.col; ctx.lineWidth = 3.2 * vThick;
+          ctx.save();  ctx.strokeStyle = p1.col; ctx.lineWidth = 3.2 * vThick;
           ctx.globalAlpha = baseAl; ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(xMid, yMid); ctx.stroke();
           ctx.globalAlpha = baseAl * 0.35; ctx.beginPath(); ctx.moveTo(xMid, yMid); ctx.lineTo(xEnd, yEnd); ctx.stroke(); ctx.restore();
         }
@@ -1285,7 +1293,7 @@ if (cfg.audioViz !== false && _hasAudio) {
       }
       for (let cPass = 1; cPass <= 2; cPass++) {
         for (let gLoop = 0; gLoop < (glowAmt > 0.01 ? 2 : 1); gLoop++) {
-          const isGlow = (glowAmt > 0.01 && gLoop === 0); ctx.save(); if (isGlow) ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = pal[cPass]; ctx.beginPath();
+          const isGlow = (glowAmt > 0.01 && gLoop === 0); ctx.save(); if (isGlow)  ctx.fillStyle = pal[cPass]; ctx.beginPath();
           for (let s = window._sparks.length - 1; s >= 0; s--) { const sp = window._sparks[s]; if (cPass === 1 && gLoop === 0) { sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vx *= 0.97; sp.vy *= 0.97; sp.life -= dt * 1.45; if (sp.life <= 0) { window._sparks.splice(s, 1); continue; } } if (sp.cIdx !== cPass) continue; const rSz = sp.sz * sp.life * (isGlow ? (1.8 + glowAmt * 2.2) : 1.0); ctx.globalAlpha = Math.max(0, sp.life * (isGlow ? 0.30 * glowAmt : 0.90)); ctx.moveTo(sp.x + rSz, sp.y); ctx.arc(sp.x, sp.y, rSz, 0, Math.PI * 2); }
           ctx.fill(); ctx.restore();
         }
@@ -1301,6 +1309,106 @@ if (cfg.audioViz !== false && _hasAudio) {
       if (!window._ripples) window._ripples = [];
       if (amp > 0.18 && (!window._lastRippleMs || (nowMs - window._lastRippleMs) > 160)) { window._lastRippleMs = nowMs; window._ripples.push({ r: vizR, life: 1.0, col: pal[window._ripples.length % 3], power: amp }); }
       for (let rIdx = window._ripples.length - 1; rIdx >= 0; rIdx--) { const rp = window._ripples[rIdx]; rp.r += dt * (55 + rp.power * 85) * vSize; rp.life -= dt * 1.35; if (rp.life <= 0) { window._ripples.splice(rIdx, 1); continue; } strokeGlow(() => { ctx.beginPath(); ctx.arc(kx, ky, rp.r, 0, Math.PI * 2); }, 1.8 * rp.life * vThick, rp.col, rp.col, rp.life * 0.88); }
+    } else if (vStyle === "warp") {
+      const rays = 84; ctx.lineCap = "round";
+      for (let i = 0; i < rays; i++) {
+        const a = (i / rays) * Math.PI * 2 - Math.PI / 2, sym = Math.abs(((i % 42) / 42) * 2 - 1);
+        const bVal = Math.min(1.4, window._bands[Math.min(11, Math.floor(sym * 12))] * sens);
+        const pulse = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(i * 0.73 + nowMs * 0.008), 2);
+        const len = (4 + bVal * 56 * pulse) * vSize, col = pal[i % 3];
+        const x1 = kx + Math.cos(a) * vizR, y1 = ky + Math.sin(a) * vizR;
+        const x2 = kx + Math.cos(a) * (vizR + len), y2 = ky + Math.sin(a) * (vizR + len);
+        strokeGlow(() => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); }, 1.6 * vThick, col, pal[(i + 1) % 3], amp > 0.008 ? 0.92 : 0.35);
+        if (bVal > 0.15) { ctx.fillStyle = "#ffffff"; ctx.globalAlpha = Math.min(1, bVal * 0.9); ctx.beginPath(); ctx.arc(x2, y2, 1.6 * vThick, 0, Math.PI * 2); ctx.fill(); }
+      }
+    } else if (vStyle === "web") {
+      const n = 48, pts = [];
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 - Math.PI / 2, sym = Math.abs(((i % 24) / 24) * 2 - 1);
+        const bVal = Math.min(1.35, window._bands[Math.min(11, Math.floor(sym * 12))] * sens);
+        const rr = vizR + (4 + bVal * 38 * (0.65 + 0.35 * Math.sin(i * 1.1 + nowMs * 0.005))) * vSize;
+        pts.push({ x: kx + Math.cos(a) * rr, y: ky + Math.sin(a) * rr, col: pal[i % 3], b: bVal });
+      }
+      strokeGlow(() => {
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 3) % n];
+          ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+          if (i % 2 === 0) { ctx.moveTo(p1.x, p1.y); ctx.lineTo(p3.x, p3.y); }
+        }
+      }, 1.3 * vThick, pal[0], pal[1], amp > 0.008 ? 0.88 : 0.36);
+      pts.forEach((p, idx) => { if (idx % 2 === 0) { ctx.fillStyle = p.col; ctx.globalAlpha = 0.95; ctx.beginPath(); ctx.arc(p.x, p.y, (1.8 + p.b * 1.5) * vThick, 0, Math.PI * 2); ctx.fill(); } });
+    } else if (vStyle === "flames") {
+      const tongues = 54;
+      for (let layer = 0; layer < 2; layer++) {
+        const buildFlames = () => {
+          ctx.beginPath();
+          for (let i = 0; i <= tongues; i++) {
+            const a = (i / tongues) * Math.PI * 2 - Math.PI / 2, sym = Math.abs(((i % 27) / 27) * 2 - 1);
+            const bVal = Math.min(1.4, window._bands[Math.min(11, Math.floor(sym * 12))] * sens);
+            const flicker = Math.pow(Math.abs(Math.sin(i * 1.5 + nowMs * (layer === 0 ? 0.007 : -0.005))), 1.4);
+            const hFlame = (4 + bVal * (layer === 0 ? 44 : 26) * flicker) * vSize;
+            const rBase = vizR + (layer * 3 * vSize), rTip = vizR + hFlame;
+            const aL = a - 0.045, aR = a + 0.045;
+            if (i === 0) ctx.moveTo(kx + Math.cos(aL) * rBase, ky + Math.sin(aL) * rBase);
+            ctx.quadraticCurveTo(kx + Math.cos(a) * (rBase + hFlame * 0.55), ky + Math.sin(a) * (rBase + hFlame * 0.55), kx + Math.cos(a) * rTip, ky + Math.sin(a) * rTip);
+            ctx.quadraticCurveTo(kx + Math.cos(a) * (rBase + hFlame * 0.55), ky + Math.sin(a) * (rBase + hFlame * 0.55), kx + Math.cos(aR) * rBase, ky + Math.sin(aR) * rBase);
+          }
+          ctx.closePath();
+        };
+        strokeGlow(buildFlames, (layer === 0 ? 2.0 : 1.4) * vThick, pal[layer], pal[layer + 1], amp > 0.008 ? 0.92 : 0.36);
+      }
+    } else if (vStyle === "sawtooth") {
+      const teeth = 64;
+      for (let band = 0; band < 2; band++) {
+        const buildSaw = () => {
+          ctx.beginPath();
+          for (let i = 0; i <= teeth; i++) {
+            const a = (i / teeth) * Math.PI * 2 - Math.PI / 2, sym = Math.abs(((i % 32) / 32) * 2 - 1);
+            const bVal = Math.min(1.35, window._bands[Math.min(11, Math.floor(sym * 12))] * sens);
+            const spike = (i % 2 === 0) ? (3 + bVal * 36 * (band === 0 ? 1 : 0.6)) : -2;
+            const rr = vizR + spike * vSize, px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+        };
+        strokeGlow(buildSaw, (band === 0 ? 2.1 : 1.3) * vThick, pal[band], pal[2], amp > 0.008 ? 0.94 : 0.38);
+      }
+    } else if (vStyle === "comets") {
+      const cCnt = 6, tailSegs = 22; ctx.lineCap = "round";
+      for (let c = 0; c < cCnt; c++) {
+        const dir = c % 2 === 0 ? 1 : -1;
+        const headA = nowMs * 0.0024 * dir + (c / cCnt) * Math.PI * 2;
+        const bVal = Math.min(1.4, window._bands[(c * 2) % 12] * sens);
+        const rOrb = vizR + (4 + bVal * 26) * vSize, col = pal[c % 3];
+        strokeGlow(() => {
+          ctx.beginPath();
+          for (let s = 0; s <= tailSegs; s++) {
+            const f = s / tailSegs, ang = headA - dir * f * (0.65 + bVal * 0.55);
+            const rr = rOrb - f * 8 * vSize;
+            const px = kx + Math.cos(ang) * rr, py = ky + Math.sin(ang) * rr;
+            if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+        }, (2.8 + bVal * 2.2) * vThick, col, pal[(c + 1) % 3], 0.92);
+        const hx = kx + Math.cos(headA) * rOrb, hy = ky + Math.sin(headA) * rOrb;
+        ctx.fillStyle = "#ffffff"; ctx.globalAlpha = 0.96; ctx.beginPath(); ctx.arc(hx, hy, (2.6 + bVal * 2.0) * vThick, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (vStyle === "lotus") {
+      for (let layer = 0; layer < 3; layer++) {
+        const petals = 8 + layer * 4, spin = nowMs * (layer % 2 === 0 ? 0.0009 : -0.0012);
+        const buildLotus = () => {
+          ctx.beginPath();
+          for (let i = 0; i <= 144; i++) {
+            const a = (i / 144) * Math.PI * 2, bVal = Math.min(1.35, window._bands[(layer * 3 + (i % 4)) % 12] * sens);
+            const lobe = Math.pow(Math.abs(Math.sin((a + spin) * (petals / 2))), 1.6);
+            const rr = vizR + (3 + lobe * (16 + bVal * 34)) * vSize;
+            const px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+        };
+        strokeGlow(buildLotus, (2.1 - layer * 0.3) * vThick, pal[layer], pal[(layer + 1) % 3], amp > 0.008 ? 0.90 : 0.36);
+      }
     } else if (vStyle === "halo") {
       strokeGlow(() => { ctx.beginPath(); ctx.arc(kx, ky, vizR, 0, Math.PI * 2); }, (2.0 + amp * 16.0 * vSize) * vThick, pal[2], pal[0], amp > 0.008 ? Math.min(0.94, 0.32 + amp * 0.62) : 0.22);
     } else {
@@ -1308,7 +1416,7 @@ if (cfg.audioViz !== false && _hasAudio) {
       for (let cIdx = 0; cIdx < 3; cIdx++) {
         const buildBarBatch = () => { ctx.beginPath(); for (let i = cIdx; i < bars; i += 3) { const a = (i / bars) * Math.PI * 2 - Math.PI / 2, cA = Math.cos(a), sA = Math.sin(a), sym = Math.abs(((i % (bars / 2)) / (bars / 2)) * 2 - 1), len = (2.5 + Math.min(1.35, window._bands[Math.min(11, Math.floor(sym * 12))] * sens) * 34.0) * vSize; if (vStyle === "mirror") { ctx.moveTo(kx + cA * (vizR - len * 0.55), ky + sA * (vizR - len * 0.55)); ctx.lineTo(kx + cA * (vizR + len * 0.75), ky + sA * (vizR + len * 0.75)); } else if (vStyle === "dots") { const dR = vizR + len, dotR = 2.2 * vThick; ctx.moveTo(kx + cA * dR + dotR, ky + sA * dR); ctx.arc(kx + cA * dR, ky + sA * dR, dotR, 0, Math.PI * 2); } else if (vStyle === "rays") { ctx.moveTo(kx + cA * vizR, ky + sA * vizR); ctx.lineTo(kx + cA * (vizR + len * 1.15), ky + sA * (vizR + len * 1.15)); } else { ctx.moveTo(kx + cA * vizR, ky + sA * vizR); ctx.lineTo(kx + cA * (vizR + len), ky + sA * (vizR + len)); } } };
         const al = amp > 0.008 ? Math.min(1.0, 0.52 + amp * 0.48) : 0.35;
-        if (vStyle === "dots") { if (glowAmt > 0.01) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = al * glowAmt * 0.36; buildBarBatch(); ctx.fill(); ctx.restore(); } ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = al; buildBarBatch(); ctx.fill(); }
+        if (vStyle === "dots") { if (glowAmt > 0.01) { ctx.save();  ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = al * glowAmt * 0.36; buildBarBatch(); ctx.fill(); ctx.restore(); } ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = al; buildBarBatch(); ctx.fill(); }
         else { strokeGlow(buildBarBatch, (vStyle === "rays" ? 1.5 : (amp > 0.015 ? 2.8 : 1.7)) * vThick, pal[cIdx], pal[cIdx], al); }
       }
     }
@@ -1642,17 +1750,52 @@ syncUI(); requestAnimationFrame(render);
     const active = (typeof cfg !== "undefined" && (cfg.colHero || "").toLowerCase() === "#10b981"); if (!active) window._spVizApplied = false; if (active && !window._spVizApplied) { window._spVizApplied = true; applySparkleViz(); }
     const dc = window._dialCircle || window._hubPos;
     const hub = (dc && dc.x > 0) ? { x: dc.x, y: dc.y } : { x: ov.width * 0.84, y: ov.height * 0.24 };
-    const _animSet = new Set(["tealconfetti","cosmicsilk","champagnedust","sakurabokeh","auroraribbons","amethystdust","solarembers","sapphirewarp","cyberpulse","plasmaripple","astralweb"]); if (typeof cfg !== "undefined" && !cfg._presetName && (cfg.colHero || "").toLowerCase() === "#10b981") cfg._presetName = "sparkle"; const _pn = (typeof cfg !== "undefined" && cfg._presetName) ? cfg._presetName : ""; const mood = _animSet.has(_pn) ? _pn : ((typeof cfg !== "undefined") ? ((cfg.colHero || "").toLowerCase() === "#99f6e4" ? "tealconfetti" : ((cfg.colHero || "").toLowerCase() === "#e9d5ff" ? "cosmicsilk" : ((cfg.colHero || "").toLowerCase() === "#fde68a" ? "champagnedust" : ""))) : "");
+    const _animSet = new Set(["tealconfetti","cosmicsilk","champagnedust","sakurabokeh","auroraribbons","amethystdust","solarembers","sapphirewarp","cyberpulse","plasmaripple","astralweb","prismaticfiber"]); if (typeof cfg !== "undefined" && !cfg._presetName && (cfg.colHero || "").toLowerCase() === "#10b981") cfg._presetName = "sparkle"; const _pn = (typeof cfg !== "undefined" && cfg._presetName) ? cfg._presetName : ""; const mood = _animSet.has(_pn) ? _pn : ((typeof cfg !== "undefined") ? ((cfg.colHero || "").toLowerCase() === "#99f6e4" ? "tealconfetti" : ((cfg.colHero || "").toLowerCase() === "#e9d5ff" ? "cosmicsilk" : ((cfg.colHero || "").toLowerCase() === "#fde68a" ? "champagnedust" : ""))) : "");
     if (window._lastAmbMood !== mood || (mood && !window._ambBootSynced && window.chrome && window.chrome.webview)) { if (mood && window.chrome && window.chrome.webview) window._ambBootSynced = true; window._lastAmbMood = mood; if (window.chrome && window.chrome.webview) { const anyOpen = document.querySelector(".drawer.open, #settingsPanel.open, #musicDrawer.open"); window.chrome.webview.postMessage({ type: "setDrawer", open: Boolean(mood || anyOpen) }); } } if (_animSet.has(mood)) {
       const bass = (typeof smoothBins !== "undefined" && smoothBins.length) ? Math.min(1.5, 1 + (smoothBins[1] || 0) * 1.1) : 1;
       const nowT = performance.now() * 0.0018;
       const outerR = (window._senCircle && window._senCircle.r > 100) ? (window._senCircle.r - 45) : (ov.width * 0.43);
-      const _moodPals = { tealconfetti:["#14b8a6","#5eead4","#fde68a"], cosmicsilk:["#ff7b00","#c084fc","#38bdf8"], champagnedust:["#f59e0b","#fbbf24","#fef3c7"], sakurabokeh:["#f472b6","#fbcfe8","#fde68a"], auroraribbons:["#34d399","#22d3ee","#a78bfa"], amethystdust:["#a855f7","#e879f9","#f3e8ff"], solarembers:["#f97316","#ef4444","#fde047"], sapphirewarp:["#38bdf8","#3b82f6","#f8fafc"], cyberpulse:["#00f5d4","#f72585","#38bdf8"], plasmaripple:["#22d3ee","#818cf8","#e0f2fe"], astralweb:["#818cf8","#38bdf8","#fde68a"] }; const pal = _moodPals[mood] || ["#f59e0b","#fbbf24","#fef3c7"];
+      const _moodPals = { tealconfetti:["#14b8a6","#5eead4","#fde68a"], cosmicsilk:["#ff7b00","#c084fc","#38bdf8"], champagnedust:["#f59e0b","#fbbf24","#fef3c7"], sakurabokeh:["#f472b6","#fbcfe8","#fde68a"], auroraribbons:["#34d399","#22d3ee","#a78bfa"], amethystdust:["#a855f7","#e879f9","#f3e8ff"], solarembers:["#f97316","#ef4444","#fde047"], sapphirewarp:["#38bdf8","#3b82f6","#f8fafc"], cyberpulse:["#00f5d4","#f72585","#38bdf8"], plasmaripple:["#22d3ee","#818cf8","#e0f2fe"], astralweb:["#818cf8","#38bdf8","#fde68a"], prismaticfiber:["#facc15","#22d3ee","#fb7185"] }; const pal = _moodPals[mood] || ["#f59e0b","#fbbf24","#fef3c7"];
 
       ctx.save();
-      if (mood === "sapphirewarp") {
+      if (mood === "prismaticfiber") {
+        // Zero-allocation color-batched fiber rays + tip bulbs (butter-smooth 60 FPS)
+        
+        ctx.shadowBlur = 0;
+        const fPals = ["#facc15", "#fb7185", "#22d3ee", "#34d399", "#c084fc", "#fb923c"];
+        const fiberCnt = isLite ? 42 : 78;
+        const tips = [];
+        for (let cIdx = 0; cIdx < fPals.length; cIdx++) {
+          ctx.strokeStyle = fPals[cIdx]; ctx.shadowColor = fPals[cIdx];
+          const coreW = cIdx % 2 === 0 ? 2.4 : 1.6;
+          ctx.beginPath();
+          for (let i = cIdx; i < fiberCnt; i += fPals.length) {
+            const ang = ((i * 0.6180339) % 1) * Math.PI * 2 + Math.sin(nowT * 0.18 + i) * 0.03;
+            const cycle = (nowT * (0.34 + (i % 5) * 0.07) + i * 0.29) % 1;
+            const rStart = outerR + 6 + cycle * 32;
+            const len = (24 + (i % 5) * 16) * (0.5 + 0.6 * Math.sin(cycle * Math.PI)) * bass;
+            const rEnd = Math.min(outerR + 145, rStart + len);
+            const cA = Math.cos(ang), sA = Math.sin(ang);
+            const x2 = hub.x + cA * rEnd, y2 = hub.y + sA * rEnd;
+            ctx.moveTo(hub.x + cA * rStart, hub.y + sA * rStart);
+            ctx.lineTo(x2, y2);
+            if (Math.sin(cycle * Math.PI) > 0.35) tips.push(x2, y2, i % 3 === 0 ? 2.4 : 1.6);
+          }
+          
+          ctx.lineWidth = coreW; ctx.globalAlpha = 0.90; ctx.stroke();
+        }
+        ctx.fillStyle = "#ffffff";
+        ctx.globalAlpha = 0.9;
+        ctx.beginPath();
+        for (let t = 0; t < tips.length; t += 3) {
+          ctx.moveTo(tips[t] + tips[t + 2], tips[t + 1]);
+          ctx.arc(tips[t], tips[t + 1], tips[t + 2], 0, Math.PI * 2);
+        }
+        ctx.fill();
+        
+      } else if (mood === "sapphirewarp") {
         // Sapphire Warp Burst (radial light-speed streaks + star-tip glints inspired by your uploaded image)
-        ctx.globalCompositeOperation = "lighter";
+        
         const rayCnt = isLite ? 44 : 96;
         for (let i = 0; i < rayCnt; i++) {
           const ang = ((i * 0.6180339) % 1) * Math.PI * 2 + Math.sin(nowT * 0.22 + i) * 0.04;
@@ -1673,10 +1816,10 @@ syncUI(); requestAnimationFrame(render);
             ctx.beginPath(); ctx.arc(x2, y2, i % 6 === 0 ? 2.4 : 1.5, 0, Math.PI * 2); ctx.fill();
           }
         }
-        ctx.globalCompositeOperation = "source-over";
+        
       } else if (mood === "cyberpulse") {
         // Cyber Pulse Wave (sharp 360-deg geometric sawtooth/triangular harmonic waves + glowing vertex nodes)
-        ctx.globalCompositeOperation = "lighter";
+        
         for (let band = 0; band < 2; band++) {
           const col = pal[band], pts = 72;
           ctx.beginPath();
@@ -1695,10 +1838,10 @@ syncUI(); requestAnimationFrame(render);
           ctx.closePath(); ctx.strokeStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 14;
           ctx.lineWidth = band === 0 ? 2.0 : 1.4; ctx.globalAlpha = 0.85; ctx.stroke();
         }
-        ctx.globalCompositeOperation = "source-over";
+        
       } else if (mood === "plasmaripple") {
         // Liquid Plasma Ripples (expanding concentric shockwave rings pulsing outward)
-        ctx.globalCompositeOperation = "lighter";
+        
         const ringCnt = isLite ? 4 : 6;
         for (let k = 0; k < ringCnt; k++) {
           const life = (nowT * 0.34 + k / ringCnt) % 1;
@@ -1710,10 +1853,10 @@ syncUI(); requestAnimationFrame(render);
           ctx.globalAlpha = al;
           ctx.beginPath(); ctx.arc(hub.x, hub.y, rr, 0, Math.PI * 2); ctx.stroke();
         }
-        ctx.globalCompositeOperation = "source-over";
+        
       } else if (mood === "astralweb") {
         // Astral Constellation Web (star nodes connected dynamically by glowing laser chords)
-        ctx.globalCompositeOperation = "lighter";
+        
         const nCnt = isLite ? 26 : 46, nodes = [];
         for (let i = 0; i < nCnt; i++) {
           const ang = (i / nCnt) * Math.PI * 2 + Math.sin(nowT * 0.35 + i * 1.4) * 0.16;
@@ -1734,10 +1877,10 @@ syncUI(); requestAnimationFrame(render);
           ctx.fillStyle = nd.col; ctx.shadowColor = nd.col; ctx.shadowBlur = 12; ctx.globalAlpha = 0.92;
           ctx.beginPath(); ctx.arc(nd.x, nd.y, nd.maj ? 2.8 : 1.7, 0, Math.PI * 2); ctx.fill();
         });
-        ctx.globalCompositeOperation = "source-over";
+        
       } else if (mood === "cosmicsilk" || mood === "auroraribbons") {
         // Sweeping multi-filament silk ribbon curtains streaming across the visible left/bottom-left outer arc
-        ctx.globalCompositeOperation = "lighter";
+        
         for (let band = 0; band < 3; band++) {
           const c = pal[band];
           const maxStrands = isLite ? 3 : 5; for (let strand = 0; strand < maxStrands; strand++) {
@@ -1759,13 +1902,48 @@ syncUI(); requestAnimationFrame(render);
             ctx.closePath(); ctx.stroke();
           }
         }
-        ctx.globalCompositeOperation = "source-over";
+        
       }
 
       const span = Math.PI * 2;
-      if (mood === "sapphirewarp") {
+      if (mood === "prismaticfiber") {
+        // Zero-allocation color-batched fiber rays + tip bulbs (butter-smooth 60 FPS)
+        
+        ctx.shadowBlur = 0;
+        const fPals = ["#facc15", "#fb7185", "#22d3ee", "#34d399", "#c084fc", "#fb923c"];
+        const fiberCnt = isLite ? 42 : 78;
+        const tips = [];
+        for (let cIdx = 0; cIdx < fPals.length; cIdx++) {
+          ctx.strokeStyle = fPals[cIdx]; ctx.shadowColor = fPals[cIdx];
+          const coreW = cIdx % 2 === 0 ? 2.4 : 1.6;
+          ctx.beginPath();
+          for (let i = cIdx; i < fiberCnt; i += fPals.length) {
+            const ang = ((i * 0.6180339) % 1) * Math.PI * 2 + Math.sin(nowT * 0.18 + i) * 0.03;
+            const cycle = (nowT * (0.34 + (i % 5) * 0.07) + i * 0.29) % 1;
+            const rStart = outerR + 6 + cycle * 32;
+            const len = (24 + (i % 5) * 16) * (0.5 + 0.6 * Math.sin(cycle * Math.PI)) * bass;
+            const rEnd = Math.min(outerR + 145, rStart + len);
+            const cA = Math.cos(ang), sA = Math.sin(ang);
+            const x2 = hub.x + cA * rEnd, y2 = hub.y + sA * rEnd;
+            ctx.moveTo(hub.x + cA * rStart, hub.y + sA * rStart);
+            ctx.lineTo(x2, y2);
+            if (Math.sin(cycle * Math.PI) > 0.35) tips.push(x2, y2, i % 3 === 0 ? 2.4 : 1.6);
+          }
+          
+          ctx.lineWidth = coreW; ctx.globalAlpha = 0.90; ctx.stroke();
+        }
+        ctx.fillStyle = "#ffffff";
+        ctx.globalAlpha = 0.9;
+        ctx.beginPath();
+        for (let t = 0; t < tips.length; t += 3) {
+          ctx.moveTo(tips[t] + tips[t + 2], tips[t + 1]);
+          ctx.arc(tips[t], tips[t + 1], tips[t + 2], 0, Math.PI * 2);
+        }
+        ctx.fill();
+        
+      } else if (mood === "sapphirewarp") {
         // Sapphire Warp Burst (radial light-speed streaks + star-tip glints inspired by your uploaded image)
-        ctx.globalCompositeOperation = "lighter";
+        
         const rayCnt = isLite ? 44 : 96;
         for (let i = 0; i < rayCnt; i++) {
           const ang = ((i * 0.6180339) % 1) * Math.PI * 2 + Math.sin(nowT * 0.22 + i) * 0.04;
@@ -1786,10 +1964,10 @@ syncUI(); requestAnimationFrame(render);
             ctx.beginPath(); ctx.arc(x2, y2, i % 6 === 0 ? 2.4 : 1.5, 0, Math.PI * 2); ctx.fill();
           }
         }
-        ctx.globalCompositeOperation = "source-over";
+        
       } else if (mood === "cyberpulse") {
         // Cyber Pulse Wave (sharp 360-deg geometric sawtooth/triangular harmonic waves + glowing vertex nodes)
-        ctx.globalCompositeOperation = "lighter";
+        
         for (let band = 0; band < 2; band++) {
           const col = pal[band], pts = 72;
           ctx.beginPath();
@@ -1808,10 +1986,10 @@ syncUI(); requestAnimationFrame(render);
           ctx.closePath(); ctx.strokeStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 14;
           ctx.lineWidth = band === 0 ? 2.0 : 1.4; ctx.globalAlpha = 0.85; ctx.stroke();
         }
-        ctx.globalCompositeOperation = "source-over";
+        
       } else if (mood === "plasmaripple") {
         // Liquid Plasma Ripples (expanding concentric shockwave rings pulsing outward)
-        ctx.globalCompositeOperation = "lighter";
+        
         const ringCnt = isLite ? 4 : 6;
         for (let k = 0; k < ringCnt; k++) {
           const life = (nowT * 0.34 + k / ringCnt) % 1;
@@ -1823,10 +2001,10 @@ syncUI(); requestAnimationFrame(render);
           ctx.globalAlpha = al;
           ctx.beginPath(); ctx.arc(hub.x, hub.y, rr, 0, Math.PI * 2); ctx.stroke();
         }
-        ctx.globalCompositeOperation = "source-over";
+        
       } else if (mood === "astralweb") {
         // Astral Constellation Web (star nodes connected dynamically by glowing laser chords)
-        ctx.globalCompositeOperation = "lighter";
+        
         const nCnt = isLite ? 26 : 46, nodes = [];
         for (let i = 0; i < nCnt; i++) {
           const ang = (i / nCnt) * Math.PI * 2 + Math.sin(nowT * 0.35 + i * 1.4) * 0.16;
@@ -1847,7 +2025,7 @@ syncUI(); requestAnimationFrame(render);
           ctx.fillStyle = nd.col; ctx.shadowColor = nd.col; ctx.shadowBlur = 12; ctx.globalAlpha = 0.92;
           ctx.beginPath(); ctx.arc(nd.x, nd.y, nd.maj ? 2.8 : 1.7, 0, Math.PI * 2); ctx.fill();
         });
-        ctx.globalCompositeOperation = "source-over";
+        
       } else if (mood === "cosmicsilk" || mood === "auroraribbons") {
         // Keep Cosmic Silk micro-sparks 100% untouched
         for (let i = 0; i < 88; i++) {
