@@ -82,19 +82,50 @@
   <label class="row"><span>Click-Through Lock (Ctrl+Alt+L)</span><input type="checkbox" id="cLock"></label>
   <label class="row"><span>Lite / Eco Mode (30 FPS)</span><input type="checkbox" id="cLiteMode"></label><div class="col"><div class="col-head"><span>Widget Opacity</span><span id="vOpacity">100%</span></div><input type="range" id="rOpacity" min="0.25" max="1.00" step="0.05" value="1.00"></div>
   <div class="sec-title">Theme Presets &amp; Typography</div>
-  <div class="row"><span>Preset</span><select id="sPreset"><option value="">-- Choose Theme --</option><option value="default">Default Kronos</option><option value="signature">Signature Trio (Upload)</option><option value="bugatti">Bugatti Orange</option><option value="cyber">Cyberpunk Neon</option><option value="matrix">Matrix Terminal</option><option value="sparkle">&#10024; Emerald Sparkle</option><option value="sswer">&#128005; SSWER Tiger</option><option value="mono">Minimal Monochrome</option><option value="swiss">Classic Swiss</option>
-          <option value="daytona">Rolex Daytona</option>
-          <option value="ferrari">Ferrari Corsa</option>
-          <option value="martini">Porsche Martini</option>
-          <option value="aurora">Arctic Aurora</option>
-          <option value="stealthgold">Stealth Gold</option>
-          <option value="tokyosunset">Tokyo Sunset</option>
-          <option value="speedmaster">Omega Speedmaster</option>
-          <option value="mclaren">McLaren Papaya</option>
-          <option value="royaloak">Audemars Royal</option>
-          <option value="lambo">Lamborghini Verde</option>
-          <option value="samurai">Cyber Samurai</option>
-          <option value="apollo">NASA Apollo</option><option value="bugattichiron">Bugatti Chiron Pur Sport</option><option value="constellation">Celestial Observatory</option><option value="rolexfluted">Geneva Fluted Jubilee</option><option value="stealthhorizon">F-22 Stealth HUD</option><option value="tealconfetti">Teal Confetti Bokeh</option><option value="cosmicsilk">Cosmic Silk Ribbons</option><option value="champagnedust">Champagne Gold Dust</option></select></div>
+  <div class="row" style="gap:4px;margin-bottom:5px;" id="themeCatBar">
+  <button type="button" class="pill tcat active" data-tcat="all" style="flex:1;padding:3px 6px;font-size:10px;border-color:#38bdf8;color:#38bdf8;">All (32)</button>
+  <button type="button" class="pill tcat" data-tcat="anim" style="flex:1;padding:3px 6px;font-size:10px;">&#10024; Animated (8)</button>
+  <button type="button" class="pill tcat" data-tcat="plain" style="flex:1;padding:3px 6px;font-size:10px;">Plain (24)</button>
+</div>
+<div class="row"><span>Preset</span><select id="sPreset">
+  <option value="">-- Choose Theme --</option>
+  <optgroup label="&#10024; Animated Aura Themes (Bokeh, Silk &amp; Sparkles)">
+    <option value="sparkle" data-cat="anim">&#10024; Emerald Sparkle</option>
+    <option value="tealconfetti" data-cat="anim">&#10024; Teal Confetti Bokeh</option>
+    <option value="cosmicsilk" data-cat="anim">&#10024; Cosmic Silk Ribbons</option>
+    <option value="champagnedust" data-cat="anim">&#10024; Champagne Gold Dust</option>
+    <option value="sakurabokeh" data-cat="anim">&#10024; Sakura Rose Bokeh</option>
+    <option value="auroraribbons" data-cat="anim">&#10024; Aurora Borealis Ribbons</option>
+    <option value="amethystdust" data-cat="anim">&#10024; Amethyst Stardust</option>
+    <option value="solarembers" data-cat="anim">&#10024; Solar Flare Embers</option>
+  </optgroup>
+  <optgroup label="Plain Signature Themes (Clean Dial &amp; Rings)">
+    <option value="default" data-cat="plain">Default Kronos</option>
+    <option value="signature" data-cat="plain">Signature Trio (Upload)</option>
+    <option value="bugattichiron" data-cat="plain">Bugatti Chiron Pur Sport</option>
+    <option value="constellation" data-cat="plain">Celestial Observatory</option>
+    <option value="rolexfluted" data-cat="plain">Geneva Fluted Jubilee</option>
+    <option value="stealthhorizon" data-cat="plain">F-22 Stealth HUD</option>
+    <option value="bugatti" data-cat="plain">Bugatti Orange</option>
+    <option value="cyber" data-cat="plain">Cyberpunk Neon</option>
+    <option value="matrix" data-cat="plain">Matrix Terminal</option>
+    <option value="sswer" data-cat="plain">&#128005; SSWER Tiger</option>
+    <option value="mono" data-cat="plain">Minimal Monochrome</option>
+    <option value="swiss" data-cat="plain">Classic Swiss</option>
+    <option value="daytona" data-cat="plain">Rolex Daytona</option>
+    <option value="ferrari" data-cat="plain">Ferrari Corsa</option>
+    <option value="martini" data-cat="plain">Porsche Martini</option>
+    <option value="aurora" data-cat="plain">Arctic Aurora</option>
+    <option value="stealthgold" data-cat="plain">Stealth Gold</option>
+    <option value="tokyosunset" data-cat="plain">Tokyo Sunset</option>
+    <option value="speedmaster" data-cat="plain">Omega Speedmaster</option>
+    <option value="mclaren" data-cat="plain">McLaren Papaya</option>
+    <option value="royaloak" data-cat="plain">Audemars Royal</option>
+    <option value="lambo" data-cat="plain">Lamborghini Verde</option>
+    <option value="samurai" data-cat="plain">Cyber Samurai</option>
+    <option value="apollo" data-cat="plain">NASA Apollo</option>
+  </optgroup>
+</select></div>
   <div class="row"><span>Font Family</span><select id="sFont"><option value="Segoe UI">Segoe UI</option><option value="Consolas">Consolas</option><option value="Cascadia Code">Cascadia Code</option><option value="Trebuchet MS">Trebuchet MS</option><option value="Georgia">Georgia</option><option value="Impact">Impact</option></select></div>
   <div class="col"><div class="col-head"><span>Arc Thickness</span><span id="vArcW">4.0px</span></div><input type="range" id="rArcW" min="2" max="9" step="0.5" value="4"></div>
   <div class="col"><div class="col-head"><span>Track Opacity</span><span id="vTrkOp">0.28</span></div><input type="range" id="rTrkOp" min="0.05" max="0.80" step="0.03" value="0.28"></div>
@@ -294,11 +325,15 @@ const presets = {
   tealconfetti:   { dial:23, bezel:0, font:"Segoe UI", arcW:4.2, trkOp:0.35, glow:16, colHr:"#14b8a6", colMin:"#5eead4", colSec:"#fde68a", colHero:"#99f6e4", colCpu:"#14b8a6", colRam:"#2dd4bf", colBat:"#5eead4", colTemp:"#fde68a", colNet:"#38bdf8", colDisk:"#a7f3d0", audioCol:"tealconfetti" },
   cosmicsilk:     { dial:24, bezel:0, font:"Segoe UI", arcW:4.4, trkOp:0.36, glow:18, colHr:"#f97316", colMin:"#c084fc", colSec:"#38bdf8", colHero:"#e9d5ff", colCpu:"#f97316", colRam:"#c084fc", colBat:"#38bdf8", colTemp:"#fb923c", colNet:"#818cf8", colDisk:"#f472b6", audioCol:"cosmicsilk" },
   champagnedust:  { dial:25, bezel:0, font:"Georgia", arcW:4.2, trkOp:0.34, glow:15, colHr:"#f59e0b", colMin:"#fbbf24", colSec:"#fef3c7", colHero:"#fde68a", colCpu:"#f59e0b", colRam:"#fbbf24", colBat:"#fcd34d", colTemp:"#fb923c", colNet:"#fde68a", colDisk:"#d97706", audioCol:"champagnedust" },
+  sakurabokeh:    { dial:23, bezel:0, font:"Segoe UI", arcW:4.2, trkOp:0.35, glow:16, colHr:"#f472b6", colMin:"#fbcfe8", colSec:"#fde68a", colHero:"#fbcfe8", colCpu:"#ec4899", colRam:"#f472b6", colBat:"#f9a8d4", colTemp:"#fde68a", colNet:"#fda4af", colDisk:"#f43f5e", audioCol:"sakurabokeh" },
+  auroraribbons:  { dial:24, bezel:0, font:"Segoe UI", arcW:4.4, trkOp:0.36, glow:18, colHr:"#34d399", colMin:"#22d3ee", colSec:"#a78bfa", colHero:"#a7f3d0", colCpu:"#10b981", colRam:"#22d3ee", colBat:"#34d399", colTemp:"#818cf8", colNet:"#38bdf8", colDisk:"#c084fc", audioCol:"auroraribbons" },
+  amethystdust:   { dial:25, bezel:0, font:"Georgia", arcW:4.2, trkOp:0.35, glow:16, colHr:"#a855f7", colMin:"#e879f9", colSec:"#f3e8ff", colHero:"#e9d5ff", colCpu:"#9333ea", colRam:"#c084fc", colBat:"#e879f9", colTemp:"#f472b6", colNet:"#818cf8", colDisk:"#d946ef", audioCol:"amethystdust" },
+  solarembers:    { dial:25, bezel:0, font:"Trebuchet MS", arcW:4.4, trkOp:0.36, glow:17, colHr:"#f97316", colMin:"#ef4444", colSec:"#fde047", colHero:"#fed7aa", colCpu:"#ea580c", colRam:"#f97316", colBat:"#facc15", colTemp:"#ef4444", colNet:"#fb923c", colDisk:"#fbbf24", audioCol:"solarembers" },
   apollo: { dial:13, bezel:0, font:"Cascadia Code", arcW:4, trkOp:0.30, glow:12, colHr:"#fb923c", colMin:"#e2e8f0", colSec:"#2dd4bf", colHero:"#fff7ed", colCpu:"#fb923c", colRam:"#e2e8f0", colBat:"#2dd4bf", colTemp:"#f87171", colNet:"#38bdf8", colDisk:"#fdba74" }
 };
 document.getElementById("sPreset").addEventListener("change", e => {
   if (!presets[e.target.value]) return;
-  Object.assign(cfg, presets[e.target.value]); cfg._presetName = e.target.value;
+  if (!presets[e.target.value].audioCol) cfg.audioCol = "match"; Object.assign(cfg, presets[e.target.value]); cfg._presetName = e.target.value; window._lastAmbMood = null; window._ambBootSynced = false;
     if (e.target.value === "signature") {
       cfg.colDate = "#f59e0b"; cfg.colDay = "#fbbf24";
     }
@@ -1173,7 +1208,7 @@ if (cfg.audioViz !== false && _hasAudio) {
       window._bands[b] += (target - window._bands[b]) * (target > window._bands[b] ? atk : rel);
     }
     const amp = Math.min(1.0, ((window._bands[0] + window._bands[4]) * 0.5) * sens), vStyle = cfg.audioStyle || "nebula", vTheme = cfg.audioCol || "match";
-    const vizPalettes = { match:[cfg.colHr,cfg.colMin,cfg.colSec], bugatti:["#ff6b00","#fbbf24","#ffffff"], cyber:["#00f5d4","#f72585","#a855f7"], ferrari:["#ff1e00","#ffbe0b","#ffffff"], matrix:["#10b981","#34d399","#a7f3d0"], arctic:["#38bdf8","#818cf8","#e0f2fe"], gold:["#f59e0b","#fde68a","#f8fafc"], sunset:["#ff007f","#ff7b00","#ffd000"], tealconfetti:["#14b8a6","#5eead4","#fde68a"], cosmicsilk:["#f97316","#c084fc","#38bdf8"], champagnedust:["#f59e0b","#fbbf24","#fef3c7"] };
+    const vizPalettes = { match:[cfg.colHr,cfg.colMin,cfg.colSec], bugatti:["#ff6b00","#fbbf24","#ffffff"], cyber:["#00f5d4","#f72585","#a855f7"], ferrari:["#ff1e00","#ffbe0b","#ffffff"], matrix:["#10b981","#34d399","#a7f3d0"], arctic:["#38bdf8","#818cf8","#e0f2fe"], gold:["#f59e0b","#fde68a","#f8fafc"], sunset:["#ff007f","#ff7b00","#ffd000"], tealconfetti:["#14b8a6","#5eead4","#fde68a"], cosmicsilk:["#f97316","#c084fc","#38bdf8"], champagnedust:["#f59e0b","#fbbf24","#fef3c7"], sakurabokeh:["#f472b6","#fbcfe8","#fde68a"], auroraribbons:["#34d399","#22d3ee","#a78bfa"], amethystdust:["#a855f7","#e879f9","#f3e8ff"], solarembers:["#f97316","#ef4444","#fde047"] };
     const pal = vizPalettes[vTheme] || vizPalettes.match;
     const strokeGlow = (fn, bw, cCore, cGlow, al) => {
       if (glowAmt > 0.01) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = cGlow; ctx.globalAlpha = al * glowAmt * 0.34; ctx.lineWidth = bw + 4 + glowAmt * 10; fn(); ctx.stroke(); ctx.restore(); }
@@ -1586,15 +1621,15 @@ syncUI(); requestAnimationFrame(render);
     const active = (typeof cfg !== "undefined" && (cfg.colHero || "").toLowerCase() === "#10b981"); if (!active) window._spVizApplied = false; if (active && !window._spVizApplied) { window._spVizApplied = true; applySparkleViz(); }
     const dc = window._dialCircle || window._hubPos;
     const hub = (dc && dc.x > 0) ? { x: dc.x, y: dc.y } : { x: ov.width * 0.84, y: ov.height * 0.24 };
-    const mood = (typeof cfg !== "undefined") ? (cfg._presetName || ((cfg.colHero || "").toLowerCase() === "#99f6e4" ? "tealconfetti" : ((cfg.colHero || "").toLowerCase() === "#e9d5ff" ? "cosmicsilk" : ((cfg.colHero || "").toLowerCase() === "#fde68a" ? "champagnedust" : "")))) : "";
-    if (window._lastAmbMood !== mood) { window._lastAmbMood = mood; if (window.chrome && window.chrome.webview) { const anyOpen = document.querySelector(".drawer.open, #settingsPanel.open, #musicDrawer.open"); window.chrome.webview.postMessage({ type: "setDrawer", open: Boolean(mood || anyOpen) }); } } if (mood === "tealconfetti" || mood === "cosmicsilk" || mood === "champagnedust") {
+    const _animSet = new Set(["tealconfetti","cosmicsilk","champagnedust","sakurabokeh","auroraribbons","amethystdust","solarembers"]); const _pn = (typeof cfg !== "undefined" && cfg._presetName) ? cfg._presetName : ""; const mood = _animSet.has(_pn) ? _pn : ((typeof cfg !== "undefined") ? ((cfg.colHero || "").toLowerCase() === "#99f6e4" ? "tealconfetti" : ((cfg.colHero || "").toLowerCase() === "#e9d5ff" ? "cosmicsilk" : ((cfg.colHero || "").toLowerCase() === "#fde68a" ? "champagnedust" : ""))) : "");
+    if (window._lastAmbMood !== mood || (mood && !window._ambBootSynced && window.chrome && window.chrome.webview)) { if (mood && window.chrome && window.chrome.webview) window._ambBootSynced = true; window._lastAmbMood = mood; if (window.chrome && window.chrome.webview) { const anyOpen = document.querySelector(".drawer.open, #settingsPanel.open, #musicDrawer.open"); window.chrome.webview.postMessage({ type: "setDrawer", open: Boolean(mood || anyOpen) }); } } if (_animSet.has(mood)) {
       const bass = (typeof smoothBins !== "undefined" && smoothBins.length) ? Math.min(1.5, 1 + (smoothBins[1] || 0) * 1.1) : 1;
       const nowT = performance.now() * 0.0018;
       const outerR = (window._senCircle && window._senCircle.r > 100) ? (window._senCircle.r - 45) : (ov.width * 0.43);
-      const pal = mood === "tealconfetti" ? ["#14b8a6", "#5eead4", "#fde68a"] : (mood === "cosmicsilk" ? ["#ff7b00", "#c084fc", "#38bdf8"] : ["#f59e0b", "#fbbf24", "#fef3c7"]);
+      const _moodPals = { tealconfetti:["#14b8a6","#5eead4","#fde68a"], cosmicsilk:["#ff7b00","#c084fc","#38bdf8"], champagnedust:["#f59e0b","#fbbf24","#fef3c7"], sakurabokeh:["#f472b6","#fbcfe8","#fde68a"], auroraribbons:["#34d399","#22d3ee","#a78bfa"], amethystdust:["#a855f7","#e879f9","#f3e8ff"], solarembers:["#f97316","#ef4444","#fde047"] }; const pal = _moodPals[mood] || ["#f59e0b","#fbbf24","#fef3c7"];
 
       ctx.save();
-      if (mood === "cosmicsilk") {
+      if (mood === "cosmicsilk" || mood === "auroraribbons") {
         // Sweeping multi-filament silk ribbon curtains streaming across the visible left/bottom-left outer arc
         ctx.globalCompositeOperation = "lighter";
         for (let band = 0; band < 3; band++) {
@@ -1622,7 +1657,7 @@ syncUI(); requestAnimationFrame(render);
       }
 
       const span = Math.PI * 2;
-      if (mood === "cosmicsilk") {
+      if (mood === "cosmicsilk" || mood === "auroraribbons") {
         // Keep Cosmic Silk micro-sparks 100% untouched
         for (let i = 0; i < 88; i++) {
           const baseA = Math.PI * 0.42 + ((i * 0.6180339) % 1) * span;
@@ -1634,7 +1669,7 @@ syncUI(); requestAnimationFrame(render);
           ctx.globalAlpha = Math.min(1, tw * 0.96); ctx.fillStyle = pal[i % 3]; ctx.shadowColor = pal[i % 3]; ctx.shadowBlur = 13;
           ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill();
         }
-      } else if (mood === "tealconfetti") {
+      } else if (mood === "tealconfetti" || mood === "sakurabokeh") {
         // Teal Confetti Bokeh: lush overlapping out-of-focus teal bokeh orbs + tumbling metallic mint/champagne confetti flakes
         const tCnt = isLite ? 48 : 120; for (let i = 0; i < tCnt; i++) {
           const baseA = Math.PI * 0.40 + ((i * 0.6180339) % 1) * span;
@@ -1779,7 +1814,7 @@ syncUI(); requestAnimationFrame(render);
   };
 
   const spec = [
-    { cat: "style", title: "Theme Presets", ids: ["sPreset"] },
+    { cat: "style", title: "Theme Presets", ids: ["themeCatBar", "sPreset"] },
     { cat: "style", title: "Master Colors & Glow", ids: ["colHr", "colMin", "colSec", "colHero", "rTrkOp", "rGlow"] },
 
     { cat: "clock", title: "Clock Rings (Mechanics & Dial)", ids: ["cTriple", "c24h", "sDial", "sBezel", "cDialNums", "cRotDial", "cCcw", "cQuartz"] },
@@ -1883,8 +1918,28 @@ syncUI(); requestAnimationFrame(render);
   };
 
   tabsBar.querySelectorAll(".dtab").forEach(b => b.addEventListener("click", (e) => { e.stopPropagation(); applyCat(b.dataset.tab); }));
-  dr.style.zIndex = "9999";
+  dr.style.zIndex = "40";
   const mp = document.getElementById("mediaPill"); if (mp) mp.style.zIndex = "20";
+  document.querySelectorAll("#themeCatBar .tcat").forEach(btn => {
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const cat = btn.dataset.tcat;
+    document.querySelectorAll("#themeCatBar .tcat").forEach(b => {
+      const on = b.dataset.tcat === cat;
+      b.style.borderColor = on ? "#38bdf8" : "";
+      b.style.color = on ? "#38bdf8" : "";
+    });
+    const sel = document.getElementById("sPreset");
+    if (!sel) return;
+    sel.querySelectorAll("optgroup").forEach(og => {
+      const isAnim = /Animated/i.test(og.label);
+      og.style.display = (cat === "all" || (cat === "anim" && isAnim) || (cat === "plain" && !isAnim)) ? "" : "none";
+    });
+    sel.querySelectorAll("option[data-cat]").forEach(opt => {
+      opt.hidden = !(cat === "all" || opt.dataset.cat === cat);
+    });
+  });
+});
   applyCat("style");
 })();
 </script>
@@ -2002,7 +2057,7 @@ syncUI(); requestAnimationFrame(render);
   }, 350);
 })();
 </script>
-<script>(function(){const s=document.createElement("style");s.textContent="#drawer{z-index:99999!important;}";document.head.appendChild(s);})();</script>
+<script>(function(){const s=document.createElement("style");s.textContent="#drawer{z-index:40!important;} #modeBar,#senTip,#hubOsd{z-index:120!important;}";document.head.appendChild(s);})();</script>
 <script>
 (function(){
   document.addEventListener("contextmenu", e => e.preventDefault(), true);
