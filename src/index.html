@@ -262,7 +262,7 @@ let dragMode = false, widgetMode = "clock", activeDrag = null, dragStart = { x: 
 let pomoMins = 25, pomoSec = 1500, pomoRun = false, pomoIsBreak = false;
 let swMs = 0, swRun = false, swLast = 0, swLaps = [];
 let calOffset = 0, capHits = [], senHits = [], mousePos = { x: -999, y: -999 };
-const canvas = document.getElementById("canvas"), ctx = canvas.getContext("2d");
+const canvas = document.getElementById("canvas"); let ctx = canvas.getContext("2d");
 
 function syncUI() {
   document.getElementById("cTriple").checked = cfg.triple;
@@ -615,7 +615,31 @@ canvas.addEventListener("wheel", e => {
   saveCfg(); syncUI();
 }, { passive: false });
 
+const _trackCache = new Map();
 function drawTrack(x, y, r, startA, sweepA, color, style, maxVal, rotOffset, hideNums) {
+  if (style !== 19 && style !== 24 && r > 10) {
+    const key = `${style}|${maxVal||12}|${Math.round(r*2)}|${sweepA.toFixed(3)}|${color}|${cfg.trkOp}|${cfg.font}|${hideNums?1:0}`;
+    let ent = _trackCache.get(key);
+    if (!ent) {
+      const pad = Math.ceil(r + 28), sz = pad * 2;
+      const oc = document.createElement("canvas"); oc.width = sz; oc.height = sz;
+      const octx = oc.getContext("2d"), prevCtx = ctx;
+      ctx = octx;
+      _drawTrackDirect(pad, pad, r, 0, sweepA, color, style, maxVal, 0, hideNums);
+      ctx = prevCtx;
+      if (_trackCache.size > 48) _trackCache.clear();
+      ent = { oc, pad }; _trackCache.set(key, ent);
+    }
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(startA + (rotOffset || 0));
+    ctx.drawImage(ent.oc, -ent.pad, -ent.pad);
+    ctx.restore();
+    return;
+  }
+  _drawTrackDirect(x, y, r, startA, sweepA, color, style, maxVal, rotOffset, hideNums);
+}
+function _drawTrackDirect(x, y, r, startA, sweepA, color, style, maxVal, rotOffset, hideNums) {
   ctx.save();
   const off = rotOffset || 0;
   const a0 = startA + off, a1 = a0 + sweepA;
@@ -1133,7 +1157,7 @@ function drawCapsule(x, y, text, color, bezel, isClock, angleRad) {
   ctx.fillText(text, 0, 0.5 * sc);
   ctx.restore();
 }
-let _lastRenderTs = 0; function render(ts) { if (cfg.liteMode && ts && (ts - _lastRenderTs) < 31) { requestAnimationFrame(render); return; } _lastRenderTs = ts || 0;
+let _lastRenderTs = 0; function render(ts) { if (window._kronosPaused) { setTimeout(() => requestAnimationFrame(render), 400); return; } if (cfg.liteMode && ts && (ts - _lastRenderTs) < 31) { requestAnimationFrame(render); return; } _lastRenderTs = ts || 0;
   if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
     canvas.width = window.innerWidth; canvas.height = window.innerHeight;
   }
@@ -1906,127 +1930,7 @@ syncUI(); requestAnimationFrame(render);
       }
 
       const span = Math.PI * 2;
-      if (mood === "prismaticfiber") {
-        // Zero-allocation color-batched fiber rays + tip bulbs (butter-smooth 60 FPS)
-        
-        ctx.shadowBlur = 0;
-        const fPals = ["#facc15", "#fb7185", "#22d3ee", "#34d399", "#c084fc", "#fb923c"];
-        const fiberCnt = isLite ? 42 : 78;
-        const tips = [];
-        for (let cIdx = 0; cIdx < fPals.length; cIdx++) {
-          ctx.strokeStyle = fPals[cIdx]; ctx.shadowColor = fPals[cIdx];
-          const coreW = cIdx % 2 === 0 ? 2.4 : 1.6;
-          ctx.beginPath();
-          for (let i = cIdx; i < fiberCnt; i += fPals.length) {
-            const ang = ((i * 0.6180339) % 1) * Math.PI * 2 + Math.sin(nowT * 0.18 + i) * 0.03;
-            const cycle = (nowT * (0.34 + (i % 5) * 0.07) + i * 0.29) % 1;
-            const rStart = outerR + 6 + cycle * 32;
-            const len = (24 + (i % 5) * 16) * (0.5 + 0.6 * Math.sin(cycle * Math.PI)) * bass;
-            const rEnd = Math.min(outerR + 145, rStart + len);
-            const cA = Math.cos(ang), sA = Math.sin(ang);
-            const x2 = hub.x + cA * rEnd, y2 = hub.y + sA * rEnd;
-            ctx.moveTo(hub.x + cA * rStart, hub.y + sA * rStart);
-            ctx.lineTo(x2, y2);
-            if (Math.sin(cycle * Math.PI) > 0.35) tips.push(x2, y2, i % 3 === 0 ? 2.4 : 1.6);
-          }
-          
-          ctx.lineWidth = coreW; ctx.globalAlpha = 0.90; ctx.stroke();
-        }
-        ctx.fillStyle = "#ffffff";
-        ctx.globalAlpha = 0.9;
-        ctx.beginPath();
-        for (let t = 0; t < tips.length; t += 3) {
-          ctx.moveTo(tips[t] + tips[t + 2], tips[t + 1]);
-          ctx.arc(tips[t], tips[t + 1], tips[t + 2], 0, Math.PI * 2);
-        }
-        ctx.fill();
-        
-      } else if (mood === "sapphirewarp") {
-        // Sapphire Warp Burst (radial light-speed streaks + star-tip glints inspired by your uploaded image)
-        
-        const rayCnt = isLite ? 44 : 96;
-        for (let i = 0; i < rayCnt; i++) {
-          const ang = ((i * 0.6180339) % 1) * Math.PI * 2 + Math.sin(nowT * 0.22 + i) * 0.04;
-          const cycle = (nowT * (0.42 + (i % 5) * 0.09) + i * 0.37) % 1;
-          const rStart = outerR + 6 + cycle * 42;
-          const streakLen = (24 + (i % 4) * 18) * (0.55 + 0.65 * Math.sin(cycle * Math.PI)) * bass;
-          const rEnd = Math.min(outerR + 145, rStart + streakLen);
-          const col = pal[i % 3];
-          const al = Math.sin(cycle * Math.PI) * 0.92;
-          const x1 = hub.x + Math.cos(ang) * rStart, y1 = hub.y + Math.sin(ang) * rStart;
-          const x2 = hub.x + Math.cos(ang) * rEnd, y2 = hub.y + Math.sin(ang) * rEnd;
-          const grad = ctx.createLinearGradient(x1, y1, x2, y2);
-          grad.addColorStop(0, col + "00"); grad.addColorStop(0.55, col + "aa"); grad.addColorStop(1, "#ffffff");
-          ctx.strokeStyle = grad; ctx.lineWidth = (i % 4 === 0 ? 2.4 : 1.3); ctx.globalAlpha = al;
-          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-          if (i % 3 === 0) {
-            ctx.fillStyle = "#ffffff"; ctx.globalAlpha = al;
-            ctx.beginPath(); ctx.arc(x2, y2, i % 6 === 0 ? 2.4 : 1.5, 0, Math.PI * 2); ctx.fill();
-          }
-        }
-        
-      } else if (mood === "cyberpulse") {
-        // Cyber Pulse Wave (sharp 360-deg geometric sawtooth/triangular harmonic waves + glowing vertex nodes)
-        
-        for (let band = 0; band < 2; band++) {
-          const col = pal[band], pts = 72;
-          ctx.beginPath();
-          for (let i = 0; i <= pts; i++) {
-            const f = i / pts, ang = f * Math.PI * 2;
-            const tri = Math.abs(((f * 12 + nowT * (band === 0 ? 0.65 : -0.5)) % 2) - 1) * 2 - 1;
-            const mod = 0.55 + 0.45 * Math.sin(f * Math.PI * 6 - nowT * 0.9);
-            const rr = outerR + 26 + band * 24 + tri * (18 + 10 * bass) * mod;
-            const px = hub.x + Math.cos(ang) * rr, py = hub.y + Math.sin(ang) * rr;
-            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-            if (i % 3 === 0 && i < pts) {
-              ctx.fillStyle = pal[(band + 1) % 3]; ctx.globalAlpha = 0.85;
-              ctx.fillRect(px - 2, py - 2, 4, 4);
-            }
-          }
-          ctx.closePath(); ctx.strokeStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 14;
-          ctx.lineWidth = band === 0 ? 2.0 : 1.4; ctx.globalAlpha = 0.85; ctx.stroke();
-        }
-        
-      } else if (mood === "plasmaripple") {
-        // Liquid Plasma Ripples (expanding concentric shockwave rings pulsing outward)
-        
-        const ringCnt = isLite ? 4 : 6;
-        for (let k = 0; k < ringCnt; k++) {
-          const life = (nowT * 0.34 + k / ringCnt) % 1;
-          const rr = outerR + 12 + life * 125;
-          const al = Math.sin(life * Math.PI) * 0.78;
-          const col = pal[k % 3];
-          ctx.strokeStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 14;
-          ctx.lineWidth = (2.6 * (1 - life) + 0.7) * (0.85 + 0.25 * bass);
-          ctx.globalAlpha = al;
-          ctx.beginPath(); ctx.arc(hub.x, hub.y, rr, 0, Math.PI * 2); ctx.stroke();
-        }
-        
-      } else if (mood === "astralweb") {
-        // Astral Constellation Web (star nodes connected dynamically by glowing laser chords)
-        
-        const nCnt = isLite ? 26 : 46, nodes = [];
-        for (let i = 0; i < nCnt; i++) {
-          const ang = (i / nCnt) * Math.PI * 2 + Math.sin(nowT * 0.35 + i * 1.4) * 0.16;
-          const rr = outerR + 24 + ((i * 53) % 88) + Math.cos(nowT * 0.55 + i) * 14;
-          nodes.push({ x: hub.x + Math.cos(ang) * rr, y: hub.y + Math.sin(ang) * rr, col: pal[i % 3], maj: i % 4 === 0 });
-        }
-        for (let i = 0; i < nodes.length; i++) {
-          for (let j = i + 1; j < nodes.length; j++) {
-            const dist = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
-            if (dist < 78) {
-              ctx.strokeStyle = nodes[i].col; ctx.lineWidth = 1.0;
-              ctx.globalAlpha = (1 - dist / 78) * 0.65;
-              ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); ctx.stroke();
-            }
-          }
-        }
-        nodes.forEach(nd => {
-          ctx.fillStyle = nd.col; ctx.shadowColor = nd.col; ctx.shadowBlur = 12; ctx.globalAlpha = 0.92;
-          ctx.beginPath(); ctx.arc(nd.x, nd.y, nd.maj ? 2.8 : 1.7, 0, Math.PI * 2); ctx.fill();
-        });
-        
-      } else if (mood === "cosmicsilk" || mood === "auroraribbons") {
+      if (false) {} else if (mood === "cosmicsilk" || mood === "auroraribbons") {
         // Keep Cosmic Silk micro-sparks 100% untouched
         for (let i = 0; i < 88; i++) {
           const baseA = Math.PI * 0.42 + ((i * 0.6180339) % 1) * span;
