@@ -286,7 +286,7 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
         $raw = $e.TryGetWebMessageAsString()
-        if ($raw -and $raw.Contains('"hitZones"')) { try { $script:kronosHit = $raw | ConvertFrom-Json; $script:drawerOpen = [bool]$script:kronosHit.full } catch {}; return }
+        if ($raw -and $raw.Contains('"hitZones"')) { try { $script:kronosHit = $raw | ConvertFrom-Json; $wasOpen = [bool]$script:drawerOpen; $script:drawerOpen = [bool]$script:kronosHit.full; if ($script:drawerOpen -ne $wasOpen) { $h = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; $ex = [KronosWin32]::GetWindowLong($h, -20); if ($script:drawerOpen) { $null = [KronosWin32]::SetWindowLong($h, -20, ($ex -band (-bnot 0x08000000))); $wv.Focus() | Out-Null } else { $null = [KronosWin32]::SetWindowLong($h, -20, ($ex -bor 0x08000000)) } } } catch {}; return }
         if ($raw -and $raw.Contains('"editTagline"')) {
             if ($script:tagDlgOpen) { return }; $script:tagDlgOpen = $true
             try {
@@ -442,5 +442,6 @@ $win.Add_Closed({
 })
 
 $win.ShowDialog() | Out-Null
+
 
 
