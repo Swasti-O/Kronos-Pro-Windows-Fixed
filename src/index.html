@@ -2899,7 +2899,7 @@ syncUI(); requestAnimationFrame(render);
       const r = el.getBoundingClientRect();
       if (r.width > 4 && r.height > 4) rects.push([Math.round(r.left - 8), Math.round(r.top - 8), Math.round(r.right + 8), Math.round(r.bottom + 8)]);
     });
-    rects.push([window.innerWidth - 480, window.innerHeight - 72, window.innerWidth, window.innerHeight]); const drEl = document.getElementById("drawer"); const full = !!((typeof dragMode !== "undefined" && dragMode) || (drEl && getComputedStyle(drEl).display !== "none" && drEl.offsetWidth > 0)); const _bd = window._dialCircle || { x: window.innerWidth * 0.8, y: window.innerHeight * 0.25, r: 280 }; const _isAnimActive = !!(window._lastAmbMood || (typeof cfg !== "undefined" && (cfg._presetName === "sparkle" || (cfg.colHero || "").toLowerCase() === "#10b981"))); const d = _isAnimActive ? { x: _bd.x, y: _bd.y, r: _bd.r + 175 } : _bd;
+    rects.push([window.innerWidth - 480, window.innerHeight - 72, window.innerWidth, window.innerHeight]); const drEl = document.getElementById("drawer"); const full = !!((typeof dragMode !== "undefined" && dragMode) || (drEl && getComputedStyle(drEl).display !== "none" && drEl.offsetWidth > 0)); const _rawBd = window._dialCircle || { x: window.innerWidth * 0.8, y: window.innerHeight * 0.25, r: 280 }; const _vizExtra = (typeof cfg !== "undefined" && cfg.audioViz !== false) ? Math.max(0, (cfg.audioGap ?? -14) + Math.round(115 * (cfg.audioSize || 1.0)) - 95) : 0; const _bd = { x: _rawBd.x, y: _rawBd.y, r: _rawBd.r + _vizExtra }; const _isAnimActive = !!(window._lastAmbMood || (typeof cfg !== "undefined" && (cfg._presetName === "sparkle" || (cfg.colHero || "").toLowerCase() === "#10b981"))); const d = _isAnimActive ? { x: _bd.x, y: _bd.y, r: _bd.r + 175 } : _bd;
     const _msg = JSON.stringify({ type: "hitZones", full, dial: d, sen: (cfg.showSenRings !== false ? window._senCircle : null), date: (cfg.showHub !== false ? window._dateCircle : null), rects });
     if (_msg !== window._lastHitMsg) { window._lastHitMsg = _msg; window.chrome?.webview?.postMessage(_msg); }
   }; setInterval(_pushHitZones, 120); document.addEventListener("click", () => { _pushHitZones(); requestAnimationFrame(_pushHitZones); }, true);
@@ -2991,6 +2991,7 @@ syncUI(); requestAnimationFrame(render);
 })();
 </script>
 </body></html>
+
 
 
 
