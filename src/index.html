@@ -252,7 +252,7 @@
   <div class="row"><span>Minute Ring</span><input type="color" id="colMin" value="#818cf8"></div>
   <div class="row"><span>Second Ring</span><input type="color" id="colSec" value="#34d399"></div>
   <div class="row"><span>Center Hero Text</span><input type="color" id="colHero" value="#4ade80"></div>
-  <div class="sec-title">Clock &amp; Sensor Geometry</div>
+  <div class="sec-title">Element Visibility</div><label class="row"><span>Clock Rings (Hr / Min / Sec)</span><input type="checkbox" id="cShowClkRings" checked></label><label class="row"><span>Sensor Telemetry Rings</span><input type="checkbox" id="cShowSenRings" checked></label><label class="row"><span>Center Hub (Hero &amp; Date)</span><input type="checkbox" id="cShowHub" checked></label><label class="row"><span>Audio Visualizer Ring</span><input type="checkbox" id="cVisAudio" checked></label><label class="row"><span>Media Controls Pill</span><input type="checkbox" id="cVisMedia" checked></label><label class="row"><span>Animated Theme Aura FX</span><input type="checkbox" id="cShowAmbFx" checked></label><div class="sec-title">Clock &amp; Sensor Geometry</div>
   <div class="col"><div class="col-head"><span>Clock Diameter</span><span id="vClkDia">0.30</span></div><input type="range" id="rClkDia" min="0.08" max="0.95" step="0.01" value="0.30"></div>
   <div class="col"><div class="col-head"><span>Sensor Diameter</span><span id="vSenDia">0.43</span></div><input type="range" id="rSenDia" min="0.08" max="0.95" step="0.01" value="0.43"></div>
   <div class="col"><div class="col-head"><span>Clock Spacing</span><span id="vClkSp">20px</span></div><input type="range" id="rClkSp" min="8" max="36" step="1" value="20"></div>
@@ -332,7 +332,7 @@ if (window.chrome && window.chrome.webview) {
 }
 
 const defaults = {
-  triple: true, h24: false, pills: true, rotDial: true, ccw: false, quartz: false, dial: 0, bezel: 0, font: "Segoe UI", arcW: 4, trkOp: 0.28, glow: 10, capSz: 1.0, capRot: true, opacity: 1.0,
+  showClkRings: true, showSenRings: true, showHub: true, showAmbFx: true, triple: true, h24: false, pills: true, rotDial: true, ccw: false, quartz: false, dial: 0, bezel: 0, font: "Segoe UI", arcW: 4, trkOp: 0.28, glow: 10, capSz: 1.0, capRot: true, opacity: 1.0,
   colHr: "#38bdf8", colMin: "#818cf8", colSec: "#34d399", colHero: "#4ade80",
   clkDia: 0.24, senDia: 0.34, clkSp: 20, senSp: 12, clkArc: 234, senArc: 234, rot: 135, senRot: 135, senCcw: false, senNums: false, hero: 1.0, dateSz: 1.0, showHero: true, dateFmt: "MY", showDay: true, showAmpm: true, pomoChime: true, pomoAutoBreak: true,
   sCpu: true, colCpu: "#f43f5e", sRam: true, colRam: "#a855f7", sBat: true, colBat: "#22c55e",
@@ -350,7 +350,7 @@ let calOffset = 0, capHits = [], senHits = [], mousePos = { x: -999, y: -999 };
 const canvas = document.getElementById("canvas"); let ctx = canvas.getContext("2d");
 
 function syncUI() {
-  document.getElementById("cTriple").checked = cfg.triple;
+  document.getElementById("cTriple").checked = cfg.triple; if(document.getElementById("cShowClkRings")) document.getElementById("cShowClkRings").checked = cfg.showClkRings !== false; if(document.getElementById("cShowSenRings")) document.getElementById("cShowSenRings").checked = cfg.showSenRings !== false; if(document.getElementById("cShowHub")) document.getElementById("cShowHub").checked = cfg.showHub !== false; if(document.getElementById("cShowAmbFx")) document.getElementById("cShowAmbFx").checked = cfg.showAmbFx !== false; if(document.getElementById("cVisAudio")) document.getElementById("cVisAudio").checked = cfg.audioViz !== false; if(document.getElementById("cVisMedia")) document.getElementById("cVisMedia").checked = cfg.showMediaPill !== false;
   document.getElementById("c24h").checked = cfg.h24;
   document.getElementById("cPills").checked = cfg.pills;
   document.getElementById("cRotDial").checked = cfg.rotDial; document.getElementById("cCcw").checked = cfg.ccw; document.getElementById("cQuartz").checked = cfg.quartz;
@@ -451,7 +451,7 @@ document.getElementById("btnLock").addEventListener("click", () => { applyLockUI
 document.getElementById("cLock").addEventListener("change", e => { applyLockUI(e.target.checked); postHost({ type: "setLock", locked: e.target.checked }); });
 document.getElementById("cStartup").addEventListener("change", e => postHost({ type: "setStartup", enabled: e.target.checked }));
 document.getElementById("rOpacity").addEventListener("input", e => { cfg.opacity = parseFloat(e.target.value); saveCfg(); syncUI(); postHost({ type: "setOpacity", value: cfg.opacity }); });
-bind("cTriple","triple",false,true); bind("c24h","h24",false,true); bind("cPills","pills",false,true); bind("cRotDial","rotDial",false,true); bind("cCcw","ccw",false,true); bind("cQuartz","quartz",false,true);
+bind("cTriple","triple",false,true); bind("cShowClkRings","showClkRings",false,true); bind("cShowSenRings","showSenRings",false,true); bind("cShowHub","showHub",false,true); bind("cShowAmbFx","showAmbFx",false,true); document.getElementById("cVisAudio")?.addEventListener("change", e => { cfg.audioViz = e.target.checked; const m = document.getElementById("cAudioViz"); if (m) m.checked = cfg.audioViz; saveCfg(); }); document.getElementById("cVisMedia")?.addEventListener("change", e => { cfg.showMediaPill = e.target.checked; const m = document.getElementById("cMediaPill"); if (m) m.checked = cfg.showMediaPill; saveCfg(); }); bind("c24h","h24",false,true); bind("cPills","pills",false,true); bind("cRotDial","rotDial",false,true); bind("cCcw","ccw",false,true); bind("cQuartz","quartz",false,true);
 bind("sDial","dial",true,false); bind("sBezel","bezel",true,false);
 ["colHr","colMin","colSec","colHero","colCpu","colRam","colBat","colTemp","colNet","colDisk"].forEach(k => bind(k,k,false,false));
 ["sCpu","sRam","sBat","sTemp","sNet","sDisk"].forEach(k => bind(k,k,false,true));
@@ -1319,7 +1319,7 @@ let _lastRenderTs = 0; function render(ts) { if (window._kronosPaused) { setTime
 
   senHits = [];
   let sr = w * cfg.senDia;
-  sensors.forEach(s => {
+  if (cfg.showSenRings !== false) sensors.forEach(s => {
     drawTrack(sx, sy, sr, sStart, sSweep, s.col, cfg.dial, 10, 0, !cfg.senNums);
     const endA = sStart + sSweep * Math.max(0.03, s.val);
     ctx.save(); ctx.strokeStyle = s.col; ctx.lineWidth = Math.max(2, cfg.arcW * 0.8); ctx.lineCap = "round"; ctx.shadowColor = s.col; ctx.shadowBlur = cfg.glow * 0.8;
@@ -1970,7 +1970,7 @@ if (cfg.audioViz !== false && _hasAudio) {
   clkRings.push({ kind: "min", frac: minFrac, col: cfg.colMin, txt: String(min).padStart(2, "0"), max: 60 });
   clkRings.push({ kind: "sec", frac: secFrac, col: cfg.colSec, txt: String(Math.floor(sec)).padStart(2, "0"), max: 60 });
 
-  clkRings.forEach(r => {
+  if (cfg.showClkRings !== false) clkRings.forEach(r => {
     const f = Math.max(0.01, r.frac);
     const dialRot = cfg.rotDial ? -(cSweep * f) : 0;
     const capA = cfg.rotDial ? cStart : (cStart + cSweep * f);
@@ -1987,7 +1987,7 @@ if (cfg.audioViz !== false && _hasAudio) {
     cr -= cfg.clkSp;
   });
 
-  const dx = cx + cfg.dateOff.x, dy = cy + cfg.dateOff.y;
+  const dx = cx + cfg.dateOff.x, dy = cy + cfg.dateOff.y; if (cfg.showHub !== false) {
   const months = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
   const days = ["SUNDAY","MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"];
   ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -2114,10 +2114,10 @@ if (cfg.audioViz !== false && _hasAudio) {
     }
     ctx.restore();
   }
-  window._dialCircle = { x: Math.round(kx), y: Math.round(ky), r: Math.round(w * cfg.clkDia + 95) }; window._senCircle = { x: Math.round(sx), y: Math.round(sy), r: Math.round(w * cfg.senDia + 95) }; window._dateCircle = { x: Math.round(dx), y: Math.round(dy), r: Math.round(135 * (cfg.hero || 1)) }; if (dragMode) {
-    drawCapsule(kx, ky - w * cfg.clkDia - 14, "\u2725 CLOCK RINGS", "#38bdf8", 0, false, -Math.PI/2);
-    drawCapsule(sx, sy + w * cfg.senDia + 14, "\u2725 SENSORS", "#f43f5e", 0, false, Math.PI/2);
-    drawCapsule(dx, dy - 48 * cfg.hero, "\u2725 DATE", "#4ade80", 0, false, -Math.PI/2); drawCapsule(vx, vy + Math.max(16, (w * cfg.clkDia) + (cfg.audioGap ?? -14)), "\u2725 VISUALIZER", "#a855f7", 0, false, Math.PI/2);
+  } window._dialCircle = { x: Math.round(kx), y: Math.round(ky), r: (cfg.showClkRings === false && cfg.audioViz === false) ? 20 : Math.round(w * cfg.clkDia + 95) }; window._senCircle = { x: Math.round(sx), y: Math.round(sy), r: Math.round(w * cfg.senDia + 95) }; window._dateCircle = { x: Math.round(dx), y: Math.round(dy), r: Math.round(135 * (cfg.hero || 1)) }; if (dragMode) {
+    if (cfg.showClkRings !== false) drawCapsule(kx, ky - w * cfg.clkDia - 14, "\u2725 CLOCK RINGS", "#38bdf8", 0, false, -Math.PI/2);
+    if (cfg.showSenRings !== false) drawCapsule(sx, sy + w * cfg.senDia + 14, "\u2725 SENSORS", "#f43f5e", 0, false, Math.PI/2);
+    if (cfg.showHub !== false) drawCapsule(dx, dy - 48 * cfg.hero, "\u2725 DATE", "#4ade80", 0, false, -Math.PI/2); if (cfg.audioViz !== false) drawCapsule(vx, vy + Math.max(16, (w * cfg.clkDia) + (cfg.audioGap ?? -14)), "\u2725 VISUALIZER", "#a855f7", 0, false, Math.PI/2);
   }
   requestAnimationFrame(render);
 }
@@ -2651,7 +2651,7 @@ syncUI(); requestAnimationFrame(render);
     { cat: "clock", title: "Center Hub & Date", ids: ["cShowHero", "sDateFmt", "cShowDay", "cShowAmpm"] },
     { cat: "clock", title: "Built-in Pomodoro & Stopwatch", ids: ["cPomoChime", "cPomoAuto", "pPhase", "pDec", "pInc", "pTog", "pRst", "swTog", "swLap", "swRst"] },
 
-    { cat: "layout", title: "Clock Rings Geometry", ids: ["cDrag", "rClkDia", "rClkSp", "rClkArc", "rRot", "rHero", "rDate"] },
+    { cat: "layout", title: "Element Visibility (Show / Hide)", ids: ["cShowClkRings", "cShowSenRings", "cShowHub", "cVisAudio", "cVisMedia", "cShowAmbFx"] }, { cat: "layout", title: "Clock Rings Geometry", ids: ["cDrag", "rClkDia", "rClkSp", "rClkArc", "rRot", "rHero", "rDate"] },
     { cat: "layout", title: "Sensor Rings Geometry", ids: ["rSenDia", "rSenSp", "rSenArc", "rSenRot", "cSenCcw"] },
     { cat: "layout", title: "Visualizer Ring Geometry", ids: ["rAudioGap", "rAudioSize", "rAudioThick", "rVizArcDeg", "rVizRot"] },
     { cat: "layout", title: "Shared Ring & Capsule Scale", ids: ["rArcW", "rCapSz", "rFontSz", "cCapRot"] },
@@ -2900,7 +2900,7 @@ syncUI(); requestAnimationFrame(render);
       if (r.width > 4 && r.height > 4) rects.push([Math.round(r.left - 8), Math.round(r.top - 8), Math.round(r.right + 8), Math.round(r.bottom + 8)]);
     });
     rects.push([window.innerWidth - 480, window.innerHeight - 72, window.innerWidth, window.innerHeight]); const drEl = document.getElementById("drawer"); const full = !!((typeof dragMode !== "undefined" && dragMode) || (drEl && getComputedStyle(drEl).display !== "none" && drEl.offsetWidth > 0)); const _bd = window._dialCircle || { x: window.innerWidth * 0.8, y: window.innerHeight * 0.25, r: 280 }; const _isAnimActive = !!(window._lastAmbMood || (typeof cfg !== "undefined" && (cfg._presetName === "sparkle" || (cfg.colHero || "").toLowerCase() === "#10b981"))); const d = _isAnimActive ? { x: _bd.x, y: _bd.y, r: _bd.r + 175 } : _bd;
-    const _msg = JSON.stringify({ type: "hitZones", full, dial: d, sen: window._senCircle, date: window._dateCircle, rects });
+    const _msg = JSON.stringify({ type: "hitZones", full, dial: d, sen: (cfg.showSenRings !== false ? window._senCircle : null), date: (cfg.showHub !== false ? window._dateCircle : null), rects });
     if (_msg !== window._lastHitMsg) { window._lastHitMsg = _msg; window.chrome?.webview?.postMessage(_msg); }
   }; setInterval(_pushHitZones, 120); document.addEventListener("click", () => { _pushHitZones(); requestAnimationFrame(_pushHitZones); }, true);
 })();
@@ -2991,6 +2991,7 @@ syncUI(); requestAnimationFrame(render);
 })();
 </script>
 </body></html>
+
 
 
 
