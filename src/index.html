@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -85,7 +85,7 @@
 <button id="donePill">&#10003; DONE EDITING</button><div id="lockToast" style="display:none; position:absolute; top:14px; left:50%; transform:translateX(-50%); background:rgba(14,18,26,0.92); border:1px solid #f59e0b; color:#fbbf24; padding:5px 12px; border-radius:14px; font-size:11px; font-weight:700; z-index:40;">&#128274; CLICK-THROUGH LOCKED &bull; PRESS CTRL+ALT+L TO UNLOCK</div>
 <div id="modeBar" style="display:none; position:absolute; bottom:46px; right:14px; background:rgba(14,18,26,0.92); border:1px solid rgba(255,255,255,0.22); border-radius:14px; padding:6px 10px; gap:6px; align-items:center; z-index:22;"></div>
 <div id="hud">
-  <button class="pill" id="btnDrag" style="display:none;"></button><select class="pill" id="selLayout" style="outline:none;"><option id="optLayoutOff" value="off">&#10021; Layout</option><option value="whole">&#10021; Whole Widget</option><option value="clock">&#128338; Time Ring</option><option value="sensors">&#128202; Sensors Ring</option><option value="date">&#128197; Date &amp; Hub</option></select>
+  <button class="pill" id="btnDrag" style="display:none;"></button><select class="pill" id="selLayout" style="outline:none;"><option id="optLayoutOff" value="off">&#10021; Layout</option><option value="whole">&#10021; Whole Widget</option><option value="clock">&#128338; Time Ring</option><option value="sensors">&#128202; Sensors Ring</option><option value="date">&#128197; Date &amp; Hub</option><option value="viz">&#127925; Visualizer Ring</option></select>
   <select class="pill" id="selMode" style="outline:none;">
     <option value="clock">&#128338; Clock</option>
     <option value="pomo">&#9201; Pomodoro</option>
@@ -112,19 +112,55 @@
   <div class="sec-title">Audio Visualizer Ring</div>
   <label class="row"><span>Show Media Controls Pill</span><input type="checkbox" id="cMediaPill" checked></label><div class="row"><span>Media Pill Size</span><input type="range" id="rMediaSz" min="0.6" max="2.2" step="0.05" value="1"></div><div class="row"><span>Media Pill Opacity</span><input type="range" id="rMediaOp" min="0.2" max="1" step="0.05" value="0.9"></div>
   <label class="row"><span>Enable Audio Visualizer</span><input type="checkbox" id="cAudioViz" checked></label>
+  <div id="vizPresetBar" style="display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin:4px 0 6px 0;">
+    <button type="button" class="pill vpre" data-vp="basscannon" style="padding:5px 6px;font-size:10.5px;text-align:center;">&#128266; Bass Cannon</button>
+    <button type="button" class="pill vpre" data-vp="studioeq" style="padding:5px 6px;font-size:10.5px;text-align:center;">&#127898; Studio EQ</button>
+    <button type="button" class="pill vpre" data-vp="mandala" style="padding:5px 6px;font-size:10.5px;text-align:center;">&#129719; Ambient Mandala</button>
+    <button type="button" class="pill vpre" data-vp="cyber" style="padding:5px 6px;font-size:10.5px;text-align:center;">&#9889; Cyber Hyperdrive</button>
+    <button type="button" class="pill vpre" data-vp="liquid" style="padding:5px 6px;font-size:10.5px;text-align:center;">&#127754; Liquid Chill</button>
+    <button type="button" class="pill vpre" data-vp="radar" style="padding:5px 6px;font-size:10.5px;text-align:center;">&#127919; Tactical Radar</button>
+  </div>
   <div class="row"><span>Visualizer Style</span><select id="sAudioStyle"><option value="prism">Prism Crown &amp; Light Beams</option>
     <option value="warp">Warp Speed Streaks</option>
     <option value="web">Constellation Laser Web</option>
     <option value="flames">Diamond Flame Spires</option>
     <option value="sawtooth">Cyber Sawtooth Matrix</option>
     <option value="comets">Orbital Plasma Comets</option>
-    <option value="lotus">Kaleidoscope Lotus Petals</option><option value="vortex">Vortex Turbine Blades</option><option value="supernova">Starburst Supernova</option><option value="mandala">Harmonic Mandala Petals</option><option value="nebula">Nebula Spectrum &amp; Sparks</option><option value="aurora">Aurora Silk Ribbon</option><option value="plasma">Liquid Plasma Ripples</option><option value="shockwave">Shockwave Echo Rings</option><option value="ecg">Cyber ECG Electric Wave</option><option value="helix">Orbital Dual Helix</option><option value="bars">Radial Equalizer Bars</option><option value="mirror">Dual Mirror Pulse (In/Out)</option><option value="wave">Smooth Neon Waveform</option><option value="dots">Orbital LED Dot Matrix</option><option value="rays">Chrono Needle Rays</option><option value="halo">Solid Bass Aura Halo</option></select></div>
-  <div class="row"><span>Visualizer Color</span><select id="sAudioCol"><option value="match">Match Clock Theme</option><option value="bugatti">Bugatti Orange &amp; Amber</option><option value="cyber">Cyberpunk Neon</option><option value="ferrari">Ferrari Rosso &amp; Gold</option><option value="matrix">Emerald Matrix</option><option value="sparkle">&#10024; Emerald Sparkle</option><option value="sswer">&#128005; SSWER Tiger</option><option value="arctic">Arctic Ice Blue</option><option value="gold">24K Luxury Gold</option><option value="sunset">Synthwave Sunset</option></select></div>
+    <option value="lotus">Kaleidoscope Lotus Petals</option><option value="vortex">Vortex Turbine Blades</option><option value="supernova">Starburst Supernova</option><option value="mandala">Harmonic Mandala Petals</option><option value="nebula">Nebula Spectrum &amp; Sparks</option><option value="aurora">Aurora Silk Ribbon</option><option value="plasma">Liquid Plasma Ripples</option><option value="shockwave">Shockwave Echo Rings</option><option value="ecg">Cyber ECG Electric Wave</option><option value="helix">Orbital Dual Helix</option><option value="bars">Radial Equalizer Bars</option><option value="mirror">Dual Mirror Pulse (In/Out)</option><option value="wave">Smooth Neon Waveform</option><option value="dots">Orbital LED Dot Matrix</option><option value="rays">Chrono Needle Rays</option><option value="halo">Solid Bass Aura Halo</option>
+    <optgroup label="v2.6 Signature Engines">
+      <option value="iris">Sonic Iris Aperture</option>
+      <option value="mercury">Liquid Mercury Wave</option>
+      <option value="corona">Solar Corona Flares</option>
+      <option value="escapement">Chrono Escapement Gears</option>
+      <option value="lattice">Quantum Hex Lattice</option>
+      <option value="prismfan">Prism Spectrum Fan</option>
+      <option value="sonar">Tactical Sonar Ping</option>
+      <option value="torus">Plasma Torus Rings</option>
+    </optgroup></select></div>
+  <div class="row"><span>Visualizer Color</span><select id="sAudioCol"><option value="match">Match Clock Theme</option><option value="custom">&#127912; Custom Manual Colors</option><option value="bugatti">Bugatti Orange &amp; Amber</option><option value="cyber">Cyberpunk Neon</option><option value="ferrari">Ferrari Rosso &amp; Gold</option><option value="matrix">Emerald Matrix</option><option value="sparkle">&#10024; Emerald Sparkle</option><option value="sswer">&#128005; SSWER Tiger</option><option value="arctic">Arctic Ice Blue</option><option value="gold">24K Luxury Gold</option><option value="sunset">Synthwave Sunset</option></select></div>
+  <div id="vizManualColors" style="display:none;flex-direction:column;gap:6px;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);">
+    <div class="row"><span>Primary / Base</span><input type="color" id="colViz1" value="#38bdf8"></div>
+    <div class="row"><span>Secondary / Peak</span><input type="color" id="colViz2" value="#f43f5e"></div>
+    <div class="row"><span>Accent / Spark</span><input type="color" id="colViz3" value="#a855f7"></div>
+  </div>
   <div class="col"><div class="col-head"><span>Audio Sensitivity</span><span id="vAudioSens">140%</span></div><input type="range" id="rAudioSens" min="40" max="300" step="10" value="140"></div>
     <div class="col"><div class="col-head"><span>Visualizer Ring Gap</span><span id="vAudioGap">-14px</span></div><input type="range" id="rAudioGap" min="-250" max="250" step="1" value="-14"></div>
   <div class="col"><div class="col-head"><span>Visualizer Size (Reach)</span><span id="vAudioSize">100%</span></div><input type="range" id="rAudioSize" min="25" max="300" step="5" value="100"></div>
   <div class="col"><div class="col-head"><span>Visualizer Thickness</span><span id="vAudioThick">100%</span></div><input type="range" id="rAudioThick" min="30" max="300" step="10" value="100"></div>
+  <div class="col"><div class="col-head"><span>Visualizer Arc Sweep</span><span id="vVizArcDeg">360&deg;</span></div><input type="range" id="rVizArcDeg" min="40" max="360" step="2" value="360"></div>
+  <div class="col"><div class="col-head"><span>Visualizer Rotation</span><span id="vVizRot">135&deg;</span></div><input type="range" id="rVizRot" min="0" max="360" step="5" value="135"></div>
   <div class="col"><div class="col-head"><span>Visualizer Neon Glow</span><span id="vAudioGlow">65%</span></div><input type="range" id="rAudioGlow" min="0" max="100" step="5" value="65"></div>
+  <div class="row"><span>Peak Limit Curve</span><select id="sVizCurve"><option value="linear">Linear (Direct)</option><option value="punch">Punchy (Explosive Drops)</option><option value="soft">Soft Limiter (Smooth Cap)</option></select></div>
+  <div class="col"><div class="col-head"><span>Bass Gain (Low)</span><span id="vVizBass">100%</span></div><input type="range" id="rVizBass" min="20" max="250" step="10" value="100"></div>
+  <div class="col"><div class="col-head"><span>Bass Max Reach Limit</span><span id="vVizBassCap">135%</span></div><input type="range" id="rVizBassCap" min="20" max="150" step="5" value="135"></div>
+  <div class="col"><div class="col-head"><span>Mid Gain (Vocals)</span><span id="vVizMid">100%</span></div><input type="range" id="rVizMid" min="20" max="250" step="10" value="100"></div>
+  <div class="col"><div class="col-head"><span>Mid Max Reach Limit</span><span id="vVizMidCap">110%</span></div><input type="range" id="rVizMidCap" min="20" max="150" step="5" value="110"></div>
+  <div class="col"><div class="col-head"><span>Treble Gain (Highs)</span><span id="vVizTreb">100%</span></div><input type="range" id="rVizTreb" min="20" max="250" step="10" value="100"></div>
+  <div class="col"><div class="col-head"><span>Treble Max Reach Limit</span><span id="vVizTrebCap">85%</span></div><input type="range" id="rVizTrebCap" min="20" max="150" step="5" value="85"></div>
+  <div class="col"><div class="col-head"><span>Reaction Smoothing</span><span id="vVizSmooth">35%</span></div><input type="range" id="rVizSmooth" min="0" max="90" step="5" value="35"></div>
+  <div class="col"><div class="col-head"><span>Visualizer Spin Speed</span><span id="vVizSpin">0%</span></div><input type="range" id="rVizSpin" min="-100" max="100" step="5" value="0"></div>
+  <div class="row"><span>Symmetry Layout</span><select id="sVizSym", "sVizArc"><option value="2">2x Bilateral Mirror</option><option value="4">4x Kaleidoscope</option><option value="6">6x Mandala Symmetry</option><option value="1">360&deg; Full Sweep</option></select></div>
+  <div class="row"><span>Visualizer Arc Span</span><select id="sVizArc"><option value="match">Match Clock Arc</option><option value="custom">Independent Custom Arc</option><option value="full">Full 360&deg; Circle</option></select></div>
   <div class="row" style="font-weight:800;font-size:13px;"><span>Kronos Pro v3.1</span><button class="pill" id="btnCloseCfg" style="padding:2px 8px;">&#10005;</button></div>
       <div class="sec-title">Window &amp; Startup</div>
   <div class="row"><span>Target Monitor</span><select id="sMonitor"><option value="0">Monitor 1 (Primary)</option></select></div>
@@ -297,7 +333,7 @@ const defaults = {
   clkDia: 0.30, senDia: 0.43, clkSp: 20, senSp: 12, clkArc: 234, senArc: 234, rot: 135, senRot: 135, senCcw: false, senNums: false, hero: 1.0, dateSz: 1.0, showHero: true, dateFmt: "MY", showDay: true, showAmpm: true, pomoChime: true, pomoAutoBreak: true,
   sCpu: true, colCpu: "#f43f5e", sRam: true, colRam: "#a855f7", sBat: true, colBat: "#22c55e",
   sTemp: true, colTemp: "#f97316", sNet: true, colNet: "#06b6d4", sDisk: true, colDisk: "#eab308",
-  clkOff: { x: 0, y: 0 }, senOff: { x: 0, y: 0 }, dateOff: { x: 0, y: 0 }
+  vizCurve: "linear", vizBass: 1.0, vizBassCap: 1.35, vizMid: 1.0, vizMidCap: 1.10, vizTreb: 1.0, vizTrebCap: 0.85, vizSmooth: 0.35, vizSpin: 0, vizSym: 2, audioViz: true, audioStyle: "prism", audioCol: "match", audioSens: 1.4, audioGap: -14, audioSize: 1.0, audioThick: 1.0, audioGlow: 65, vizArc: "match", vizCol1: "#38bdf8", vizCol2: "#f43f5e", vizCol3: "#a855f7", clkOff: { x: 0, y: 0 }, senOff: { x: 0, y: 0 }, dateOff: { x: 0, y: 0 }, vizOff: { x: 0, y: 0 }, vizArcDeg: 360, vizRot: 135
 };
 
 let cfg = Object.assign({}, defaults, JSON.parse(localStorage.getItem("kronos_win_cfg") || "{}"));
@@ -446,7 +482,7 @@ if (_selL) {
     if (!_pd || !dragMode) return;
     const dx = e.clientX - _lx, dy = e.clientY - _ly; _lx = e.clientX; _ly = e.clientY;
     const t = window._layoutTarget || "whole";
-    if (t === "whole") { cfg.clkOff.x += dx; cfg.clkOff.y += dy; cfg.senOff.x += dx; cfg.senOff.y += dy; cfg.dateOff.x += dx; cfg.dateOff.y += dy; }
+    if (t === "whole") { cfg.clkOff.x += dx; cfg.clkOff.y += dy; cfg.senOff.x += dx; cfg.senOff.y += dy; cfg.dateOff.x += dx; cfg.dateOff.y += dy; if (!cfg.vizOff) cfg.vizOff = {x:0,y:0}; cfg.vizOff.x += dx; cfg.vizOff.y += dy; } else if (t === "viz") { if (!cfg.vizOff) cfg.vizOff = {x:0,y:0}; cfg.vizOff.x += dx; cfg.vizOff.y += dy; }
     else if (t === "clock") { cfg.clkOff.x += dx; cfg.clkOff.y += dy; }
     else if (t === "sensors") { cfg.senOff.x += dx; cfg.senOff.y += dy; }
     else if (t === "date") { cfg.dateOff.x += dx; cfg.dateOff.y += dy; }
@@ -601,11 +637,13 @@ canvas.addEventListener("wheel", e => {
       const d = up ? 2 : -2;
       if (t === "whole" || t === "clock") cfg.clkSp = cl((cfg.clkSp ?? 20) + d, 6, 60);
       if (t === "whole" || t === "sensors") cfg.senSp = cl((cfg.senSp ?? 12) + d, 4, 48);
+      if (t === "viz") cfg.audioGap = cl((cfg.audioGap ?? -14) + d * 2, -250, 250);
       if (t === "date") cfg.dateSz = cl((cfg.dateSz || 1.0) * (up ? 1.04 : 0.96), 0.45, 2.20);
     } else {
       const s = up ? 1.035 : 0.965;
       if (t === "whole" || t === "clock") cfg.clkDia = cl((cfg.clkDia || 0.30) * s, 0.10, 0.55);
       if (t === "whole" || t === "sensors") cfg.senDia = cl((cfg.senDia || 0.43) * s, 0.10, 0.55);
+      if (t === "viz") cfg.audioSize = cl((cfg.audioSize || 1.0) * s, 0.25, 3.0);
       if (t === "whole" || t === "date") {
         cfg.hero = cl((cfg.hero || 1.0) * s, 0.45, 2.20);
         cfg.dateSz = cl((cfg.dateSz || 1.0) * s, 0.45, 2.20);
@@ -676,6 +714,13 @@ function drawTrack(x, y, r, startA, sweepA, color, style, maxVal, rotOffset, hid
       ent = { oc, pad }; _trackCache.set(key, ent);
     }
     ctx.save();
+    if (Math.abs(sweepA) < Math.PI * 1.999) {
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.arc(x, y, r + 28, startA - 0.04 * Math.sign(sweepA || 1), startA + sweepA + 0.04 * Math.sign(sweepA || 1), sweepA < 0);
+      ctx.closePath();
+      ctx.clip();
+    }
     ctx.translate(x, y);
     ctx.rotate(startA + (rotOffset || 0));
     ctx.drawImage(ent.oc, -ent.pad, -ent.pad);
@@ -1100,7 +1145,7 @@ function _drawTrackDirect(x, y, r, startA, sweepA, color, style, maxVal, rotOffs
   if (style === 3) {
     // 3: Swiss Railway (thick outer bezel + bold rectangular baton markers)
     ctx.globalAlpha = cfg.trkOp; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(x, y, r + 4, a0, a1); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, r + 4, a0, a1, sweepA < 0); ctx.stroke();
     for (let i = 0; i <= steps; i++) {
       const a = a0 + sweepA * (i / steps);
       const isMajor = (steps <= 24) ? true : (i % 5 === 0);
@@ -1281,28 +1326,55 @@ let _lastRenderTs = 0; function render(ts) { if (window._kronosPaused) { setTime
   capHits = [];
   const _bad = o => !o || !Number.isFinite(o.x) || !Number.isFinite(o.y) || Math.abs(o.x) > w * 0.95 || Math.abs(o.y) > h * 0.95; if (_bad(cfg.clkOff) || _bad(cfg.senOff) || _bad(cfg.dateOff)) { cfg.clkOff = { x: 0, y: 0 }; cfg.senOff = { x: 0, y: 0 }; cfg.dateOff = { x: 0, y: 0 }; saveCfg(); } const kx = cx + cfg.clkOff.x, ky = cy + cfg.clkOff.y; window._hubPos = { x: kx + (cfg.dateOff?.x || 0), y: ky + (cfg.dateOff?.y || 0), r: 105 * (cfg.dateSz || 1) };
   const _hasAudio = (window._aL > 0.001 || window._aR > 0.001 || (window._sparks && window._sparks.length > 0) || (window._ripples && window._ripples.length > 0) || (window._bands && window._bands[0] > 0.003));
+const vx = cx + (cfg.vizOff?.x || 0), vy = cy + (cfg.vizOff?.y || 0);
 if (cfg.audioViz !== false && _hasAudio) {
     const rawGap = (cfg.audioGap !== undefined) ? cfg.audioGap : -14, vizR = Math.max(16, (w * cfg.clkDia) + rawGap), sens = cfg.audioSens || 1.40, vSize = cfg.audioSize || 1.0, vThick = cfg.audioThick || 1.0, glowAmt = ((cfg.audioGlow !== undefined) ? cfg.audioGlow : 65) / 100;
     const nowMs = performance.now(), dt = Math.min(0.05, Math.max(0.001, (nowMs - (window._vizLastMs || nowMs)) / 1000)); window._vizLastMs = nowMs;
     const rawL = window._aL || 0, rawR = window._aR || 0, rawAvg = (rawL + rawR) * 0.5;
-    if (rawAvg < 0.002) { window._audioFloor = 0; } else { const cf = window._audioFloor ?? rawAvg; window._audioFloor = rawAvg < cf ? rawAvg : (cf + (rawAvg - cf) * Math.min(1, dt * 1.6)); }
+    if (rawAvg < 0.002) { window._audioFloor = 0; if (window._bands && window._bands[0] < 0.004) window._bands.fill(0); } else { const cf = window._audioFloor ?? rawAvg; window._audioFloor = rawAvg < cf ? rawAvg : (cf + (rawAvg - cf) * Math.min(1, dt * 1.6)); }
     const floor = (window._audioFloor || 0) * 0.80, dynL = Math.max(0, rawL - floor) * 1.75, dynR = Math.max(0, rawR - floor) * 1.75;
     if (!window._bands) window._bands = new Float32Array(12);
     const rawDelta = Math.max(0, rawAvg - (window._prevRaw || 0)); window._prevRaw = rawAvg;
+    const vBass = cfg.vizBass ?? 1.0, vMid = cfg.vizMid ?? 1.0, vTreb = cfg.vizTreb ?? 1.0, vSm = cfg.vizSmooth ?? 0.35;
+    const cBass = cfg.vizBassCap ?? 1.35, cMid = cfg.vizMidCap ?? 1.10, cTreb = cfg.vizTrebCap ?? 0.85;
+    const vCurve = cfg.vizCurve || "linear";
+    const relScale = Math.max(0.12, 1.35 - vSm * 1.25);
     for (let b = 0; b < 12; b++) {
       const normB = b / 11, src = (b % 2 === 0) ? dynL : dynR;
-      const target = normB < 0.35 ? (src * 0.7 + rawDelta * 3.8 * (1 - normB)) : (src * (0.45 + 0.65 * Math.abs(Math.sin(nowMs * (0.008 + normB * 0.015) + b))) + rawDelta * 1.6);
-      const atk = 1 - Math.exp(-(28 + normB * 35) * dt), rel = 1 - Math.exp(-(10 + normB * 18) * dt);
+      const bandGain = b < 4 ? vBass : (b < 8 ? vMid : vTreb);
+      const bandCap = b < 4 ? cBass : (b < 8 ? cMid : cTreb);
+      let rawVal = (b < 4 ? (src * 0.7 + rawDelta * 3.8 * (1 - normB)) : (src * (0.45 + 0.65 * Math.abs(Math.sin(nowMs * (0.008 + normB * 0.015) + b))) + rawDelta * 1.6)) * bandGain;
+      if (vCurve === "punch") rawVal = Math.pow(Math.max(0, rawVal), 1.45);
+      else if (vCurve === "soft" && bandCap > 0.05) rawVal = bandCap * Math.tanh(rawVal / bandCap);
+      const target = Math.min(bandCap, rawVal);
+      const atk = 1 - Math.exp(-(28 + normB * 35) * dt), rel = 1 - Math.exp(-(10 + normB * 18) * relScale * dt);
       window._bands[b] += (target - window._bands[b]) * (target > window._bands[b] ? atk : rel);
     }
     const amp = Math.min(1.0, ((window._bands[0] + window._bands[4]) * 0.5) * sens), vStyle = cfg.audioStyle || "nebula", vTheme = cfg.audioCol || "match";
     const vizPalettes = { match:[cfg.colHr,cfg.colMin,cfg.colSec], bugatti:["#ff6b00","#fbbf24","#ffffff"], cyber:["#00f5d4","#f72585","#a855f7"], ferrari:["#ff1e00","#ffbe0b","#ffffff"], matrix:["#10b981","#34d399","#a7f3d0"], arctic:["#38bdf8","#818cf8","#e0f2fe"], gold:["#f59e0b","#fde68a","#f8fafc"], sunset:["#ff007f","#ff7b00","#ffd000"], tealconfetti:["#14b8a6","#5eead4","#fde68a"], cosmicsilk:["#f97316","#c084fc","#38bdf8"], champagnedust:["#f59e0b","#fbbf24","#fef3c7"], sakurabokeh:["#f472b6","#fbcfe8","#fde68a"], auroraribbons:["#34d399","#22d3ee","#a78bfa"], amethystdust:["#a855f7","#e879f9","#f3e8ff"], solarembers:["#f97316","#ef4444","#fde047"], sapphirewarp:["#38bdf8","#3b82f6","#f8fafc"], cyberpulse:["#00f5d4","#f72585","#38bdf8"], plasmaripple:["#22d3ee","#818cf8","#e0f2fe"], astralweb:["#818cf8","#38bdf8","#fde68a"], prismaticfiber:["#facc15","#22d3ee","#fb7185"] };
-    const pal = vizPalettes[vTheme] || vizPalettes.match;
+    const pal = vTheme === "custom" ? [cfg.vizCol1 || "#38bdf8", cfg.vizCol2 || "#f43f5e", cfg.vizCol3 || "#a855f7"] : (vizPalettes[vTheme] || vizPalettes.match);
+    const vSymMode = cfg.vizSym || 2;
+    const getBandVal = (frac, cap = 1.35) => {
+      const f = ((frac % 1) + 1) % 1;
+      const u = vSymMode === 1 ? f : Math.abs(((f * vSymMode) % 2) - 1);
+      const bIdx = Math.min(11, Math.floor(u * 11.99));
+      const bCap = bIdx < 4 ? cBass : (bIdx < 8 ? cMid : cTreb);
+      return Math.min(cap, bCap, window._bands[bIdx] * sens);
+    };
     const strokeGlow = (fn, bw, cCore, cGlow, al) => {
       if (glowAmt > 0.01) { ctx.save(); ctx.shadowColor = cGlow; ctx.shadowBlur = Math.round(4 + glowAmt * 14); ctx.strokeStyle = cCore; ctx.globalAlpha = al; ctx.lineWidth = bw; fn(); ctx.stroke(); ctx.restore(); return; }
       ctx.strokeStyle = cCore; ctx.globalAlpha = al; ctx.lineWidth = bw; fn(); ctx.stroke();
     };
     ctx.save(); ctx.shadowBlur = 0;
+    const effArc = (cfg.vizArc === "match") ? cfg.clkArc : (cfg.vizArcDeg ?? 360);
+    const effRot = (cfg.vizArc === "match") ? cfg.rot : (cfg.vizRot ?? 135);
+    if (effArc < 359) {
+      const vStart = (effRot * Math.PI) / 180, vSweep = ((cfg.ccw ? -1 : 1) * effArc * Math.PI) / 180;
+      const padA = 0.05 * Math.sign(vSweep || 1);
+      ctx.beginPath(); ctx.moveTo(vx, vy); ctx.arc(vx, vy, Math.max(w, h), vStart - padA, vStart + vSweep + padA, cfg.ccw); ctx.closePath(); ctx.clip();
+    }
+    ctx.translate(vx - kx, vy - ky);
+    if (cfg.vizSpin) { ctx.translate(kx, ky); ctx.rotate(nowMs * 0.0015 * (cfg.vizSpin / 100)); ctx.translate(-kx, -ky); }
     if (vStyle === "prism") {
       const segs = 180, pts = [];
       for (let i = 0; i < segs; i++) {
@@ -1338,7 +1410,7 @@ if (cfg.audioViz !== false && _hasAudio) {
           ctx.beginPath();
           for (let i = cIdx; i < cnt; i += 3) {
             const baseA = (i / cnt) * Math.PI * 2 - Math.PI / 2 + (vStyle === "vortex" ? nowMs * 0.0012 : (vStyle === "mandala" ? Math.sin(nowMs * 0.0015) * 0.2 : 0));
-            const sym = Math.abs(((i % (cnt / 2)) / (cnt / 2)) * 2 - 1), bVal = Math.min(1.35, window._bands[Math.min(11, Math.floor(sym * 12))] * sens);
+            const bVal = getBandVal(i / cnt, 1.35);
             if (vStyle === "vortex") { const len = (6 + bVal * 38) * vSize, twist = 0.28 + bVal * 0.25; ctx.moveTo(kx + Math.cos(baseA) * vizR, ky + Math.sin(baseA) * vizR); ctx.quadraticCurveTo(kx + Math.cos(baseA + twist * 0.5) * (vizR + len * 0.55), ky + Math.sin(baseA + twist * 0.5) * (vizR + len * 0.55), kx + Math.cos(baseA + twist) * (vizR + len), ky + Math.sin(baseA + twist) * (vizR + len)); }
             else if (vStyle === "supernova") { const isLong = (i % 2 === 0), len = (isLong ? (8 + bVal * 52) : (3 + bVal * 18)) * vSize; ctx.moveTo(kx + Math.cos(baseA) * (vizR - (isLong ? 4 * vSize : 0)), ky + Math.sin(baseA) * (vizR - (isLong ? 4 * vSize : 0))); ctx.lineTo(kx + Math.cos(baseA) * (vizR + len), ky + Math.sin(baseA) * (vizR + len)); }
             else { const petal = Math.abs(Math.sin(baseA * 6)) * (4 + bVal * 36) * vSize, px = kx + Math.cos(baseA) * (vizR + petal), py = ky + Math.sin(baseA) * (vizR + petal); if (i === cIdx) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
@@ -1480,10 +1552,101 @@ if (cfg.audioViz !== false && _hasAudio) {
       }
     } else if (vStyle === "halo") {
       strokeGlow(() => { ctx.beginPath(); ctx.arc(kx, ky, vizR, 0, Math.PI * 2); }, (2.0 + amp * 16.0 * vSize) * vThick, pal[2], pal[0], amp > 0.008 ? Math.min(0.94, 0.32 + amp * 0.62) : 0.22);
+    } else if (vStyle === "iris") {
+      const blades = 20, twist = 0.38 + amp * 0.58; ctx.lineCap = "round";
+      for (let i = 0; i < blades; i++) {
+        const a = (i / blades) * Math.PI * 2 - Math.PI / 2 + nowMs * 0.00035;
+        const bVal = getBandVal(i / blades, 1.4);
+        const rIn = vizR + 2 * vSize, rOut = vizR + (8 + bVal * 46) * vSize;
+        strokeGlow(() => { ctx.beginPath(); ctx.moveTo(kx + Math.cos(a) * rIn, ky + Math.sin(a) * rIn); ctx.quadraticCurveTo(kx + Math.cos(a + twist * 0.55) * ((rIn + rOut) * 0.52), ky + Math.sin(a + twist * 0.55) * ((rIn + rOut) * 0.52), kx + Math.cos(a + twist) * rOut, ky + Math.sin(a + twist) * rOut); }, 2.1 * vThick, pal[i % 3], pal[(i + 1) % 3], amp > 0.008 ? 0.92 : 0.38);
+      }
+    } else if (vStyle === "mercury") {
+      for (let ly = 0; ly < 2; ly++) {
+        strokeGlow(() => {
+          ctx.beginPath();
+          for (let i = 0; i <= 144; i++) {
+            const a = (i / 144) * Math.PI * 2 - Math.PI / 2, sym = Math.abs(((i % 72) / 72) * 2 - 1);
+            const bVal = Math.min(1.35, window._bands[Math.min(11, Math.floor(sym * 12))] * sens);
+            const rip = Math.sin(a * 6 + nowMs * (ly === 0 ? 0.0038 : -0.0031)) * (3 + amp * 6);
+            const rr = vizR + (4 + bVal * (ly === 0 ? 38 : 24) + rip) * vSize;
+            const px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+        }, (ly === 0 ? 2.5 : 1.5) * vThick, pal[ly], pal[2], amp > 0.008 ? 0.94 : 0.38);
+      }
+    } else if (vStyle === "corona") {
+      const arches = 28; ctx.lineCap = "round";
+      for (let i = 0; i < arches; i++) {
+        const bVal = getBandVal(i / arches, 1.4);
+        if (bVal < 0.05) continue;
+        const a1 = (i / arches) * Math.PI * 2 + nowMs * 0.00025, a2 = ((i + 1.35) / arches) * Math.PI * 2 + nowMs * 0.00025;
+        const apexR = vizR + (6 + bVal * 52) * vSize;
+        strokeGlow(() => { ctx.beginPath(); ctx.moveTo(kx + Math.cos(a1) * vizR, ky + Math.sin(a1) * vizR); ctx.quadraticCurveTo(kx + Math.cos((a1 + a2) * 0.5) * apexR, ky + Math.sin((a1 + a2) * 0.5) * apexR, kx + Math.cos(a2) * vizR, ky + Math.sin(a2) * vizR); }, (1.4 + bVal * 1.6) * vThick, bVal > 0.65 ? pal[2] : pal[i % 2], pal[(i + 1) % 3], 0.90);
+      }
+    } else if (vStyle === "escapement") {
+      const teeth = Math.max(6, Math.round(36 * (Math.abs(sweepA) / (Math.PI * 2)))), step = sweepA / teeth;
+      strokeGlow(() => {
+        ctx.beginPath();
+        for (let i = 0; i < teeth; i++) {
+          const a = i * step + nowMs * 0.0005, sym = Math.abs(((i % 18) / 18) * 2 - 1);
+          const bVal = Math.min(1.35, window._bands[Math.min(11, Math.floor(sym * 12))] * sens);
+          ctx.arc(kx, ky, vizR + 2 * vSize, a, a + step * 0.45);
+          ctx.arc(kx, ky, vizR + (8 + bVal * 36) * vSize, a + step * 0.15, a + step * 0.75);
+        }
+      }, 1.8 * vThick, pal[0], pal[2], amp > 0.008 ? 0.92 : 0.36);
+    } else if (vStyle === "lattice") {
+      const n = 24, pts = [];
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 - nowMs * 0.0003, sym = Math.abs(((i % 12) / 12) * 2 - 1);
+        const bVal = Math.min(1.35, window._bands[Math.min(11, Math.floor(sym * 12))] * sens);
+        const rr = vizR + (6 + bVal * 42) * vSize;
+        pts.push({ x: kx + Math.cos(a) * rr, y: ky + Math.sin(a) * rr, b: bVal, col: pal[i % 3] });
+      }
+      strokeGlow(() => {
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const p = pts[i], nx = pts[(i + 1) % n], sk = pts[(i + 2) % n];
+          ctx.moveTo(p.x, p.y); ctx.lineTo(nx.x, nx.y);
+          if (p.b > 0.35) { ctx.moveTo(p.x, p.y); ctx.lineTo(sk.x, sk.y); }
+        }
+      }, 1.3 * vThick, pal[0], pal[1], amp > 0.008 ? 0.88 : 0.35);
+      pts.forEach(p => { ctx.fillStyle = p.b > 0.6 ? pal[2] : p.col; ctx.globalAlpha = 0.95; ctx.beginPath(); ctx.arc(p.x, p.y, (1.8 + p.b * 2.2) * vThick, 0, Math.PI * 2); ctx.fill(); });
+    } else if (vStyle === "prismfan") {
+      const segs = 32, gap = 0.024;
+      for (let i = 0; i < segs; i++) {
+        const bVal = getBandVal(i / segs, 1.35);
+        const a0 = (i / segs) * Math.PI * 2 + gap, a1 = ((i + 1) / segs) * Math.PI * 2 - gap;
+        const tiers = Math.max(1, Math.ceil(bVal * 4));
+        for (let t = 0; t < tiers; t++) {
+          strokeGlow(() => { ctx.beginPath(); ctx.arc(kx, ky, vizR + (t + 1) * 11 * vSize, a0, a1); }, 2.2 * vThick, t === 3 ? pal[2] : pal[t % 2], pal[2], amp > 0.008 ? 0.90 : 0.35);
+        }
+      }
+    } else if (vStyle === "sonar") {
+      const sweepA = (nowMs * 0.0022) % (Math.PI * 2);
+      for (let rg = 1; rg <= 3; rg++) {
+        const ph = (nowMs * 0.00075 + rg / 3) % 1;
+        strokeGlow(() => { ctx.beginPath(); ctx.arc(kx, ky, vizR + ph * (34 + amp * 42) * vSize, 0, Math.PI * 2); }, 1.6 * vThick, rg === 1 ? pal[0] : pal[1], pal[1], (1 - ph) * 0.85);
+      }
+      strokeGlow(() => { ctx.beginPath(); ctx.moveTo(kx + Math.cos(sweepA) * vizR, ky + Math.sin(sweepA) * vizR); ctx.lineTo(kx + Math.cos(sweepA) * (vizR + (38 + amp * 42) * vSize), ky + Math.sin(sweepA) * (vizR + (38 + amp * 42) * vSize)); }, 2.4 * vThick, pal[2], pal[2], 0.92);
+    } else if (vStyle === "torus") {
+      for (let s = 0; s < 3; s++) {
+        strokeGlow(() => {
+          ctx.beginPath();
+          for (let i = 0; i <= 120; i++) {
+            const t = (i / 120) * Math.PI * 2, sym = Math.abs(((i % 60) / 60) * 2 - 1);
+            const bVal = Math.min(1.35, window._bands[Math.min(11, Math.floor(sym * 12))] * sens);
+            const rr = vizR + (8 + bVal * 26 + Math.sin(t * (3 + s) + nowMs * (0.0024 + s * 0.0008) + s * 2.1) * (5 + amp * 14)) * vSize;
+            const px = kx + Math.cos(t) * rr, py = ky + Math.sin(t) * rr;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+        }, 1.8 * vThick, pal[s], pal[(s + 1) % 3], amp > 0.008 ? 0.90 : 0.36);
+      }
     } else {
       const bars = vStyle === "rays" ? 48 : 72; ctx.lineCap = "round";
       for (let cIdx = 0; cIdx < 3; cIdx++) {
-        const buildBarBatch = () => { ctx.beginPath(); for (let i = cIdx; i < bars; i += 3) { const a = (i / bars) * Math.PI * 2 - Math.PI / 2, cA = Math.cos(a), sA = Math.sin(a), sym = Math.abs(((i % (bars / 2)) / (bars / 2)) * 2 - 1), len = (2.5 + Math.min(1.35, window._bands[Math.min(11, Math.floor(sym * 12))] * sens) * 34.0) * vSize; if (vStyle === "mirror") { ctx.moveTo(kx + cA * (vizR - len * 0.55), ky + sA * (vizR - len * 0.55)); ctx.lineTo(kx + cA * (vizR + len * 0.75), ky + sA * (vizR + len * 0.75)); } else if (vStyle === "dots") { const dR = vizR + len, dotR = 2.2 * vThick; ctx.moveTo(kx + cA * dR + dotR, ky + sA * dR); ctx.arc(kx + cA * dR, ky + sA * dR, dotR, 0, Math.PI * 2); } else if (vStyle === "rays") { ctx.moveTo(kx + cA * vizR, ky + sA * vizR); ctx.lineTo(kx + cA * (vizR + len * 1.15), ky + sA * (vizR + len * 1.15)); } else { ctx.moveTo(kx + cA * vizR, ky + sA * vizR); ctx.lineTo(kx + cA * (vizR + len), ky + sA * (vizR + len)); } } };
+        const buildBarBatch = () => { ctx.beginPath(); for (let i = cIdx; i < bars; i += 3) { const a = (i / bars) * Math.PI * 2 - Math.PI / 2, cA = Math.cos(a), sA = Math.sin(a), len = (2.5 + getBandVal(i / bars, 1.35) * 34.0) * vSize; if (vStyle === "mirror") { ctx.moveTo(kx + cA * (vizR - len * 0.55), ky + sA * (vizR - len * 0.55)); ctx.lineTo(kx + cA * (vizR + len * 0.75), ky + sA * (vizR + len * 0.75)); } else if (vStyle === "dots") { const dR = vizR + len, dotR = 2.2 * vThick; ctx.moveTo(kx + cA * dR + dotR, ky + sA * dR); ctx.arc(kx + cA * dR, ky + sA * dR, dotR, 0, Math.PI * 2); } else if (vStyle === "rays") { ctx.moveTo(kx + cA * vizR, ky + sA * vizR); ctx.lineTo(kx + cA * (vizR + len * 1.15), ky + sA * (vizR + len * 1.15)); } else { ctx.moveTo(kx + cA * vizR, ky + sA * vizR); ctx.lineTo(kx + cA * (vizR + len), ky + sA * (vizR + len)); } } };
         const al = amp > 0.008 ? Math.min(1.0, 0.52 + amp * 0.48) : 0.35;
         if (vStyle === "dots") { if (glowAmt > 0.01) { ctx.save();  ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = al * glowAmt * 0.36; buildBarBatch(); ctx.fill(); ctx.restore(); } ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = al; buildBarBatch(); ctx.fill(); }
         else { strokeGlow(buildBarBatch, (vStyle === "rays" ? 1.5 : (amp > 0.015 ? 2.8 : 1.7)) * vThick, pal[cIdx], pal[cIdx], al); }
@@ -1645,7 +1808,7 @@ if (cfg.audioViz !== false && _hasAudio) {
   window._dialCircle = { x: Math.round(kx), y: Math.round(ky), r: Math.round(w * cfg.clkDia + 95) }; window._senCircle = { x: Math.round(sx), y: Math.round(sy), r: Math.round(w * cfg.senDia + 95) }; window._dateCircle = { x: Math.round(dx), y: Math.round(dy), r: Math.round(135 * (cfg.hero || 1)) }; if (dragMode) {
     drawCapsule(kx, ky - w * cfg.clkDia - 14, "\u2725 CLOCK RINGS", "#38bdf8", 0, false, -Math.PI/2);
     drawCapsule(sx, sy + w * cfg.senDia + 14, "\u2725 SENSORS", "#f43f5e", 0, false, Math.PI/2);
-    drawCapsule(dx, dy - 48 * cfg.hero, "\u2725 DATE", "#4ade80", 0, false, -Math.PI/2);
+    drawCapsule(dx, dy - 48 * cfg.hero, "\u2725 DATE", "#4ade80", 0, false, -Math.PI/2); drawCapsule(vx, vy + Math.max(16, (w * cfg.clkDia) + (cfg.audioGap ?? -14)), "\u2725 VISUALIZER", "#a855f7", 0, false, Math.PI/2);
   }
   requestAnimationFrame(render);
 }
@@ -1669,10 +1832,54 @@ syncUI(); requestAnimationFrame(render);
     const cV=document.getElementById("cAudioViz"), sS=document.getElementById("sAudioStyle"), sC=document.getElementById("sAudioCol"), rS=document.getElementById("rAudioSens"), rG=document.getElementById("rAudioGap");
     if(cV){ cV.checked=(cfg.audioViz!==false); cV.onchange=e=>{ cfg.audioViz=e.target.checked; saveCfg(); }; }
     if(sS){ sS.value=cfg.audioStyle||"bars"; sS.onchange=e=>{ cfg.audioStyle=e.target.value; saveCfg(); }; }
-    if(sC){ sC.value=cfg.audioCol||"match"; sC.onchange=e=>{ cfg.audioCol=e.target.value; saveCfg(); }; }
+    const vManBox = document.getElementById("vizManualColors");
+    const syncVizManual = () => {
+      if (vManBox) vManBox.style.display = (cfg.audioCol === "custom") ? "flex" : "none";
+      [["colViz1","vizCol1","#38bdf8"],["colViz2","vizCol2","#f43f5e"],["colViz3","vizCol3","#a855f7"]].forEach(([id, k, def]) => {
+        const inp = document.getElementById(id); if (inp) inp.value = cfg[k] || def;
+      });
+    };
+    if(sC){ sC.value=cfg.audioCol||"match"; sC.onchange=e=>{ cfg.audioCol=e.target.value; saveCfg(); syncVizManual(); }; }
+    [["colViz1","vizCol1"],["colViz2","vizCol2"],["colViz3","vizCol3"]].forEach(([id, k]) => {
+      const inp = document.getElementById(id); if (inp) inp.oninput = e => { cfg[k] = e.target.value; saveCfg(); };
+    });
+    syncVizManual();
     if(rS){ rS.value=Math.round((cfg.audioSens||1.4)*100); document.getElementById("vAudioSens").textContent=rS.value+"%"; rS.oninput=e=>{ cfg.audioSens=e.target.value/100; document.getElementById("vAudioSens").textContent=e.target.value+"%"; saveCfg(); }; }
     if(rG){ rG.value=(cfg.audioGap!==undefined)?cfg.audioGap:-14; document.getElementById("vAudioGap").textContent=rG.value+"px"; rG.oninput=e=>{ cfg.audioGap=parseInt(e.target.value,10); document.getElementById("vAudioGap").textContent=rG.value+"px"; saveCfg(); }; }
     const rGl=document.getElementById("rAudioGlow"); if(rGl){ rGl.value=(cfg.audioGlow!==undefined)?cfg.audioGlow:65; document.getElementById("vAudioGlow").textContent=rGl.value+"%"; rGl.oninput=e=>{ cfg.audioGlow=parseInt(e.target.value,10); document.getElementById("vAudioGlow").textContent=rGl.value+"%"; saveCfg(); }; }
+    const rVA=document.getElementById("rVizArcDeg"); if(rVA){ rVA.value=cfg.vizArcDeg??360; document.getElementById("vVizArcDeg").textContent=rVA.value+"\u00B0"; rVA.oninput=e=>{ cfg.vizArcDeg=parseInt(e.target.value,10); document.getElementById("vVizArcDeg").textContent=rVA.value+"\u00B0"; cfg.vizArc="custom"; if(sVArc) sVArc.value="custom"; saveCfg(); }; }
+    const rVR=document.getElementById("rVizRot"); if(rVR){ rVR.value=cfg.vizRot??135; document.getElementById("vVizRot").textContent=rVR.value+"\u00B0"; rVR.oninput=e=>{ cfg.vizRot=parseInt(e.target.value,10); document.getElementById("vVizRot").textContent=rVR.value+"\u00B0"; cfg.vizArc="custom"; if(sVArc) sVArc.value="custom"; saveCfg(); }; }
+    [["rVizBass","vVizBass","vizBass",100],["rVizBassCap","vVizBassCap","vizBassCap",100],["rVizMid","vVizMid","vizMid",100],["rVizMidCap","vVizMidCap","vizMidCap",100],["rVizTreb","vVizTreb","vizTreb",100],["rVizTrebCap","vVizTrebCap","vizTrebCap",100],["rVizSmooth","vVizSmooth","vizSmooth",100],["rVizSpin","vVizSpin","vizSpin",1]].forEach(([id,vid,k,div])=>{
+      const el=document.getElementById(id), vb=document.getElementById(vid);
+      if(el && vb){ const cur = div===1 ? (cfg[k]??0) : Math.round((cfg[k]??(k==="vizSmooth"?0.35:1))*100); el.value=cur; vb.textContent=cur+"%"; el.oninput=e=>{ const v=parseInt(e.target.value,10); cfg[k]=div===1?v:v/100; vb.textContent=v+"%"; saveCfg(); }; }
+    });
+    const sSym=document.getElementById("sVizSym", "sVizArc"); if(sSym){ sSym.value=String(cfg.vizSym||2); sSym.onchange=e=>{ cfg.vizSym=parseInt(e.target.value,10)||2; saveCfg(); }; }
+    const sVArc=document.getElementById("sVizArc"); if(sVArc){ sVArc.value=cfg.vizArc||"match"; sVArc.onchange=e=>{ cfg.vizArc=e.target.value; saveCfg(); }; }
+    const sCrv=document.getElementById("sVizCurve"); if(sCrv){ sCrv.value=cfg.vizCurve||"linear"; sCrv.onchange=e=>{ cfg.vizCurve=e.target.value; saveCfg(); }; }
+    const vizPresets = {
+      basscannon: { audioStyle:"prism",   vizSym:2, vizCurve:"soft",   vizBass:1.9, vizBassCap:1.45, vizMid:0.7,  vizMidCap:0.75, vizTreb:0.5,  vizTrebCap:0.50, vizSmooth:0.20, vizSpin:0,   audioSens:1.5 },
+      studioeq:   { audioStyle:"bars",    vizSym:1, vizCurve:"punch",  vizBass:1.0, vizBassCap:1.00, vizMid:1.0,  vizMidCap:1.00, vizTreb:1.0,  vizTrebCap:1.00, vizSmooth:0.25, vizSpin:0,   audioSens:1.4 },
+      mandala:    { audioStyle:"iris",    vizSym:6, vizCurve:"soft",   vizBass:1.2, vizBassCap:1.15, vizMid:1.1,  vizMidCap:1.05, vizTreb:0.9,  vizTrebCap:0.85, vizSmooth:0.75, vizSpin:25,  audioSens:1.3 },
+      cyber:      { audioStyle:"warp",    vizSym:4, vizCurve:"punch",  vizBass:1.6, vizBassCap:1.35, vizMid:1.1,  vizMidCap:1.10, vizTreb:1.5,  vizTrebCap:1.25, vizSmooth:0.15, vizSpin:-35, audioSens:1.6 },
+      liquid:     { audioStyle:"mercury", vizSym:1, vizCurve:"soft",   vizBass:1.1, vizBassCap:1.10, vizMid:1.0,  vizMidCap:1.00, vizTreb:0.8,  vizTrebCap:0.75, vizSmooth:0.80, vizSpin:10,  audioSens:1.3 },
+      radar:      { audioStyle:"sonar",   vizSym:4, vizCurve:"linear", vizBass:1.5, vizBassCap:1.30, vizMid:0.85, vizMidCap:0.85, vizTreb:0.65, vizTrebCap:0.65, vizSmooth:0.40, vizSpin:0,   audioSens:1.4 }
+    };
+    document.querySelectorAll("#vizPresetBar .vpre").forEach(btn => {
+      btn.onclick = (e) => {
+        e.preventDefault(); e.stopPropagation();
+        const p = vizPresets[btn.dataset.vp]; if (!p) return;
+        Object.assign(cfg, p); saveCfg();
+        if (sS) sS.value = cfg.audioStyle;
+        if (sSym) sSym.value = String(cfg.vizSym);
+        if (sCrv) sCrv.value = cfg.vizCurve;
+        if (rS) { rS.value = Math.round(cfg.audioSens * 100); document.getElementById("vAudioSens").textContent = rS.value + "%"; }
+        [["rVizBass","vVizBass","vizBass",100],["rVizBassCap","vVizBassCap","vizBassCap",100],["rVizMid","vVizMid","vizMid",100],["rVizMidCap","vVizMidCap","vizMidCap",100],["rVizTreb","vVizTreb","vizTreb",100],["rVizTrebCap","vVizTrebCap","vizTrebCap",100],["rVizSmooth","vVizSmooth","vizSmooth",100],["rVizSpin","vVizSpin","vizSpin",1]].forEach(([id,vid,k,div])=>{
+          const el=document.getElementById(id), vb=document.getElementById(vid);
+          if(el && vb){ const v = div===1 ? cfg[k] : Math.round(cfg[k]*100); el.value=v; vb.textContent=v+"%"; }
+        });
+        document.querySelectorAll("#vizPresetBar .vpre").forEach(b => { const on = b === btn; b.style.borderColor = on ? "#38bdf8" : ""; b.style.color = on ? "#38bdf8" : ""; });
+      };
+    });
     const rSz=document.getElementById("rAudioSize"), rTk=document.getElementById("rAudioThick"); if(rSz){ rSz.value=Math.round((cfg.audioSize||1.0)*100); document.getElementById("vAudioSize").textContent=rSz.value+"%"; rSz.oninput=e=>{ cfg.audioSize=e.target.value/100; document.getElementById("vAudioSize").textContent=e.target.value+"%"; saveCfg(); }; } if(rTk){ rTk.value=Math.round((cfg.audioThick||1.0)*100); document.getElementById("vAudioThick").textContent=rTk.value+"%"; rTk.oninput=e=>{ cfg.audioThick=e.target.value/100; document.getElementById("vAudioThick").textContent=e.target.value+"%"; saveCfg(); }; }
   })();
   window._kronosAudioBound = true;
@@ -1808,11 +2015,7 @@ syncUI(); requestAnimationFrame(render);
   let _lastOvTs = 0;
   function frame(ts){
     const isLite = (typeof cfg !== "undefined" && !!cfg.liteMode);
-    if (isLite && ts && (ts - _lastOvTs) < 31) { setTimeout(() => {
-  window._lastAmbMood = null;
-  window._ambBootSynced = false;
-}, 750);
-  requestAnimationFrame(frame); return; }
+    if (isLite && ts && (ts - _lastOvTs) < 31) { requestAnimationFrame(frame); return; }
     _lastOvTs = ts || 0;
     ctx.clearRect(0, 0, ov.width, ov.height);
     const sel = wireSel();
@@ -2014,7 +2217,7 @@ syncUI(); requestAnimationFrame(render);
           } else {
             // Crisp seafoam & champagne glitter pinpoint
             const rad = 1.9 * (0.6 + 0.75 * tw);
-            ctx.globalAlpha = Math.min(1, tw) * edgeFade; ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 11;
+            ctx.globalAlpha = Math.min(1, tw); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 11;
             ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill();
           }
         }
@@ -2063,7 +2266,7 @@ syncUI(); requestAnimationFrame(render);
         const rr = sp.r + Math.sin(nowT * 0.6 + sp.ph) * 4 * bass;
         const sx = hub.x + Math.cos(sp.a) * rr, sy = hub.y + Math.sin(sp.a) * rr;
         const rad = sp.sz * (0.6 + 0.9 * tw) * (sp.big ? bass : 1);
-        ctx.globalAlpha = Math.min(1, tw) * edgeFade;
+        ctx.globalAlpha = Math.min(1, tw);
         ctx.fillStyle = sp.col; ctx.shadowColor = sp.col; ctx.shadowBlur = sp.big ? 18 : 10;
         ctx.beginPath();
         ctx.moveTo(sx, sy - rad * 2.2); ctx.quadraticCurveTo(sx, sy, sx + rad * 2.2, sy);
@@ -2080,16 +2283,8 @@ syncUI(); requestAnimationFrame(render);
       }
       ctx.restore();
     }
-    setTimeout(() => {
-  window._lastAmbMood = null;
-  window._ambBootSynced = false;
-}, 750);
-  requestAnimationFrame(frame);
+    requestAnimationFrame(frame);
   }
-  setTimeout(() => {
-  window._lastAmbMood = null;
-  window._ambBootSynced = false;
-}, 750);
   requestAnimationFrame(frame);
 })();
 </script>
@@ -2149,11 +2344,11 @@ syncUI(); requestAnimationFrame(render);
 
     { cat: "layout", title: "Clock Rings Geometry", ids: ["cDrag", "rClkDia", "rClkSp", "rClkArc", "rRot", "rHero", "rDate"] },
     { cat: "layout", title: "Sensor Rings Geometry", ids: ["rSenDia", "rSenSp", "rSenArc", "rSenRot", "cSenCcw"] },
-    { cat: "layout", title: "Visualizer Ring Geometry", ids: ["rAudioGap", "rAudioSize", "rAudioThick"] },
+    { cat: "layout", title: "Visualizer Ring Geometry", ids: ["rAudioGap", "rAudioSize", "rAudioThick", "rVizArcDeg", "rVizRot"] },
     { cat: "layout", title: "Shared Ring & Capsule Scale", ids: ["rArcW", "rCapSz", "rFontSz", "cCapRot"] },
 
     { cat: "media", title: "Media Controls Pill", ids: ["cMediaPill", "rMediaSz", "rMediaOp"] },
-    { cat: "media", title: "Visualizer Ring FX", ids: ["cAudioViz", "sAudioSty", "sAudioCol", "rAudioSens", "rAudioGlow"] },
+    { cat: "media", title: "Visualizer Ring FX", ids: ["cAudioViz", "vizPresetBar", "sAudioStyle", "sAudioCol", "vizManualColors", "rAudioSens", "rAudioGlow", "sVizCurve", "rVizBass", "rVizBassCap", "rVizMid", "rVizMidCap", "rVizTreb", "rVizTrebCap", "rVizSmooth", "rVizSpin", "sVizSym", "sVizArc"] },
 
     { cat: "sys", title: "Sensor Rings (Telemetry Data & Colors)", ids: ["cSenNums", "sCpu", "colCpu", "sRam", "colRam", "sBat", "colBat", "sTemp", "colTemp", "sNet", "colNet", "sDisk", "colDisk"] },
     { cat: "sys", title: "Window & Startup", ids: ["sMonitor", "cPinDesk", "cStartup", "cLock", "cLiteMode", "rOpacity"] },
@@ -2205,7 +2400,7 @@ syncUI(); requestAnimationFrame(render);
   if (firstStyle) firstStyle.after(styleCard);
   cards.push(styleCard);
   const vizCard = cards.find(c => c.dataset.cat === "media" && c.querySelector(".sec-title")?.textContent.includes("Visualizer"));
-  if (vizCard) { ["rAudioSens", "rAudioGlow"].forEach(id => { const r = getRow(id); if (r) { r.style.display = ""; vizCard.appendChild(r); } }); }
+  if (vizCard) { ["rAudioSens", "rAudioGlow", "sVizCurve", "rVizBass", "rVizBassCap", "rVizMid", "rVizMidCap", "rVizTreb", "rVizTrebCap", "rVizSmooth", "rVizSpin", "sVizSym", "sVizArc"].forEach(id => { const r = getRow(id); if (r) { r.style.display = ""; vizCard.appendChild(r); } }); }
   if (footer) dr.appendChild(footer);
 
   // Instant search bar
@@ -2396,8 +2591,9 @@ syncUI(); requestAnimationFrame(render);
       if (r.width > 4 && r.height > 4) rects.push([Math.round(r.left - 8), Math.round(r.top - 8), Math.round(r.right + 8), Math.round(r.bottom + 8)]);
     });
     rects.push([window.innerWidth - 480, window.innerHeight - 72, window.innerWidth, window.innerHeight]); const drEl = document.getElementById("drawer"); const full = !!((typeof dragMode !== "undefined" && dragMode) || (drEl && getComputedStyle(drEl).display !== "none" && drEl.offsetWidth > 0)); const _bd = window._dialCircle || { x: window.innerWidth * 0.8, y: window.innerHeight * 0.25, r: 280 }; const _isAnimActive = !!(window._lastAmbMood || (typeof cfg !== "undefined" && (cfg._presetName === "sparkle" || (cfg.colHero || "").toLowerCase() === "#10b981"))); const d = _isAnimActive ? { x: _bd.x, y: _bd.y, r: _bd.r + 175 } : _bd;
-    window.chrome?.webview?.postMessage(JSON.stringify({ type: "hitZones", full, dial: d, sen: window._senCircle, date: window._dateCircle, rects }));
-  }; setInterval(_pushHitZones, 30); document.addEventListener("click", () => { _pushHitZones(); requestAnimationFrame(_pushHitZones); }, true);
+    const _msg = JSON.stringify({ type: "hitZones", full, dial: d, sen: window._senCircle, date: window._dateCircle, rects });
+    if (_msg !== window._lastHitMsg) { window._lastHitMsg = _msg; window.chrome?.webview?.postMessage(_msg); }
+  }; setInterval(_pushHitZones, 120); document.addEventListener("click", () => { _pushHitZones(); requestAnimationFrame(_pushHitZones); }, true);
 })();
 </script>
 <script>
@@ -2452,3 +2648,12 @@ syncUI(); requestAnimationFrame(render);
 })();
 </script>
 </body></html>
+
+
+
+
+
+
+
+
+

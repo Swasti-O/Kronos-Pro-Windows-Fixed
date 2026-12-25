@@ -1,10 +1,16 @@
-# Kronos Pro for Windows
+﻿# Kronos Pro for Windows
 
 **Kronos Pro** is a lightweight, transparent chronograph desktop clock and live system telemetry widget for **Windows 10 & Windows 11**. Ported from the Linux KDE Plasma edition to a native Win32/WPF + WebView2 HTML5 Canvas host, it requires **zero Node.js, Python, or third-party background installers**.
 
 ---
 
 ## Key Features
+
+### Pro Audio Visualizer Studio & Independent Ring Geometry (v2.6.0)
+- **30 Radial Visualizer Styles:** Added 8 new engines (*Sonic Iris Aperture*, *Liquid Mercury Wave*, *Solar Corona Flares*, *Chrono Escapement Gears*, *Quantum Hex Lattice*, *Prism Spectrum Fan*, *Tactical Sonar Ping*, and *Plasma Torus Rings*) alongside **6 One-Click Visualizer Presets** (*Bass Cannon*, *Studio EQ*, *Ambient Mandala*, *Cyber Hyperdrive*, *Liquid Chill*, and *Tactical Radar*).
+- **3-Channel Custom Manual Colors:** Pick independent **Primary / Base**, **Secondary / Peak**, and **Accent / Spark** hex colors directly in the Media drawer with full JSON profile backup/restore.
+- **3-Band EQ Gain, Max Reach Ceilings & Peak Limit Curves:** Independently tune **Bass**, **Mid**, and **Treble** gains and hard reach limits (`20%–150%`), choose between **Linear**, **Punchy**, or **Soft Limiter** curves, switch **Symmetry Layouts** (`2x`, `4x`, `6x`, `360°`), and adjust **Reaction Smoothing** and **Spin Speed**.
+- **Independent Visualizer Layout & Arc-Sweep Compliance:** Drag and scroll-resize the **Visualizer Ring** independently via **`✥ Layout ▾`**, set custom **Visualizer Arc Sweep (`40°–360°`)** and **Rotation Angle**, and enjoy strict arc-sweep clipping across all 26 dial tracks and 30 visualizer styles.
 
 ### Chronograph Clock & Motion Physics
 * **6 Distinct Dial Track Profiles:**
