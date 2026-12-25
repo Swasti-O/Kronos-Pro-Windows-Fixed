@@ -1919,7 +1919,7 @@ if (cfg.audioViz !== false && _hasAudio) {
         }
         ctx.fill();
       }
-                } else if (vStyle === "cosmicdust") {
+                    } else if (vStyle === "cosmicdust") {
       // 1. Dense organic outer orbital dust cloud (540 particles, slow hypnotic drift, zero halo/ring)
       for (let cIdx = 0; cIdx < 3; cIdx++) {
         ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = amp > 0.008 ? 0.92 : 0.34; ctx.beginPath();
@@ -1935,20 +1935,20 @@ if (cfg.audioViz !== false && _hasAudio) {
         }
         ctx.fill();
       }
-      // 2. Dense inward-imploding dust stream (300 fine micro-grains pulled into hub on kicks, gentle swirl)
-      for (let cIdx = 0; cIdx < 2; cIdx++) {
+      // 2. Deep inward-imploding dust stream (360 micro-grains collapsing all the way into center hub)
+      for (let cIdx = 0; cIdx < 3; cIdx++) {
         ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = amp > 0.008 ? 0.88 : 0.28; ctx.beginPath();
-        for (let i = cIdx; i < 300; i += 2) {
-          const bVal = getBandVal(i / 300, 1.45);
-          const speed = 0.00048 + (i % 5) * 0.00010 + amp * 0.00055;
-          const life = (nowMs * speed + i * 0.073) % 1;
-          const pull = Math.pow(life, 0.85);
-          const a = ((i * 0.381966) % 1) * Math.PI * 2 - nowMs * 0.00009 - pull * 0.28;
-          const drift = pull * (24 + bVal * 44) * vSize;
-          const rr = Math.max(10, vizR + 2 * vSize - drift);
-          const sz = (0.9 + (1 - life) * 1.15 + bVal * 0.35) * vThick;
+        for (let i = cIdx; i < 360; i += 3) {
+          const bVal = getBandVal(i / 360, 1.45);
+          const speed = 0.00038 + (i % 5) * 0.00008 + amp * 0.00045;
+          const life = (nowMs * speed + i * 0.061) % 1;
+          const pull = Math.pow(life, 1.15);
+          const a = ((i * 0.381966) % 1) * Math.PI * 2 - nowMs * 0.00008 - pull * 0.32;
+          const maxDepth = Math.max(24, vizR - 6) * Math.min(1, 0.55 + bVal * 0.55);
+          const rr = Math.max(4, vizR - pull * maxDepth);
+          const sz = (1.15 - pull * 0.85 + bVal * 0.3) * vThick;
           const px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
-          ctx.rect(px - sz * 0.5, py - sz * 0.5, sz, sz);
+          ctx.rect(px - sz * 0.5, py - sz * 0.5, Math.max(0.35, sz), Math.max(0.35, sz));
         }
         ctx.fill();
       }
@@ -2991,6 +2991,7 @@ syncUI(); requestAnimationFrame(render);
 })();
 </script>
 </body></html>
+
 
 
 
