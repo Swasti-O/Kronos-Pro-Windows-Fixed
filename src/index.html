@@ -1919,46 +1919,39 @@ if (cfg.audioViz !== false && _hasAudio) {
         }
         ctx.fill();
       }
-        } else if (vStyle === "cosmicdust") {
-      // 1. High-density outer orbital dust cloud (300 particles batched across 3 colors)
+                } else if (vStyle === "cosmicdust") {
+      // 1. Dense organic outer orbital dust cloud (540 particles, slow hypnotic drift, zero halo/ring)
       for (let cIdx = 0; cIdx < 3; cIdx++) {
-        ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = amp > 0.008 ? 0.90 : 0.34; ctx.beginPath();
-        for (let i = cIdx; i < 300; i += 3) {
-          const a = ((i * 0.6180339) % 1) * Math.PI * 2 + nowMs * (0.00016 + (i % 6) * 0.00005);
-          const bVal = getBandVal(i / 300, 1.45);
+        ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = amp > 0.008 ? 0.92 : 0.34; ctx.beginPath();
+        for (let i = cIdx; i < 540; i += 3) {
           const bandSpread = ((i * 37) % 100) / 100;
-          const rr = vizR + (4 + bandSpread * (42 + bVal * 46)) * vSize;
-          const tw = 0.45 + 0.55 * Math.sin(nowMs * 0.0065 + i * 1.9);
-          const dr = (0.65 + tw * 1.25 + (1 - bandSpread) * bVal * 0.85) * vThick;
+          const bVal = getBandVal(i / 540, 1.45);
+          const a = ((i * 0.6180339) % 1) * Math.PI * 2 + nowMs * (0.00007 + (i % 6) * 0.000025);
+          const rr = vizR + (4 + bandSpread * (44 + bVal * 52)) * vSize;
+          const tw = 0.45 + 0.55 * Math.sin(nowMs * 0.0055 + i * 1.9);
+          const dr = (0.6 + tw * 1.2 + (1 - bandSpread) * bVal * 0.85) * vThick;
           const px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
           ctx.moveTo(px + dr, py); ctx.arc(px, py, dr, 0, Math.PI * 2);
         }
         ctx.fill();
       }
-      // 2. Dense inward-imploding dust stream (180 fine micro-grains drifting toward hub)
+      // 2. Dense inward-imploding dust stream (300 fine micro-grains pulled into hub on kicks, gentle swirl)
       for (let cIdx = 0; cIdx < 2; cIdx++) {
-        ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = amp > 0.008 ? 0.86 : 0.28; ctx.beginPath();
-        for (let i = cIdx; i < 180; i += 2) {
-          const a = ((i * 0.381966) % 1) * Math.PI * 2 - nowMs * 0.00022;
-          const bVal = getBandVal(i / 180, 1.4);
-          const life = (nowMs * (0.00042 + (i % 5) * 0.00009) + i * 0.11) % 1;
-          const drift = life * (18 + bVal * 34) * vSize;
+        ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = amp > 0.008 ? 0.88 : 0.28; ctx.beginPath();
+        for (let i = cIdx; i < 300; i += 2) {
+          const bVal = getBandVal(i / 300, 1.45);
+          const speed = 0.00048 + (i % 5) * 0.00010 + amp * 0.00055;
+          const life = (nowMs * speed + i * 0.073) % 1;
+          const pull = Math.pow(life, 0.85);
+          const a = ((i * 0.381966) % 1) * Math.PI * 2 - nowMs * 0.00009 - pull * 0.28;
+          const drift = pull * (24 + bVal * 44) * vSize;
           const rr = Math.max(10, vizR + 2 * vSize - drift);
-          const sz = (1.0 + (1 - life) * 1.1) * vThick;
+          const sz = (0.9 + (1 - life) * 1.15 + bVal * 0.35) * vThick;
           const px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
           ctx.rect(px - sz * 0.5, py - sz * 0.5, sz, sz);
         }
         ctx.fill();
       }
-      // 3. Crisp pinpoint dust core ring on vizR
-      ctx.fillStyle = pal[2]; ctx.globalAlpha = amp > 0.008 ? 0.96 : 0.48; ctx.beginPath();
-      for (let i = 0; i < 120; i++) {
-        const a = (i / 120) * Math.PI * 2, bVal = getBandVal(i / 120, 1.4);
-        const rr = vizR + (bVal * 4) * vSize, dr = (1.0 + bVal * 0.8) * vThick;
-        const px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
-        ctx.moveTo(px + dr, py); ctx.arc(px, py, dr, 0, Math.PI * 2);
-      }
-      ctx.fill();
     } else {
       const bars = vStyle === "rays" ? 48 : 72; ctx.lineCap = "round";
       for (let cIdx = 0; cIdx < 3; cIdx++) {
@@ -2998,6 +2991,9 @@ syncUI(); requestAnimationFrame(render);
 })();
 </script>
 </body></html>
+
+
+
 
 
 
