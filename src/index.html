@@ -1616,7 +1616,7 @@ if (cfg.audioViz !== false && _hasAudio) {
         strokeGlow(() => { ctx.beginPath(); ctx.moveTo(kx + Math.cos(a1) * vizR, ky + Math.sin(a1) * vizR); ctx.quadraticCurveTo(kx + Math.cos((a1 + a2) * 0.5) * apexR, ky + Math.sin((a1 + a2) * 0.5) * apexR, kx + Math.cos(a2) * vizR, ky + Math.sin(a2) * vizR); }, (1.4 + bVal * 1.6) * vThick, bVal > 0.65 ? pal[2] : pal[i % 2], pal[(i + 1) % 3], 0.90);
       }
     } else if (vStyle === "escapement") {
-      const teeth = Math.max(6, Math.round(36 * (Math.abs(sweepA) / (Math.PI * 2)))), step = sweepA / teeth;
+      const teeth = 36, step = (Math.PI * 2) / teeth;
       strokeGlow(() => {
         ctx.beginPath();
         for (let i = 0; i < teeth; i++) {
@@ -2991,6 +2991,7 @@ syncUI(); requestAnimationFrame(render);
 })();
 </script>
 </body></html>
+
 
 
 
