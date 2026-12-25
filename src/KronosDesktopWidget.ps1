@@ -200,7 +200,7 @@ $win.Add_SourceInitialized({
     $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle
     $null = [KronosWin32]::SetWindowLong($hwnd, -20, ([KronosWin32]::GetWindowLong($hwnd, -20) -bor 0x08000000))
     $null = [KronosWin32]::SetWindowPos($hwnd, [IntPtr]1, 0, 0, 0, 0, 0x0013)
-    $win.Add_Activated({ $h = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; $null = [KronosWin32]::SetWindowPos($h, [IntPtr]1, 0, 0, 0, 0, 0x0013) })
+    $win.Add_Activated({ if (-not $script:drawerOpen) { $h = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle; $null = [KronosWin32]::SetWindowPos($h, [IntPtr]1, 0, 0, 0, 0, 0x0013) } })
     $source = [System.Windows.Interop.HwndSource]::FromHwnd($hwnd)
     $source.CompositionTarget.BackgroundColor = [System.Windows.Media.Colors]::Transparent
     $margins = New-Object DwmGlass+MARGINS; $margins.Left = -1; $margins.Right = -1; $margins.Top = -1; $margins.Bottom = -1
@@ -286,7 +286,7 @@ $wv.add_CoreWebView2InitializationCompleted({
     $wv.CoreWebView2.Add_WebMessageReceived({
         param($s, $e)
         $raw = $e.TryGetWebMessageAsString()
-        if ($raw -and $raw.Contains('"hitZones"')) { try { $script:kronosHit = $raw | ConvertFrom-Json } catch {}; return }
+        if ($raw -and $raw.Contains('"hitZones"')) { try { $script:kronosHit = $raw | ConvertFrom-Json; $script:drawerOpen = [bool]$script:kronosHit.full } catch {}; return }
         if ($raw -and $raw.Contains('"editTagline"')) {
             if ($script:tagDlgOpen) { return }; $script:tagDlgOpen = $true
             try {
@@ -442,3 +442,4 @@ $win.Add_Closed({
 })
 
 $win.ShowDialog() | Out-Null
+
