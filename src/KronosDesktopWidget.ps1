@@ -263,7 +263,7 @@ $wv.add_CoreWebView2InitializationCompleted({
                     $isFs = [KronosScreenCheck]::IsFullscreen($sw, $sh)
                     if ($isFs -ne $script:wasFs) { $script:wasFs = $isFs; $wv.CoreWebView2.PostWebMessageAsString($(if ($isFs) { "PAUSE" } else { "RESUME" })); if ($isFs) { $audTimer.Interval = [TimeSpan]::FromMilliseconds(1000) } }
                 }
-                if ($script:wasFs) { return }
+                if ($script:wasFs -or $script:vizDisabled) { return }
                 $val = [KronosFastAudio]::GetStereo()
                 if ($val -eq "0.000,0.000" -or $val -eq "0,0") {
                     if (-not $script:audSentZero) { $wv.CoreWebView2.PostWebMessageAsString("0,0"); $script:audSentZero = $true }
@@ -388,7 +388,7 @@ $wv.add_CoreWebView2InitializationCompleted({
         $cmd = $raw | ConvertFrom-Json
         $hwnd = (New-Object System.Windows.Interop.WindowInteropHelper($win)).Handle
         $lnkPath = Join-Path ([Environment]::GetFolderPath("Startup")) "Kronos Pro Widget.lnk"
-        if ($cmd.type -eq "pinDesk") { $script:pinDesktop = [bool]$cmd.enabled }
+        if ($cmd.type -eq "pinDesk") { $script:pinDesktop = [bool]$cmd.enabled } elseif ($cmd.type -eq "setElementPoll") { $script:vizDisabled = -not [bool]$cmd.viz; $script:senDisabled = -not [bool]$cmd.sen }
         elseif ($cmd.type -eq "getMonitors") { Send-MonitorsJson }
         elseif ($cmd.type -eq "moveMon") { $script:targetMonIdx = [int]$cmd.idx; Move-KronosToMonitor $script:targetMonIdx }
         elseif ($cmd.type -eq "setLock") {
@@ -424,7 +424,7 @@ $timer.Start()
 $telemTimer = New-Object System.Windows.Threading.DispatcherTimer
 $telemTimer.Interval = [TimeSpan]::FromMilliseconds(3000)
 $telemTimer.Add_Tick({
-    if ($wv.CoreWebView2 -and -not $script:wasFs) {
+    if ($wv.CoreWebView2 -and -not $script:wasFs -and -not $script:senDisabled) {
         try { $wv.CoreWebView2.PostWebMessageAsJson([KronosFastTelem]::GetJson()) } catch {}
     }
 })
@@ -442,4 +442,5 @@ $win.Add_Closed({
 })
 
 $win.ShowDialog() | Out-Null
+
 

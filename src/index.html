@@ -350,7 +350,7 @@ let calOffset = 0, capHits = [], senHits = [], mousePos = { x: -999, y: -999 };
 const canvas = document.getElementById("canvas"); let ctx = canvas.getContext("2d");
 
 function syncUI() {
-  document.getElementById("cTriple").checked = cfg.triple; if(document.getElementById("cShowClkRings")) document.getElementById("cShowClkRings").checked = cfg.showClkRings !== false; if(document.getElementById("cShowSenRings")) document.getElementById("cShowSenRings").checked = cfg.showSenRings !== false; if(document.getElementById("cShowHub")) document.getElementById("cShowHub").checked = cfg.showHub !== false; if(document.getElementById("cShowAmbFx")) document.getElementById("cShowAmbFx").checked = cfg.showAmbFx !== false; if(document.getElementById("cVisAudio")) document.getElementById("cVisAudio").checked = cfg.audioViz !== false; if(document.getElementById("cVisMedia")) document.getElementById("cVisMedia").checked = cfg.showMediaPill !== false;
+  document.getElementById("cTriple").checked = cfg.triple; if(document.getElementById("cShowClkRings")) document.getElementById("cShowClkRings").checked = cfg.showClkRings !== false; if(document.getElementById("cShowSenRings")) document.getElementById("cShowSenRings").checked = cfg.showSenRings !== false; if(document.getElementById("cShowHub")) document.getElementById("cShowHub").checked = cfg.showHub !== false; if(document.getElementById("cShowAmbFx")) document.getElementById("cShowAmbFx").checked = cfg.showAmbFx !== false; if(document.getElementById("cVisAudio")) document.getElementById("cVisAudio").checked = cfg.audioViz !== false; if(document.getElementById("cVisMedia")) document.getElementById("cVisMedia").checked = cfg.showMediaPill !== false; postHost({ type: "setElementPoll", viz: cfg.audioViz !== false, sen: cfg.showSenRings !== false });
   document.getElementById("c24h").checked = cfg.h24;
   document.getElementById("cPills").checked = cfg.pills;
   document.getElementById("cRotDial").checked = cfg.rotDial; document.getElementById("cCcw").checked = cfg.ccw; document.getElementById("cQuartz").checked = cfg.quartz;
@@ -451,7 +451,7 @@ document.getElementById("btnLock").addEventListener("click", () => { applyLockUI
 document.getElementById("cLock").addEventListener("change", e => { applyLockUI(e.target.checked); postHost({ type: "setLock", locked: e.target.checked }); });
 document.getElementById("cStartup").addEventListener("change", e => postHost({ type: "setStartup", enabled: e.target.checked }));
 document.getElementById("rOpacity").addEventListener("input", e => { cfg.opacity = parseFloat(e.target.value); saveCfg(); syncUI(); postHost({ type: "setOpacity", value: cfg.opacity }); });
-bind("cTriple","triple",false,true); bind("cShowClkRings","showClkRings",false,true); bind("cShowSenRings","showSenRings",false,true); bind("cShowHub","showHub",false,true); bind("cShowAmbFx","showAmbFx",false,true); document.getElementById("cVisAudio")?.addEventListener("change", e => { cfg.audioViz = e.target.checked; const m = document.getElementById("cAudioViz"); if (m) m.checked = cfg.audioViz; saveCfg(); }); document.getElementById("cVisMedia")?.addEventListener("change", e => { cfg.showMediaPill = e.target.checked; const m = document.getElementById("cMediaPill"); if (m) m.checked = cfg.showMediaPill; saveCfg(); }); bind("c24h","h24",false,true); bind("cPills","pills",false,true); bind("cRotDial","rotDial",false,true); bind("cCcw","ccw",false,true); bind("cQuartz","quartz",false,true);
+bind("cTriple","triple",false,true); bind("cShowClkRings","showClkRings",false,true); bind("cShowSenRings","showSenRings",false,true); bind("cShowHub","showHub",false,true); bind("cShowAmbFx","showAmbFx",false,true); document.getElementById("cVisAudio")?.addEventListener("change", e => { cfg.audioViz = e.target.checked; const m = document.getElementById("cAudioViz"); if (m) m.checked = cfg.audioViz; saveCfg(); postHost({ type: "setElementPoll", viz: cfg.audioViz !== false, sen: cfg.showSenRings !== false }); }); document.getElementById("cVisMedia")?.addEventListener("change", e => { cfg.showMediaPill = e.target.checked; const m = document.getElementById("cMediaPill"); if (m) m.checked = cfg.showMediaPill; saveCfg(); }); bind("c24h","h24",false,true); bind("cPills","pills",false,true); bind("cRotDial","rotDial",false,true); bind("cCcw","ccw",false,true); bind("cQuartz","quartz",false,true);
 bind("sDial","dial",true,false); bind("sBezel","bezel",true,false);
 ["colHr","colMin","colSec","colHero","colCpu","colRam","colBat","colTemp","colNet","colDisk"].forEach(k => bind(k,k,false,false));
 ["sCpu","sRam","sBat","sTemp","sNet","sDisk"].forEach(k => bind(k,k,false,true));
@@ -2139,7 +2139,7 @@ if (_cLite) { _cLite.checked = !!cfg.liteMode; _cLite.addEventListener("change",
 syncUI(); requestAnimationFrame(render);
   (function(){
     const cV=document.getElementById("cAudioViz"), sS=document.getElementById("sAudioStyle"), sC=document.getElementById("sAudioCol"), rS=document.getElementById("rAudioSens"), rG=document.getElementById("rAudioGap");
-    if(cV){ cV.checked=(cfg.audioViz!==false); cV.onchange=e=>{ cfg.audioViz=e.target.checked; saveCfg(); }; }
+    if(cV){ cV.checked=(cfg.audioViz!==false); cV.onchange=e=>{ cfg.audioViz=e.target.checked; const v2=document.getElementById("cVisAudio"); if(v2) v2.checked=cfg.audioViz; saveCfg(); postHost({ type: "setElementPoll", viz: cfg.audioViz !== false, sen: cfg.showSenRings !== false }); }; }
     if(sS){ sS.value=cfg.audioStyle||"bars"; sS.onchange=e=>{ cfg.audioStyle=e.target.value; saveCfg(); }; }
     const vManBox = document.getElementById("vizManualColors");
     const syncVizManual = () => {
@@ -2991,6 +2991,7 @@ syncUI(); requestAnimationFrame(render);
 })();
 </script>
 </body></html>
+
 
 
 
