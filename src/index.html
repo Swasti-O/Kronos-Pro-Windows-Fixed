@@ -98,7 +98,7 @@
   <div id="drawerDragBar" style="position:sticky;top:-14px;z-index:20;margin:-14px -14px 10px -14px;padding:9px 12px;background:rgba(15,23,42,.96);border-bottom:1px solid rgba(255,255,255,.12);border-radius:14px 14px 0 0;cursor:grab;user-select:none">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
       <span style="font-size:11px;font-weight:700;letter-spacing:.08em;color:#e2e8f0">&#10021; KRONOS SETTINGS <span style="opacity:.5;font-weight:400">(Drag to move)</span></span>
-      <button id="bDrawerResetPos" title="Reset Position" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#cbd5e1;border-radius:5px;padding:2px 6px;font-size:10px;cursor:pointer">Reset Pos</button>
+      <div style="display:flex;gap:4px;"><button id="bOpenGuide" title="Quick Start Guide" style="background:rgba(56,189,248,.16);border:1px solid rgba(56,189,248,.4);color:#38bdf8;border-radius:5px;padding:2px 6px;font-size:10px;font-weight:700;cursor:pointer">? Guide</button><button id="bDrawerResetPos" title="Reset Position" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#cbd5e1;border-radius:5px;padding:2px 6px;font-size:10px;cursor:pointer">Reset Pos</button></div>
     </div>
     <div id="drawerTabs" style="display:flex;flex-wrap:wrap;gap:4px">
       <button class="dtab active" data-tab="viz" style="flex:1;min-width:58px;padding:4px 6px;border-radius:6px;border:1px solid rgba(56,189,248,.45);background:rgba(56,189,248,.22);color:#fff;font-size:10px;font-weight:600;cursor:pointer">&#127925; Viz</button>
@@ -334,7 +334,7 @@ if (window.chrome && window.chrome.webview) {
 const defaults = {
   triple: true, h24: false, pills: true, rotDial: true, ccw: false, quartz: false, dial: 0, bezel: 0, font: "Segoe UI", arcW: 4, trkOp: 0.28, glow: 10, capSz: 1.0, capRot: true, opacity: 1.0,
   colHr: "#38bdf8", colMin: "#818cf8", colSec: "#34d399", colHero: "#4ade80",
-  clkDia: 0.30, senDia: 0.43, clkSp: 20, senSp: 12, clkArc: 234, senArc: 234, rot: 135, senRot: 135, senCcw: false, senNums: false, hero: 1.0, dateSz: 1.0, showHero: true, dateFmt: "MY", showDay: true, showAmpm: true, pomoChime: true, pomoAutoBreak: true,
+  clkDia: 0.24, senDia: 0.34, clkSp: 20, senSp: 12, clkArc: 234, senArc: 234, rot: 135, senRot: 135, senCcw: false, senNums: false, hero: 1.0, dateSz: 1.0, showHero: true, dateFmt: "MY", showDay: true, showAmpm: true, pomoChime: true, pomoAutoBreak: true,
   sCpu: true, colCpu: "#f43f5e", sRam: true, colRam: "#a855f7", sBat: true, colBat: "#22c55e",
   sTemp: true, colTemp: "#f97316", sNet: true, colNet: "#06b6d4", sDisk: true, colDisk: "#eab308",
   vizCurve: "linear", vizBass: 1.0, vizBassCap: 1.35, vizMid: 1.0, vizMidCap: 1.10, vizTreb: 1.0, vizTrebCap: 0.85, vizSmooth: 0.35, vizSpin: 0, vizSym: 2, audioViz: true, audioStyle: "prism", audioCol: "match", audioSens: 1.4, audioGap: -14, audioSize: 1.0, audioThick: 1.0, audioGlow: 65, vizArc: "match", vizCol1: "#38bdf8", vizCol2: "#f43f5e", vizCol3: "#a855f7", clkOff: { x: 0, y: 0 }, senOff: { x: 0, y: 0 }, dateOff: { x: 0, y: 0 }, vizOff: { x: 0, y: 0 }, vizArcDeg: 360, vizRot: 135
@@ -383,7 +383,11 @@ function syncUI() {
   document.getElementById("cCapRot").checked = cfg.capRot;
     document.getElementById("rOpacity").value = cfg.opacity || 1.0;
   document.getElementById("vOpacity").textContent = Math.round((cfg.opacity || 1.0) * 100) + "%";
-  document.getElementById("donePill").style.display = "none"; const _sl = document.getElementById("selLayout"), _oo = document.getElementById("optLayoutOff"); if (_oo) _oo.innerHTML = dragMode ? "&#10003; Done" : "&#10021; Layout"; if (_sl) { if (!dragMode) _sl.value = "off"; else if (_sl.value === "off") _sl.value = window._layoutTarget || "whole"; } 
+  const _dp = document.getElementById("donePill");
+  if (_dp) {
+    _dp.style.display = dragMode ? "block" : "none";
+    _dp.innerHTML = "&#10021; LAYOUT MODE: Drag to Move &bull; Scroll to Resize &bull; Shift+Scroll for Spacing &nbsp;<span style='color:#fff;background:rgba(56,189,248,0.28);padding:2px 7px;border-radius:8px;'>&#10003; Done</span>";
+  } const _sl = document.getElementById("selLayout"), _oo = document.getElementById("optLayoutOff"); if (_oo) _oo.innerHTML = dragMode ? "&#10003; Done" : "&#10021; Layout"; if (_sl) { if (!dragMode) _sl.value = "off"; else if (_sl.value === "off") _sl.value = window._layoutTarget || "whole"; } 
 }
 
 function bind(id, key, isNum, isBool) {
@@ -2362,7 +2366,7 @@ syncUI(); requestAnimationFrame(render);
   };
 
   const spec = [
-    { cat: "style", title: "Theme Presets", ids: ["themeCatBar", "sPreset"] },
+    { cat: "style", title: "1-Click Starter Layouts", ids: ["curatedLayoutBar"] }, { cat: "style", title: "Theme Presets", ids: ["themeCatBar", "sPreset"] },
     { cat: "style", title: "Master Colors & Glow", ids: ["colHr", "colMin", "colSec", "colHero", "rTrkOp", "rGlow"] },
 
     { cat: "clock", title: "Clock Rings (Mechanics & Dial)", ids: ["cTriple", "c24h", "sDial", "sBezel", "cDialNums", "cRotDial", "cCcw", "cQuartz"] },
@@ -2379,7 +2383,7 @@ syncUI(); requestAnimationFrame(render);
 
     { cat: "sys", title: "Sensor Rings (Telemetry Data & Colors)", ids: ["cSenNums", "sCpu", "colCpu", "sRam", "colRam", "sBat", "colBat", "sTemp", "colTemp", "sNet", "colNet", "sDisk", "colDisk"] },
     { cat: "sys", title: "Window & Startup", ids: ["sMonitor", "cPinDesk", "cStartup", "cLock", "cLiteMode", "rOpacity"] },
-    { cat: "sys", title: "Profile Backup & Sharing", ids: ["curatedLayoutBar", "btnExport", "btnImport", "btnReset"] }
+    { cat: "sys", title: "Profile Backup & Sharing", ids: ["btnExport", "btnImport", "btnReset"] }
   ];
 
   // Unwrap any legacy wrappers first so rows can move cleanly
@@ -2611,7 +2615,7 @@ syncUI(); requestAnimationFrame(render);
   document.addEventListener("contextmenu", e => e.preventDefault(), true);
   const _pushHitZones = () => {
     const rects = [];
-    document.querySelectorAll("#drawer, #dock, .dock, .bar, [data-hit], .pill").forEach(el => {
+    document.querySelectorAll("#drawer, #welcomeCard, #dock, .dock, .bar, [data-hit], .pill").forEach(el => {
       const st = getComputedStyle(el);
       if (st.display === "none" || st.visibility === "hidden" || parseFloat(st.opacity) === 0) return;
       const r = el.getBoundingClientRect();
@@ -2674,7 +2678,43 @@ syncUI(); requestAnimationFrame(render);
   setInterval(adjust, 1000);
 })();
 </script>
+<div id="welcomeCard" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:330px;background:rgba(12,16,24,0.96);backdrop-filter:blur(14px);border:1.5px solid rgba(56,189,248,0.55);border-radius:16px;padding:16px;box-shadow:0 18px 48px rgba(0,0,0,0.75);z-index:150;color:#f8fafc;font-family:'Segoe UI',sans-serif;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <span style="font-size:13px;font-weight:800;letter-spacing:0.5px;color:#38bdf8;">&#10024; WELCOME TO KRONOS PRO</span>
+    <button type="button" id="wCloseX" style="background:none;border:none;color:#94a3b8;font-size:14px;cursor:pointer;">&#10005;</button>
+  </div>
+  <p style="font-size:11.5px;color:#cbd5e1;line-height:1.45;margin-bottom:10px;">Pick a ready-made starter layout below or customize every ring anytime:</p>
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:11px;">
+    <button type="button" class="pill wlp" data-lp="samurai" style="padding:7px;font-size:11px;text-align:center;">&#9876; Samurai Split-Arc</button>
+    <button type="button" class="pill wlp" data-lp="minimal" style="padding:7px;font-size:11px;text-align:center;">&#9898; Minimal Halo</button>
+  </div>
+  <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:10px;padding:9px 10px;font-size:11px;color:#e2e8f0;display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
+    <div><b style="color:#38bdf8;">&#10021; Layout:</b> Drag rings anywhere &bull; <b>Scroll</b> to resize &bull; <b>Shift+Scroll</b> for gap</div>
+    <div><b style="color:#34d399;">&#128338; Modes:</b> Switch Clock, Pomodoro, Stopwatch &amp; Calendar</div>
+    <div><b style="color:#fbbf24;">&#128274; Click-Through Lock:</b> Press <b>Ctrl + Alt + L</b> anytime to unlock</div>
+  </div>
+  <button type="button" id="wGotIt" class="pill" style="width:100%;padding:7px;font-size:11.5px;font-weight:700;text-align:center;border-color:#38bdf8;background:rgba(56,189,248,0.2);color:#fff;">Got it, Let's Go!</button>
+</div>
+<script>
+(function initQuickStartGuide(){
+  const wc = document.getElementById("welcomeCard"); if (!wc) return;
+  const openW = () => { wc.style.display = "block"; window._lastHitMsg = ""; };
+  const closeW = () => { wc.style.display = "none"; try { localStorage.setItem("kronos_welcomed_v1", "1"); } catch {} };
+  document.getElementById("wCloseX")?.addEventListener("click", closeW);
+  document.getElementById("wGotIt")?.addEventListener("click", closeW);
+  document.getElementById("bOpenGuide")?.addEventListener("click", (e) => { e.stopPropagation(); openW(); });
+  wc.querySelectorAll(".wlp").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelector(`#curatedLayoutBar .clp[data-lp="${btn.dataset.lp}"]`)?.click();
+      wc.querySelectorAll(".wlp").forEach(b => { const on = b === btn; b.style.borderColor = on ? "#38bdf8" : ""; b.style.color = on ? "#38bdf8" : ""; });
+    });
+  });
+  if (!localStorage.getItem("kronos_welcomed_v1")) setTimeout(openW, 700);
+})();
+</script>
 </body></html>
+
+
 
 
 
