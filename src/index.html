@@ -159,7 +159,7 @@
   <div class="col"><div class="col-head"><span>Treble Max Reach Limit</span><span id="vVizTrebCap">85%</span></div><input type="range" id="rVizTrebCap" min="20" max="150" step="5" value="85"></div>
   <div class="col"><div class="col-head"><span>Reaction Smoothing</span><span id="vVizSmooth">35%</span></div><input type="range" id="rVizSmooth" min="0" max="90" step="5" value="35"></div>
   <div class="col"><div class="col-head"><span>Visualizer Spin Speed</span><span id="vVizSpin">0%</span></div><input type="range" id="rVizSpin" min="-100" max="100" step="5" value="0"></div>
-  <div class="row"><span>Symmetry Layout</span><select id="sVizSym", "sVizArc"><option value="2">2x Bilateral Mirror</option><option value="4">4x Kaleidoscope</option><option value="6">6x Mandala Symmetry</option><option value="1">360&deg; Full Sweep</option></select></div>
+  <div class="row"><span>Symmetry Layout</span><select id="sVizSym"><option value="2">2x Bilateral Mirror</option><option value="4">4x Kaleidoscope</option><option value="6">6x Mandala Symmetry</option><option value="1">360&deg; Full Sweep</option></select></div>
   <div class="row"><span>Visualizer Arc Span</span><select id="sVizArc"><option value="match">Match Clock Arc</option><option value="custom">Independent Custom Arc</option><option value="full">Full 360&deg; Circle</option></select></div>
   <div class="row" style="font-weight:800;font-size:13px;"><span>Kronos Pro v3.1</span><button class="pill" id="btnCloseCfg" style="padding:2px 8px;">&#10005;</button></div>
       <div class="sec-title">Window &amp; Startup</div>
@@ -281,6 +281,10 @@
   <div class="row"><label><input type="checkbox" id="sDisk" checked> Disk I/O</label>
 <input type="color" id="colDisk" value="#eab308"></div>
     <div class="sec-title">Profile Backup &amp; Sharing</div>
+  <div id="curatedLayoutBar" style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:4px 0 8px 0;">
+    <button type="button" class="pill clp" data-lp="samurai" style="padding:6px;font-size:10.5px;text-align:center;">&#9876; Samurai Split-Arc</button>
+    <button type="button" class="pill clp" data-lp="minimal" style="padding:6px;font-size:10.5px;text-align:center;">&#9898; Minimal Halo</button>
+  </div>
   <div class="row" style="gap:6px;">
     <button class="pill" id="btnExport" style="flex:1; text-align:center;">&#11015; Export JSON</button>
     <button class="pill" id="btnImport" style="flex:1; text-align:center;">&#11014; Import JSON</button>
@@ -538,7 +542,30 @@ document.getElementById("fileImport").addEventListener("change", e => {
   reader.readAsText(file);
   e.target.value = "";
 });
-document.getElementById("btnReset").addEventListener("click", () => { cfg = JSON.parse(JSON.stringify(defaults)); saveCfg(); syncUI(); });
+document.getElementById("btnReset").addEventListener("click", () => { cfg = JSON.parse(JSON.stringify(defaults)); _trackCache.clear(); saveCfg(); syncUI(); });
+const curatedLayouts = {
+  samurai: {"triple":true,"h24":false,"pills":true,"rotDial":true,"ccw":false,"quartz":false,"dial":16,"bezel":1,"font":"Consolas","arcW":4.5,"trkOp":0.34,"glow":16,"capSz":1.05,"capRot":true,"opacity":1,"colHr":"#0de8dc","colMin":"#2a4b56","colSec":"#c9d4da","colHero":"#e07a31","clkDia":0.1325,"senDia":0.21,"clkSp":36,"senSp":20,"clkArc":180,"senArc":98,"rot":215,"senRot":70,"senCcw":false,"senNums":false,"hero":2.2,"dateSz":2.2,"showHero":true,"dateFmt":"MY","showDay":true,"showAmpm":true,"sCpu":true,"colCpu":"#ffffff","sRam":true,"colRam":"#6be5db","sBat":true,"colBat":"#324a55","sTemp":false,"colTemp":"#fb7185","sNet":false,"colNet":"#38bdf8","sDisk":false,"colDisk":"#e879f9","vizCurve":"punch","vizBass":1.9,"vizBassCap":1.45,"vizMid":0.7,"vizMidCap":0.75,"vizTreb":0.5,"vizTrebCap":0.5,"vizSmooth":0.2,"vizSpin":0,"vizSym":6,"audioViz":true,"audioStyle":"prismfan","audioCol":"match","audioSens":1.5,"audioGap":25,"audioSize":1.8,"audioThick":1,"audioGlow":50,"vizArc":"custom","vizArcDeg":172,"vizRot":225,"colDate":"#f59e0b","colDay":"#fbbf24","clkCapSz":1.55,"theme":"samurai","rWarnLoad":50,"rWarnBat":20,"cWarnGlow":false,"_presetName":"samurai","liteMode":false},
+  minimal: {"triple":true,"h24":false,"pills":true,"rotDial":true,"ccw":false,"quartz":false,"dial":19,"bezel":3,"font":"Segoe UI","arcW":3,"trkOp":0.2,"glow":8,"capSz":1.15,"capRot":true,"opacity":1,"colHr":"#f8fafc","colMin":"#cbd5e1","colSec":"#94a3b8","colHero":"#ff7300","clkDia":0.18,"senDia":0.09,"clkSp":36,"senSp":17,"clkArc":360,"senArc":156,"rot":140,"senRot":60,"senCcw":false,"senNums":false,"hero":2.6,"dateSz":2.4,"showHero":true,"dateFmt":"MY","showDay":true,"showAmpm":true,"sCpu":true,"colCpu":"#e2e8f0","sRam":true,"colRam":"#cbd5e1","sBat":true,"colBat":"#94a3b8","sTemp":false,"colTemp":"#64748b","sNet":false,"colNet":"#f1f5f9","sDisk":false,"colDisk":"#475569","vizCurve":"linear","vizBass":1,"vizBassCap":1.35,"vizMid":1,"vizMidCap":1.1,"vizTreb":1,"vizTrebCap":0.85,"vizSmooth":0.35,"vizSpin":0,"vizSym":2,"audioViz":true,"audioStyle":"halo","audioCol":"bugatti","audioSens":1.3,"audioGap":-125,"audioSize":1.25,"audioThick":0.6,"audioGlow":50,"vizArc":"match","colDate":"#fde68a","colDay":"#fde68a","clkCapSz":1.55,"theme":"mono","rWarnLoad":50,"rWarnBat":20,"cWarnGlow":true,"_presetName":"mono","liteMode":true}
+};
+document.querySelectorAll("#curatedLayoutBar .clp").forEach(btn => {
+  btn.addEventListener("click", (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const p = curatedLayouts[btn.dataset.lp]; if (!p) return;
+    const keep = {
+      clkOff: { ...(cfg.clkOff || {x:0,y:0}) },
+      senOff: { ...(cfg.senOff || {x:0,y:0}) },
+      dateOff: { ...(cfg.dateOff || {x:0,y:0}) },
+      vizOff: { ...(cfg.clkOff || {x:0,y:0}) },
+      monIdx: cfg.monIdx, pinDesk: cfg.pinDesk, drawerPos: cfg.drawerPos, mediaBarPos: cfg.mediaBarPos
+    };
+    Object.assign(cfg, JSON.parse(JSON.stringify(defaults)), keep, p);
+    _trackCache.clear();
+    window._lastAmbMood = p._presetName; window._ambBootSynced = false; window._spVizApplied = false;
+    saveCfg(); syncUI();
+    [["sAudioStyle","audioStyle"],["sAudioCol","audioCol"],["sVizSym","vizSym"],["sVizCurve","vizCurve"],["sVizArc","vizArc"]].forEach(([id,k]) => { const el = document.getElementById(id); if (el) el.value = String(cfg[k]); });
+    document.querySelectorAll("#curatedLayoutBar .clp").forEach(b => { const on = b === btn; b.style.borderColor = on ? "#38bdf8" : ""; b.style.color = on ? "#38bdf8" : ""; });
+  });
+});
 
 function playChime() {
   if (!cfg.pomoChime) return;
@@ -1853,7 +1880,7 @@ syncUI(); requestAnimationFrame(render);
       const el=document.getElementById(id), vb=document.getElementById(vid);
       if(el && vb){ const cur = div===1 ? (cfg[k]??0) : Math.round((cfg[k]??(k==="vizSmooth"?0.35:1))*100); el.value=cur; vb.textContent=cur+"%"; el.oninput=e=>{ const v=parseInt(e.target.value,10); cfg[k]=div===1?v:v/100; vb.textContent=v+"%"; saveCfg(); }; }
     });
-    const sSym=document.getElementById("sVizSym", "sVizArc"); if(sSym){ sSym.value=String(cfg.vizSym||2); sSym.onchange=e=>{ cfg.vizSym=parseInt(e.target.value,10)||2; saveCfg(); }; }
+    const sSym=document.getElementById("sVizSym"); if(sSym){ sSym.value=String(cfg.vizSym||2); sSym.onchange=e=>{ cfg.vizSym=parseInt(e.target.value,10)||2; saveCfg(); }; }
     const sVArc=document.getElementById("sVizArc"); if(sVArc){ sVArc.value=cfg.vizArc||"match"; sVArc.onchange=e=>{ cfg.vizArc=e.target.value; saveCfg(); }; }
     const sCrv=document.getElementById("sVizCurve"); if(sCrv){ sCrv.value=cfg.vizCurve||"linear"; sCrv.onchange=e=>{ cfg.vizCurve=e.target.value; saveCfg(); }; }
     const vizPresets = {
@@ -1924,7 +1951,7 @@ syncUI(); requestAnimationFrame(render);
     window.addEventListener("mousemove", (e) => { const hit = !dragMode && (isHubHit(e) || (barEl && barEl.matches(":hover"))); c.style.cursor = hit ? "pointer" : ""; if (barEl && window._hubPos) { barEl.style.left = hub.x + "px"; barEl.style.top = (hub.y + 62) + "px"; barEl.style.opacity = hit ? "1" : "0"; barEl.style.pointerEvents = hit ? "auto" : "none"; } }, true);
     window.addEventListener("click", (e) => { if (!isHubHit(e)) return; clearTimeout(clkTmr); clkTmr = setTimeout(() => { flashHud("\u23EF Play / Pause"); window.chrome?.webview?.postMessage(JSON.stringify({ type: "media", action: "toggle" })); }, 220); }, true);
     window.addEventListener("dblclick", (e) => { if (!isHubHit(e)) return; clearTimeout(clkTmr); flashHud("\u23ED Next Track"); window.chrome?.webview?.postMessage(JSON.stringify({ type: "media", action: "next" })); }, true);
-    window.addEventListener("wheel", (e) => { if (!isHubHit(e) || Math.abs(e.deltaY) < 6) return; e.preventDefault(); const now = performance.now(), up = e.deltaY < 0; if (now - lastWhlT > 110) { lastWhlT = now; whlAcc = 0; flashHud(up ? "\uD83D\uDD0A Vol +" : "\uD83D\uDD09 Vol -"); window.chrome?.webview?.postMessage(JSON.stringify({ type: "media", action: up ? "volUp" : "volDown" })); return; } lastWhlT = now; whlAcc += e.deltaY; const st = Math.min(6, Math.trunc(Math.abs(whlAcc) / 45)); if (st > 0) { const u = whlAcc < 0; whlAcc += u ? st * 45 : -st * 45; flashHud(u ? "\uD83D\uDD0A Vol +" : "\uD83D\uDD09 Vol -"); window.chrome?.webview?.postMessage(JSON.stringify({ type: "media", action: u ? "volUp" : "volDown", steps: st })); } }, { capture: true, passive: false });
+    
   })();
   (function initMultiMonAndSnap(){
     const sel = document.getElementById("sMonitor"), pin = document.getElementById("cPinDesk");
@@ -2352,7 +2379,7 @@ syncUI(); requestAnimationFrame(render);
 
     { cat: "sys", title: "Sensor Rings (Telemetry Data & Colors)", ids: ["cSenNums", "sCpu", "colCpu", "sRam", "colRam", "sBat", "colBat", "sTemp", "colTemp", "sNet", "colNet", "sDisk", "colDisk"] },
     { cat: "sys", title: "Window & Startup", ids: ["sMonitor", "cPinDesk", "cStartup", "cLock", "cLiteMode", "rOpacity"] },
-    { cat: "sys", title: "Profile Backup & Sharing", ids: ["btnExport", "btnImport", "btnReset"] }
+    { cat: "sys", title: "Profile Backup & Sharing", ids: ["curatedLayoutBar", "btnExport", "btnImport", "btnReset"] }
   ];
 
   // Unwrap any legacy wrappers first so rows can move cleanly
@@ -2648,6 +2675,7 @@ syncUI(); requestAnimationFrame(render);
 })();
 </script>
 </body></html>
+
 
 
 
