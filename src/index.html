@@ -135,7 +135,7 @@
       <option value="lattice">Quantum Hex Lattice</option>
       <option value="prismfan">Prism Spectrum Fan</option>
       <option value="sonar">Tactical Sonar Ping</option>
-      <option value="torus">Plasma Torus Rings</option><option value="halftone">Halftone Dot Matrix</option><option value="scatter">Inward Particle Scatter</option><option value="ribbonmesh">Harmonic Ribbon Mesh</option><option value="dotwave">Dotted Wave Matrix</option><option value="photon">Photon Burst &amp; Orbital Dust</option><option value="nebularing">Helix Nebula Aura</option><option value="wavesphere">3D Particle Wave Sphere</option><option value="milkyway">Milky Way Starfield Band</option>
+      <option value="torus">Plasma Torus Rings</option><option value="halftone">Halftone Dot Matrix</option><option value="scatter">Inward Particle Scatter</option><option value="ribbonmesh">Harmonic Ribbon Mesh</option><option value="dotwave">Dotted Wave Matrix</option><option value="photon">Photon Burst &amp; Orbital Dust</option><option value="nebularing">Helix Nebula Aura</option><option value="wavesphere">3D Particle Wave Sphere</option><option value="milkyway">Milky Way Starfield Band</option><option value="stardust">Stardust Orbit</option><option value="embers">Ascending Embers</option><option value="bokeh">Bokeh &amp; Confetti Burst</option><option value="dustvortex">Quantum Dust Vortex</option><option value="fireflies">Firefly Swarm</option><option value="sparkshower">Solar Spark Shower</option><option value="crystal">Crystal Prism Shards</option><option value="auroradust">Aurora Mist Particles</option>
     </optgroup></select></div>
   <div class="row"><span>Visualizer Color</span><select id="sAudioCol"><option value="match">Match Clock Theme</option><option value="custom">&#127912; Custom Manual Colors</option><option value="bugatti">Bugatti Orange &amp; Amber</option><option value="cyber">Cyberpunk Neon</option><option value="ferrari">Ferrari Rosso &amp; Gold</option><option value="matrix">Emerald Matrix</option><option value="sparkle">&#10024; Emerald Sparkle</option><option value="sswer">&#128005; SSWER Tiger</option><option value="arctic">Arctic Ice Blue</option><option value="gold">24K Luxury Gold</option><option value="sunset">Synthwave Sunset</option></select></div>
   <div id="vizManualColors" style="display:none;flex-direction:column;gap:6px;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);">
@@ -1799,6 +1799,126 @@ if (cfg.audioViz !== false && _hasAudio) {
         }
         ctx.fill();
       }
+        } else if (vStyle === "stardust") {
+      for (let cIdx = 0; cIdx < 3; cIdx++) {
+        ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = amp > 0.008 ? 0.90 : 0.32; ctx.beginPath();
+        for (let i = cIdx; i < 210; i += 3) {
+          const a = ((i * 0.6180339) % 1) * Math.PI * 2 + nowMs * (0.00025 + (i % 5) * 0.00008);
+          const bVal = getBandVal(i / 210, 1.4);
+          const rr = vizR + (4 + ((i * 31) % 44) * (0.4 + bVal * 0.85)) * vSize;
+          const tw = 0.5 + 0.5 * Math.sin(nowMs * 0.006 + i * 1.7);
+          const dr = (0.7 + tw * 1.5 + bVal * 0.9) * vThick, px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
+          ctx.moveTo(px + dr, py); ctx.arc(px, py, dr, 0, Math.PI * 2);
+        }
+        ctx.fill();
+      }
+    } else if (vStyle === "embers") {
+      for (let cIdx = 0; cIdx < 3; cIdx++) {
+        ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = amp > 0.008 ? 0.92 : 0.30; ctx.beginPath();
+        for (let i = cIdx; i < 150; i += 3) {
+          const life = (nowMs * (0.00045 + (i % 4) * 0.00012) + i * 0.13) % 1;
+          const baseA = (i / 150) * Math.PI * 2;
+          const bVal = getBandVal(i / 150, 1.4);
+          const rr = vizR + (4 + life * (28 + bVal * 46)) * vSize;
+          const driftX = Math.sin(life * 8 + i) * 6 * vSize, driftY = -life * (18 + amp * 28) * vSize;
+          const dr = (1 - life * 0.65) * (1.2 + bVal * 1.8) * vThick;
+          const px = kx + Math.cos(baseA) * rr + driftX, py = ky + Math.sin(baseA) * rr + driftY;
+          ctx.moveTo(px + dr, py); ctx.arc(px, py, Math.max(0.4, dr), 0, Math.PI * 2);
+        }
+        ctx.fill();
+      }
+    } else if (vStyle === "bokeh") {
+      for (let cIdx = 0; cIdx < 3; cIdx++) {
+        ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = amp > 0.008 ? 0.34 : 0.14; ctx.beginPath();
+        for (let i = cIdx; i < 48; i += 3) {
+          const a = ((i * 0.6180339) % 1) * Math.PI * 2 + nowMs * 0.00018, bVal = getBandVal(i / 48, 1.4);
+          const rr = vizR + (8 + ((i * 47) % 42) + bVal * 26) * vSize, dr = (3.5 + (i % 4) * 2.2 + bVal * 3) * vThick;
+          const px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
+          ctx.moveTo(px + dr, py); ctx.arc(px, py, dr, 0, Math.PI * 2);
+        }
+        ctx.fill();
+        ctx.globalAlpha = amp > 0.008 ? 0.92 : 0.35; ctx.beginPath();
+        for (let i = cIdx; i < 96; i += 3) {
+          const a = (i / 96) * Math.PI * 2 - nowMs * 0.0003, bVal = getBandVal(i / 96, 1.4);
+          const rr = vizR + (5 + bVal * 44 + ((i * 19) % 14)) * vSize, sz = (1.6 + bVal * 1.6) * vThick;
+          const px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
+          ctx.rect(px - sz * 0.5, py - sz * 0.5, sz, sz);
+        }
+        ctx.fill();
+      }
+    } else if (vStyle === "dustvortex") {
+      for (let cIdx = 0; cIdx < 3; cIdx++) {
+        ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = amp > 0.008 ? 0.88 : 0.32; ctx.beginPath();
+        for (let i = cIdx; i < 195; i += 3) {
+          const arm = (i % 5) * ((Math.PI * 2) / 5);
+          const t = ((i / 195) + nowMs * 0.00035) % 1;
+          const bVal = getBandVal(t, 1.4);
+          const a = arm + t * 2.4 + Math.sin(nowMs * 0.001 + i) * 0.08;
+          const rr = vizR + (4 + t * (26 + bVal * 44)) * vSize, dr = (0.8 + (1 - t) * 1.6 + bVal * 0.8) * vThick;
+          const px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
+          ctx.moveTo(px + dr, py); ctx.arc(px, py, dr, 0, Math.PI * 2);
+        }
+        ctx.fill();
+      }
+        } else if (vStyle === "fireflies") {
+      for (let cIdx = 0; cIdx < 3; cIdx++) {
+        ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = amp > 0.008 ? 0.94 : 0.36; ctx.beginPath();
+        for (let i = cIdx; i < 84; i += 3) {
+          const bVal = getBandVal(i / 84, 1.4);
+          const a = (i / 84) * Math.PI * 2 + Math.sin(nowMs * 0.0012 + i * 0.9) * 0.25;
+          const rr = vizR + (10 + bVal * 34 + Math.cos(nowMs * 0.0019 + i * 1.4) * 12) * vSize;
+          const pulse = 0.4 + 0.6 * Math.pow(0.5 + 0.5 * Math.sin(nowMs * 0.005 + i * 2.1), 2);
+          const dr = (1.2 + pulse * 2.2 * (0.7 + bVal * 0.6)) * vThick;
+          const px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
+          ctx.moveTo(px + dr, py); ctx.arc(px, py, dr, 0, Math.PI * 2);
+        }
+        ctx.fill();
+      }
+    } else if (vStyle === "sparkshower") {
+      for (let cIdx = 0; cIdx < 3; cIdx++) {
+        ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = amp > 0.008 ? 0.92 : 0.28; ctx.beginPath();
+        for (let i = cIdx; i < 165; i += 3) {
+          const life = (nowMs * (0.0009 + (i % 5) * 0.0002) + i * 0.23) % 1;
+          const baseA = (i / 165) * Math.PI * 2;
+          const bVal = getBandVal(i / 165, 1.45);
+          const tanA = baseA + life * 0.45;
+          const rr = vizR + (3 + life * (16 + bVal * 52)) * vSize;
+          const dr = (1 - life * 0.7) * (1.1 + bVal * 1.6) * vThick;
+          const px = kx + Math.cos(tanA) * rr, py = ky + Math.sin(tanA) * rr;
+          ctx.moveTo(px + dr, py); ctx.arc(px, py, Math.max(0.4, dr), 0, Math.PI * 2);
+        }
+        ctx.fill();
+      }
+    } else if (vStyle === "crystal") {
+      for (let cIdx = 0; cIdx < 3; cIdx++) {
+        ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = amp > 0.008 ? 0.90 : 0.34; ctx.beginPath();
+        for (let i = cIdx; i < 108; i += 3) {
+          const a = (i / 108) * Math.PI * 2 + nowMs * (cIdx % 2 === 0 ? 0.00025 : -0.00025);
+          const bVal = getBandVal(i / 108, 1.4);
+          const rr = vizR + (6 + bVal * 38 + (i % 3) * 7) * vSize;
+          const rShard = (1.8 + bVal * 2.4) * vThick;
+          const px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
+          ctx.moveTo(px + Math.cos(a) * rShard * 1.6, py + Math.sin(a) * rShard * 1.6);
+          ctx.lineTo(px + Math.cos(a + 2.1) * rShard, py + Math.sin(a + 2.1) * rShard);
+          ctx.lineTo(px + Math.cos(a - 2.1) * rShard, py + Math.sin(a - 2.1) * rShard);
+          ctx.closePath();
+        }
+        ctx.fill();
+      }
+    } else if (vStyle === "auroradust") {
+      for (let cIdx = 0; cIdx < 3; cIdx++) {
+        ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = amp > 0.008 ? 0.88 : 0.34; ctx.beginPath();
+        for (let i = cIdx; i < 210; i += 3) {
+          const a = (i / 210) * Math.PI * 2;
+          const bVal = getBandVal(i / 210, 1.35);
+          const ribbon = Math.sin(a * (4 + cIdx) + nowMs * (0.002 + cIdx * 0.0006)) * (8 + bVal * 18);
+          const jitter = (((i * 37) % 100) / 100 - 0.5) * 8;
+          const rr = vizR + (8 + cIdx * 8 + bVal * 20 + ribbon + jitter) * vSize;
+          const dr = (0.9 + bVal * 1.1) * vThick, px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
+          ctx.moveTo(px + dr, py); ctx.arc(px, py, dr, 0, Math.PI * 2);
+        }
+        ctx.fill();
+      }
     } else {
       const bars = vStyle === "rays" ? 48 : 72; ctx.lineCap = "round";
       for (let cIdx = 0; cIdx < 3; cIdx++) {
@@ -2838,6 +2958,7 @@ syncUI(); requestAnimationFrame(render);
 })();
 </script>
 </body></html>
+
 
 
 
