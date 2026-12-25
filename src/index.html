@@ -34,7 +34,7 @@
   #drawer::-webkit-scrollbar-thumb:hover { background: rgba(56,189,248,.75); }
 </style>
 <style>
-  #drawer, #mediaPill, #topBar, .hud-pill {
+  #mediaPill, #topBar, .hud-pill {
     will-change: transform;
     transform: translate3d(0, 0, 0);
     backface-visibility: hidden;
@@ -135,7 +135,7 @@
       <option value="lattice">Quantum Hex Lattice</option>
       <option value="prismfan">Prism Spectrum Fan</option>
       <option value="sonar">Tactical Sonar Ping</option>
-      <option value="torus">Plasma Torus Rings</option>
+      <option value="torus">Plasma Torus Rings</option><option value="halftone">Halftone Dot Matrix</option><option value="scatter">Inward Particle Scatter</option><option value="ribbonmesh">Harmonic Ribbon Mesh</option><option value="dotwave">Dotted Wave Matrix</option><option value="photon">Photon Burst &amp; Orbital Dust</option><option value="nebularing">Helix Nebula Aura</option><option value="wavesphere">3D Particle Wave Sphere</option><option value="milkyway">Milky Way Starfield Band</option>
     </optgroup></select></div>
   <div class="row"><span>Visualizer Color</span><select id="sAudioCol"><option value="match">Match Clock Theme</option><option value="custom">&#127912; Custom Manual Colors</option><option value="bugatti">Bugatti Orange &amp; Amber</option><option value="cyber">Cyberpunk Neon</option><option value="ferrari">Ferrari Rosso &amp; Gold</option><option value="matrix">Emerald Matrix</option><option value="sparkle">&#10024; Emerald Sparkle</option><option value="sswer">&#128005; SSWER Tiger</option><option value="arctic">Arctic Ice Blue</option><option value="gold">24K Luxury Gold</option><option value="sunset">Synthwave Sunset</option></select></div>
   <div id="vizManualColors" style="display:none;flex-direction:column;gap:6px;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);">
@@ -1674,6 +1674,131 @@ if (cfg.audioViz !== false && _hasAudio) {
           ctx.closePath();
         }, 1.8 * vThick, pal[s], pal[(s + 1) % 3], amp > 0.008 ? 0.90 : 0.36);
       }
+        } else if (vStyle === "halftone") {
+      const cols = 72, rows = 9;
+      for (let cIdx = 0; cIdx < 3; cIdx++) {
+        ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = amp > 0.008 ? 0.95 : 0.38; ctx.beginPath();
+        for (let i = 0; i < cols; i++) {
+          const a = (i / cols) * Math.PI * 2 - Math.PI / 2, bVal = getBandVal(i / cols, 1.45);
+          const activeRows = Math.max(2, Math.min(rows, Math.ceil((0.18 + bVal * 0.82) * rows)));
+          for (let rIdx = 0; rIdx < activeRows; rIdx++) {
+            const tier = rIdx < 3 ? 0 : (rIdx < 6 ? 1 : 2);
+            if (tier !== cIdx) continue;
+            const rr = vizR + (3 + rIdx * 6.2) * vSize, dotR = (1.0 + (rIdx / rows) * 2.1) * vThick;
+            const px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
+            ctx.moveTo(px + dotR, py); ctx.arc(px, py, dotR, 0, Math.PI * 2);
+          }
+        }
+        ctx.fill();
+      }
+    } else if (vStyle === "scatter") {
+      const segs = 72; ctx.lineCap = "butt";
+      strokeGlow(() => {
+        ctx.beginPath();
+        for (let i = 0; i < segs; i++) {
+          const a = (i / segs) * Math.PI * 2 - Math.PI / 2, bVal = getBandVal(i / segs, 1.35);
+          ctx.moveTo(kx + Math.cos(a) * (vizR + 6 * vSize), ky + Math.sin(a) * (vizR + 6 * vSize));
+          ctx.lineTo(kx + Math.cos(a) * (vizR + (18 + bVal * 18) * vSize), ky + Math.sin(a) * (vizR + (18 + bVal * 18) * vSize));
+        }
+      }, 2.4 * vThick, pal[0], pal[1], amp > 0.008 ? 0.92 : 0.38);
+      ctx.fillStyle = pal[1]; ctx.globalAlpha = amp > 0.008 ? 0.88 : 0.28; ctx.beginPath();
+      for (let i = 0; i < 120; i++) {
+        const a = ((i * 0.6180339) % 1) * Math.PI * 2 + nowMs * 0.0002, bVal = getBandVal(i / 120, 1.35);
+        const drift = ((nowMs * 0.0005 + i * 0.17) % 1) * (14 + bVal * 26) * vSize;
+        const rr = Math.max(12, vizR + 4 * vSize - drift), sz = 1.7 * vThick;
+        ctx.rect(kx + Math.cos(a) * rr - sz * 0.5, ky + Math.sin(a) * rr - sz * 0.5, sz, sz);
+      }
+      ctx.fill();
+    } else if (vStyle === "ribbonmesh") {
+      const ribs = 140; ctx.lineCap = "round";
+      for (let cIdx = 0; cIdx < 2; cIdx++) {
+        strokeGlow(() => {
+          ctx.beginPath();
+          for (let i = cIdx; i < ribs; i += 2) {
+            const a = (i / ribs) * Math.PI * 2, bVal = getBandVal(i / ribs, 1.35);
+            const r1 = vizR + (4 + Math.sin(a * 7 + nowMs * 0.0032) * (6 + bVal * 18)) * vSize;
+            const r2 = vizR + (22 + bVal * 24 + Math.cos(a * 5 - nowMs * 0.0026) * (8 + bVal * 26)) * vSize;
+            ctx.moveTo(kx + Math.cos(a) * r1, ky + Math.sin(a) * r1); ctx.lineTo(kx + Math.cos(a) * r2, ky + Math.sin(a) * r2);
+          }
+        }, 1.2 * vThick, pal[cIdx], pal[cIdx + 1], amp > 0.008 ? 0.86 : 0.34);
+      }
+    } else if (vStyle === "dotwave") {
+      strokeGlow(() => {
+        ctx.beginPath();
+        for (let i = 0; i <= 144; i++) {
+          const a = (i / 144) * Math.PI * 2, bVal = getBandVal(i / 144, 1.35);
+          const rr = vizR + (Math.sin(a * 14 + nowMs * 0.005) * (2.5 + bVal * 6)) * vSize;
+          const px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      }, 1.8 * vThick, pal[1], pal[0], amp > 0.008 ? 0.94 : 0.40);
+      ctx.fillStyle = pal[0]; ctx.globalAlpha = amp > 0.008 ? 0.88 : 0.32; ctx.beginPath();
+      for (let i = 0; i < 96; i++) {
+        const a = (i / 96) * Math.PI * 2, bVal = getBandVal(i / 96, 1.4), hMax = (8 + bVal * 38) * vSize;
+        for (let l = 1; l <= 6; l++) {
+          const rr = vizR + 6 * vSize + (l / 6) * hMax, dr = 1.25 * vThick, px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
+          ctx.moveTo(px + dr, py); ctx.arc(px, py, dr, 0, Math.PI * 2);
+        }
+      }
+      ctx.fill();
+    } else if (vStyle === "photon") {
+      const rays = 96; ctx.lineCap = "round";
+      for (let cIdx = 0; cIdx < 2; cIdx++) {
+        strokeGlow(() => {
+          ctx.beginPath();
+          for (let i = cIdx; i < rays; i += 2) {
+            const a = (i / rays) * Math.PI * 2, bVal = getBandVal(i / rays, 1.4);
+            const flare = Math.pow(bVal, 1.3) * (8 + 44 * Math.pow(0.5 + 0.5 * Math.sin(i * 0.55 + nowMs * 0.004), 2));
+            ctx.moveTo(kx + Math.cos(a) * (vizR + 2 * vSize), ky + Math.sin(a) * (vizR + 2 * vSize));
+            ctx.lineTo(kx + Math.cos(a) * (vizR + (4 + flare) * vSize), ky + Math.sin(a) * (vizR + (4 + flare) * vSize));
+          }
+        }, 1.8 * vThick, pal[cIdx], pal[2], amp > 0.008 ? 0.92 : 0.35);
+      }
+      ctx.fillStyle = "#ffffff"; ctx.globalAlpha = amp > 0.008 ? 0.95 : 0.45; ctx.beginPath();
+      for (let i = 0; i < 96; i++) { const a = (i / 96) * Math.PI * 2, px = kx + Math.cos(a) * vizR, py = ky + Math.sin(a) * vizR, dr = 1.4 * vThick; ctx.moveTo(px + dr, py); ctx.arc(px, py, dr, 0, Math.PI * 2); }
+      ctx.fill();
+      ctx.fillStyle = pal[1]; ctx.globalAlpha = amp > 0.008 ? 0.65 : 0.22; ctx.beginPath();
+      for (let i = 0; i < 90; i++) { const a = ((i * 0.6180339) % 1) * Math.PI * 2 + nowMs * 0.00018, rr = vizR + (24 + ((i * 37) % 48) + amp * 16) * vSize, dr = 1.0 * vThick, px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr; ctx.moveTo(px + dr, py); ctx.arc(px, py, dr, 0, Math.PI * 2); }
+      ctx.fill();
+    } else if (vStyle === "nebularing") {
+      for (let band = 0; band < 3; band++) {
+        strokeGlow(() => {
+          ctx.beginPath();
+          for (let i = 0; i <= 144; i++) {
+            const a = (i / 144) * Math.PI * 2, bVal = getBandVal(i / 144, 1.35);
+            const rr = vizR + (4 + band * 11 + bVal * 18 + Math.sin(a * (3 + band) + nowMs * 0.0018 * (band % 2 === 0 ? 1 : -1)) * (4 + bVal * 10)) * vSize;
+            const px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+        }, (5.5 - band * 1.2) * vThick, pal[band], pal[band], amp > 0.008 ? (0.48 - band * 0.08) : 0.20);
+      }
+      ctx.fillStyle = pal[2]; ctx.globalAlpha = 0.85; ctx.beginPath();
+      for (let i = 0; i < 42; i++) { const a = ((i * 0.6180339) % 1) * Math.PI * 2 + nowMs * 0.00025, rr = vizR + (6 + ((i * 29) % 38) + amp * 14) * vSize, dr = (0.9 + (i % 3) * 0.5) * vThick, px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr; ctx.moveTo(px + dr, py); ctx.arc(px, py, dr, 0, Math.PI * 2); }
+      ctx.fill();
+    } else if (vStyle === "wavesphere") {
+      for (let mesh = 0; mesh < 3; mesh++) {
+        ctx.fillStyle = pal[mesh]; ctx.globalAlpha = amp > 0.008 ? 0.90 : 0.36; ctx.beginPath();
+        for (let i = 0; i < 160; i++) {
+          const a = (i / 160) * Math.PI * 2, bVal = getBandVal(i / 160, 1.35);
+          const rr = vizR + (6 + mesh * 7 + bVal * 22 + Math.sin(a * (5 + mesh * 2) + nowMs * (0.0022 + mesh * 0.0007) + mesh * 2.0) * (6 + bVal * 18)) * vSize, dr = 1.45 * vThick;
+          const px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
+          ctx.moveTo(px + dr, py); ctx.arc(px, py, dr, 0, Math.PI * 2);
+        }
+        ctx.fill();
+      }
+    } else if (vStyle === "milkyway") {
+      for (let cIdx = 0; cIdx < 3; cIdx++) {
+        ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = amp > 0.008 ? 0.88 : 0.34; ctx.beginPath();
+        for (let i = cIdx; i < 180; i += 3) {
+          const a = (i / 180) * Math.PI * 2 + nowMs * 0.0003, galBand = Math.pow(Math.abs(Math.cos(a + 0.65)), 2.2), bVal = getBandVal(i / 180, 1.35);
+          const rr = vizR + (14 + bVal * 16) * vSize + (((i * 43) % 100) / 100 - 0.5) * (10 + galBand * (28 + bVal * 34)) * vSize, dr = (0.9 + galBand * 1.4) * vThick;
+          const px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
+          ctx.moveTo(px + dr, py); ctx.arc(px, py, dr, 0, Math.PI * 2);
+        }
+        ctx.fill();
+      }
     } else {
       const bars = vStyle === "rays" ? 48 : 72; ctx.lineCap = "round";
       for (let cIdx = 0; cIdx < 3; cIdx++) {
@@ -2470,7 +2595,7 @@ syncUI(); requestAnimationFrame(render);
   };
 
   tabsBar.querySelectorAll(".dtab").forEach(b => b.addEventListener("click", (e) => { e.stopPropagation(); applyCat(b.dataset.tab); }));
-  dr.style.zIndex = "40";
+  dr.style.zIndex = "25";
   const mp = document.getElementById("mediaPill"); if (mp) mp.style.zIndex = "20";
   document.querySelectorAll("#themeCatBar .tcat").forEach(btn => {
   btn.addEventListener("click", (e) => {
@@ -2609,7 +2734,7 @@ syncUI(); requestAnimationFrame(render);
   }, 350);
 })();
 </script>
-<script>(function(){const s=document.createElement("style");s.textContent="#drawer{z-index:40!important;} #modeBar,#senTip,#hubOsd{z-index:120!important;}";document.head.appendChild(s);})();</script>
+<script>(function(){const s=document.createElement("style");s.textContent="#drawer{z-index:25!important;} #modeBar,#senTip,#hubOsd{z-index:120!important;}";document.head.appendChild(s);})();</script>
 <script>
 (function(){
   document.addEventListener("contextmenu", e => e.preventDefault(), true);
@@ -2713,6 +2838,8 @@ syncUI(); requestAnimationFrame(render);
 })();
 </script>
 </body></html>
+
+
 
 
 
