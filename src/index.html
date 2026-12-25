@@ -135,7 +135,7 @@
       <option value="lattice">Quantum Hex Lattice</option>
       <option value="prismfan">Prism Spectrum Fan</option>
       <option value="sonar">Tactical Sonar Ping</option>
-      <option value="torus">Plasma Torus Rings</option><option value="halftone">Halftone Dot Matrix</option><option value="scatter">Inward Particle Scatter</option><option value="ribbonmesh">Harmonic Ribbon Mesh</option><option value="dotwave">Dotted Wave Matrix</option><option value="photon">Photon Burst &amp; Orbital Dust</option><option value="nebularing">Helix Nebula Aura</option><option value="wavesphere">3D Particle Wave Sphere</option><option value="milkyway">Milky Way Starfield Band</option><option value="stardust">Stardust Orbit</option><option value="embers">Ascending Embers</option><option value="bokeh">Bokeh &amp; Confetti Burst</option><option value="dustvortex">Quantum Dust Vortex</option><option value="fireflies">Firefly Swarm</option><option value="sparkshower">Solar Spark Shower</option><option value="crystal">Crystal Prism Shards</option><option value="auroradust">Aurora Mist Particles</option>
+      <option value="torus">Plasma Torus Rings</option><option value="halftone">Halftone Dot Matrix</option><option value="scatter">Inward Particle Scatter</option><option value="ribbonmesh">Harmonic Ribbon Mesh</option><option value="dotwave">Dotted Wave Matrix</option><option value="photon">Photon Burst &amp; Orbital Dust</option><option value="nebularing">Helix Nebula Aura</option><option value="wavesphere">3D Particle Wave Sphere</option><option value="milkyway">Milky Way Starfield Band</option><option value="stardust">Stardust Orbit</option><option value="embers">Ascending Embers</option><option value="bokeh">Bokeh &amp; Confetti Burst</option><option value="dustvortex">Quantum Dust Vortex</option><option value="fireflies">Firefly Swarm</option><option value="sparkshower">Solar Spark Shower</option><option value="crystal">Crystal Prism Shards</option><option value="auroradust">Aurora Mist Particles</option><option value="cosmicdust">&#10024; Cosmic Dust &amp; Implosion</option>
     </optgroup></select></div>
   <div class="row"><span>Visualizer Color</span><select id="sAudioCol"><option value="match">Match Clock Theme</option><option value="custom">&#127912; Custom Manual Colors</option><option value="bugatti">Bugatti Orange &amp; Amber</option><option value="cyber">Cyberpunk Neon</option><option value="ferrari">Ferrari Rosso &amp; Gold</option><option value="matrix">Emerald Matrix</option><option value="sparkle">&#10024; Emerald Sparkle</option><option value="sswer">&#128005; SSWER Tiger</option><option value="arctic">Arctic Ice Blue</option><option value="gold">24K Luxury Gold</option><option value="sunset">Synthwave Sunset</option></select></div>
   <div id="vizManualColors" style="display:none;flex-direction:column;gap:6px;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);">
@@ -1919,6 +1919,46 @@ if (cfg.audioViz !== false && _hasAudio) {
         }
         ctx.fill();
       }
+        } else if (vStyle === "cosmicdust") {
+      // 1. High-density outer orbital dust cloud (300 particles batched across 3 colors)
+      for (let cIdx = 0; cIdx < 3; cIdx++) {
+        ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = amp > 0.008 ? 0.90 : 0.34; ctx.beginPath();
+        for (let i = cIdx; i < 300; i += 3) {
+          const a = ((i * 0.6180339) % 1) * Math.PI * 2 + nowMs * (0.00016 + (i % 6) * 0.00005);
+          const bVal = getBandVal(i / 300, 1.45);
+          const bandSpread = ((i * 37) % 100) / 100;
+          const rr = vizR + (4 + bandSpread * (42 + bVal * 46)) * vSize;
+          const tw = 0.45 + 0.55 * Math.sin(nowMs * 0.0065 + i * 1.9);
+          const dr = (0.65 + tw * 1.25 + (1 - bandSpread) * bVal * 0.85) * vThick;
+          const px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
+          ctx.moveTo(px + dr, py); ctx.arc(px, py, dr, 0, Math.PI * 2);
+        }
+        ctx.fill();
+      }
+      // 2. Dense inward-imploding dust stream (180 fine micro-grains drifting toward hub)
+      for (let cIdx = 0; cIdx < 2; cIdx++) {
+        ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = amp > 0.008 ? 0.86 : 0.28; ctx.beginPath();
+        for (let i = cIdx; i < 180; i += 2) {
+          const a = ((i * 0.381966) % 1) * Math.PI * 2 - nowMs * 0.00022;
+          const bVal = getBandVal(i / 180, 1.4);
+          const life = (nowMs * (0.00042 + (i % 5) * 0.00009) + i * 0.11) % 1;
+          const drift = life * (18 + bVal * 34) * vSize;
+          const rr = Math.max(10, vizR + 2 * vSize - drift);
+          const sz = (1.0 + (1 - life) * 1.1) * vThick;
+          const px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
+          ctx.rect(px - sz * 0.5, py - sz * 0.5, sz, sz);
+        }
+        ctx.fill();
+      }
+      // 3. Crisp pinpoint dust core ring on vizR
+      ctx.fillStyle = pal[2]; ctx.globalAlpha = amp > 0.008 ? 0.96 : 0.48; ctx.beginPath();
+      for (let i = 0; i < 120; i++) {
+        const a = (i / 120) * Math.PI * 2, bVal = getBandVal(i / 120, 1.4);
+        const rr = vizR + (bVal * 4) * vSize, dr = (1.0 + bVal * 0.8) * vThick;
+        const px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
+        ctx.moveTo(px + dr, py); ctx.arc(px, py, dr, 0, Math.PI * 2);
+      }
+      ctx.fill();
     } else {
       const bars = vStyle === "rays" ? 48 : 72; ctx.lineCap = "round";
       for (let cIdx = 0; cIdx < 3; cIdx++) {
@@ -2958,6 +2998,7 @@ syncUI(); requestAnimationFrame(render);
 })();
 </script>
 </body></html>
+
 
 
 
