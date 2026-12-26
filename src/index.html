@@ -141,7 +141,7 @@
   <div id="vizManualColors" style="display:none;flex-direction:column;gap:6px;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);">
     <div class="row"><span>Primary / Base</span><input type="color" id="colViz1" value="#38bdf8"></div>
     <div class="row"><span>Secondary / Peak</span><input type="color" id="colViz2" value="#f43f5e"></div>
-    <div class="row"><span>Accent / Spark</span><input type="color" id="colViz3" value="#a855f7"></div>
+    <div class="row"><span>Accent / Spark</span><input type="color" id="colViz3" value="#a855f7"></div><label class="row"><span>Smooth 3-Stop Gradient</span><input type="checkbox" id="cVizSmoothGrad" checked></label>
   </div>
   <div class="col"><div class="col-head"><span>Audio Sensitivity</span><span id="vAudioSens">140%</span></div><input type="range" id="rAudioSens" min="40" max="300" step="10" value="140"></div>
     <div class="col"><div class="col-head"><span>Visualizer Ring Gap</span><span id="vAudioGap">-14px</span></div><input type="range" id="rAudioGap" min="-250" max="250" step="1" value="-14"></div>
@@ -288,7 +288,7 @@
   <div class="row" style="gap:6px;">
     <button class="pill" id="btnExport" style="flex:1; text-align:center;">&#11015; Export JSON</button>
     <button class="pill" id="btnImport" style="flex:1; text-align:center;">&#11014; Import JSON</button>
-    <input type="file" id="fileImport" accept=".json,application/json" style="display:none;">
+    <input type="file" id="fileImport" accept=".json,application/json" style="display:none;"></div><div class="row" style="gap:6px;margin-top:4px;"><button class="pill" id="btnCopyCode" style="flex:1; text-align:center;">&#128203; Copy Share Code</button><button class="pill" id="btnPasteCode" style="flex:1; text-align:center;">&#128229; Apply Code</button></div><input type="text" id="tShareCode" placeholder="KRONOS28:..." style="width:100%;box-sizing:border-box;margin-top:4px;padding:5px 8px;border-radius:7px;border:1px solid rgba(255,255,255,0.18);background:rgba(15,23,42,0.88);color:#e2e8f0;font-size:10.5px;outline:none;"><div>
   </div>
   <button class="btn-reset" id="btnReset">Reset All Settings &amp; Layout</button>
 </div>
@@ -1383,7 +1383,7 @@ if (cfg.audioViz !== false && _hasAudio) {
     }
     const amp = Math.min(1.0, ((window._bands[0] + window._bands[4]) * 0.5) * sens), vStyle = cfg.audioStyle || "nebula", vTheme = cfg.audioCol || "match";
     const vizPalettes = { match:[cfg.colHr,cfg.colMin,cfg.colSec], bugatti:["#ff6b00","#fbbf24","#ffffff"], cyber:["#00f5d4","#f72585","#a855f7"], ferrari:["#ff1e00","#ffbe0b","#ffffff"], matrix:["#10b981","#34d399","#a7f3d0"], arctic:["#38bdf8","#818cf8","#e0f2fe"], gold:["#f59e0b","#fde68a","#f8fafc"], sunset:["#ff007f","#ff7b00","#ffd000"], tealconfetti:["#14b8a6","#5eead4","#fde68a"], cosmicsilk:["#f97316","#c084fc","#38bdf8"], champagnedust:["#f59e0b","#fbbf24","#fef3c7"], sakurabokeh:["#f472b6","#fbcfe8","#fde68a"], auroraribbons:["#34d399","#22d3ee","#a78bfa"], amethystdust:["#a855f7","#e879f9","#f3e8ff"], solarembers:["#f97316","#ef4444","#fde047"], sapphirewarp:["#38bdf8","#3b82f6","#f8fafc"], cyberpulse:["#00f5d4","#f72585","#38bdf8"], plasmaripple:["#22d3ee","#818cf8","#e0f2fe"], astralweb:["#818cf8","#38bdf8","#fde68a"], prismaticfiber:["#facc15","#22d3ee","#fb7185"] };
-    const pal = vTheme === "custom" ? [cfg.vizCol1 || "#38bdf8", cfg.vizCol2 || "#f43f5e", cfg.vizCol3 || "#a855f7"] : (vizPalettes[vTheme] || vizPalettes.match);
+    const _rawPal = vTheme === "custom" ? [cfg.vizCol1 || "#38bdf8", cfg.vizCol2 || "#f43f5e", cfg.vizCol3 || "#a855f7"] : (vizPalettes[vTheme] || vizPalettes.match); const _blendHex = (c1, c2, t) => { const p = c => { const s = (c || "#38bdf8").replace("#", ""); const n = parseInt(s.length === 3 ? s.split("").map(x => x + x).join("") : s, 16) || 0x38bdf8; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }; const [r1, g1, b1] = p(c1), [r2, g2, b2] = p(c2); return `rgb(${Math.round(r1 + (r2 - r1) * t)},${Math.round(g1 + (g2 - g1) * t)},${Math.round(b1 + (b2 - b1) * t)})`; }; const pal = (cfg.vizSmoothGrad !== false) ? [_rawPal[0], _blendHex(_rawPal[0], _rawPal[1], 0.5), _blendHex(_rawPal[1], _rawPal[2], 0.5)] : _rawPal;
     const vSymMode = cfg.vizSym || 2;
     const getBandVal = (frac, cap = 1.35) => {
       const f = ((frac % 1) + 1) % 1;
@@ -1596,11 +1596,55 @@ syncUI(); requestAnimationFrame(render);
         const inp = document.getElementById(id); if (inp) inp.value = cfg[k] || def;
       });
     };
-    if(sC){ sC.value=cfg.audioCol||"match"; sC.onchange=e=>{ cfg.audioCol=e.target.value; saveCfg(); syncVizManual(); }; }
+    if(sC){ sC.value=cfg.audioCol||"match"; sC.onchange=e=>{ cfg.audioCol=e.target.value; saveCfg(); syncVizManual();
+    const cSg = document.getElementById("cVizSmoothGrad");
+    if (cSg) { cSg.checked = (cfg.vizSmoothGrad !== false); cSg.onchange = () => { cfg.vizSmoothGrad = cSg.checked; saveCfg(); }; }
+    document.getElementById("btnCopyCode")?.addEventListener("click", async (e) => {
+      e.preventDefault(); e.stopPropagation();
+      try {
+        const code = "KRONOS28:" + btoa(unescape(encodeURIComponent(JSON.stringify(cfg))));
+        const inp = document.getElementById("tShareCode"); if (inp) inp.value = code;
+        if (navigator.clipboard) await navigator.clipboard.writeText(code);
+        window._flashProfileBtn && window._flashProfileBtn("btnCopyCode", "Copied!");
+      } catch {}
+    });
+    document.getElementById("btnPasteCode")?.addEventListener("click", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      try {
+        const raw = (document.getElementById("tShareCode")?.value || "").trim();
+        if (!raw.startsWith("KRONOS28:")) { window._flashProfileBtn && window._flashProfileBtn("btnPasteCode", "Invalid Code"); return; }
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(raw.slice(9)))));
+        Object.assign(cfg, defaults, parsed); saveCfg(); syncUI();
+        if (typeof cfg.opacity === "number") postHost({ type: "setOpacity", value: cfg.opacity });
+        window._flashProfileBtn && window._flashProfileBtn("btnPasteCode", "Applied!");
+      } catch { window._flashProfileBtn && window._flashProfileBtn("btnPasteCode", "Invalid Code"); }
+    }); }; }
     [["colViz1","vizCol1"],["colViz2","vizCol2"],["colViz3","vizCol3"]].forEach(([id, k]) => {
       const inp = document.getElementById(id); if (inp) inp.oninput = e => { cfg[k] = e.target.value; saveCfg(); };
     });
     syncVizManual();
+    const cSg = document.getElementById("cVizSmoothGrad");
+    if (cSg) { cSg.checked = (cfg.vizSmoothGrad !== false); cSg.onchange = () => { cfg.vizSmoothGrad = cSg.checked; saveCfg(); }; }
+    document.getElementById("btnCopyCode")?.addEventListener("click", async (e) => {
+      e.preventDefault(); e.stopPropagation();
+      try {
+        const code = "KRONOS28:" + btoa(unescape(encodeURIComponent(JSON.stringify(cfg))));
+        const inp = document.getElementById("tShareCode"); if (inp) inp.value = code;
+        if (navigator.clipboard) await navigator.clipboard.writeText(code);
+        window._flashProfileBtn && window._flashProfileBtn("btnCopyCode", "Copied!");
+      } catch {}
+    });
+    document.getElementById("btnPasteCode")?.addEventListener("click", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      try {
+        const raw = (document.getElementById("tShareCode")?.value || "").trim();
+        if (!raw.startsWith("KRONOS28:")) { window._flashProfileBtn && window._flashProfileBtn("btnPasteCode", "Invalid Code"); return; }
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(raw.slice(9)))));
+        Object.assign(cfg, defaults, parsed); saveCfg(); syncUI();
+        if (typeof cfg.opacity === "number") postHost({ type: "setOpacity", value: cfg.opacity });
+        window._flashProfileBtn && window._flashProfileBtn("btnPasteCode", "Applied!");
+      } catch { window._flashProfileBtn && window._flashProfileBtn("btnPasteCode", "Invalid Code"); }
+    });
     if(rS){ rS.value=Math.round((cfg.audioSens||1.4)*100); document.getElementById("vAudioSens").textContent=rS.value+"%"; rS.oninput=e=>{ cfg.audioSens=e.target.value/100; document.getElementById("vAudioSens").textContent=e.target.value+"%"; saveCfg(); }; }
     if(rG){ rG.value=(cfg.audioGap!==undefined)?cfg.audioGap:-14; document.getElementById("vAudioGap").textContent=rG.value+"px"; rG.oninput=e=>{ cfg.audioGap=parseInt(e.target.value,10); document.getElementById("vAudioGap").textContent=rG.value+"px"; saveCfg(); }; }
     const rGl=document.getElementById("rAudioGlow"); if(rGl){ rGl.value=(cfg.audioGlow!==undefined)?cfg.audioGlow:65; document.getElementById("vAudioGlow").textContent=rGl.value+"%"; rGl.oninput=e=>{ cfg.audioGlow=parseInt(e.target.value,10); document.getElementById("vAudioGlow").textContent=rGl.value+"%"; saveCfg(); }; }
@@ -1672,13 +1716,13 @@ syncUI(); requestAnimationFrame(render);
     const c = document.getElementById("canvas"); if(!c) return;
     const isHubHit = (e) => {
       if ((typeof dragMode !== "undefined" && dragMode) || (typeof widgetMode !== "undefined" && widgetMode !== "clock") || !window._hubPos) return false;
-      return Math.hypot(e.clientX - hub.x, e.clientY - hub.y) <= window._hubPos.r;
+      return Math.hypot(e.clientX - window._hubPos.x, e.clientY - window._hubPos.y) <= window._hubPos.r;
     };
-    const flashHud = (txt) => { const el = document.getElementById("hubOsd"); if(!el || !window._hubPos) return; el.textContent = txt; el.style.left = hub.x + "px"; el.style.top = (hub.y + 42) + "px"; el.style.opacity = "1"; clearTimeout(window._osdT); window._osdT = setTimeout(() => el.style.opacity = "0", 950); };
+    const flashHud = (txt) => { const el = document.getElementById("hubOsd"); if(!el || !window._hubPos) return; el.textContent = txt; el.style.left = window._hubPos.x + "px"; el.style.top = (window._hubPos.y + 42) + "px"; el.style.opacity = "1"; clearTimeout(window._osdT); window._osdT = setTimeout(() => el.style.opacity = "0", 950); };
     let clkTmr = null, whlAcc = 0, lastWhlT = 0;
         const barEl = document.getElementById("hubMediaBar");
     if (barEl) barEl.querySelectorAll("button").forEach(b => b.onclick = (ev) => { ev.stopPropagation(); const a = b.dataset.act; flashHud(a === "prev" ? "\u23EE Prev" : a === "next" ? "\u23ED Next" : "\u23EF Play / Pause"); window.chrome?.webview?.postMessage(JSON.stringify({ type: "media", action: a })); });
-    window.addEventListener("mousemove", (e) => { const hit = !dragMode && (isHubHit(e) || (barEl && barEl.matches(":hover"))); c.style.cursor = hit ? "pointer" : ""; if (barEl && window._hubPos) { barEl.style.left = hub.x + "px"; barEl.style.top = (hub.y + 62) + "px"; barEl.style.opacity = hit ? "1" : "0"; barEl.style.pointerEvents = hit ? "auto" : "none"; } }, true);
+    window.addEventListener("mousemove", (e) => { const hit = !dragMode && (isHubHit(e) || (barEl && barEl.matches(":hover"))); c.style.cursor = hit ? "pointer" : ""; if (barEl && window._hubPos) { barEl.style.left = window._hubPos.x + "px"; barEl.style.top = (window._hubPos.y + 62) + "px"; barEl.style.opacity = hit ? "1" : "0"; barEl.style.pointerEvents = hit ? "auto" : "none"; } }, true);
     window.addEventListener("click", (e) => { if (!isHubHit(e)) return; clearTimeout(clkTmr); clkTmr = setTimeout(() => { flashHud("\u23EF Play / Pause"); window.chrome?.webview?.postMessage(JSON.stringify({ type: "media", action: "toggle" })); }, 220); }, true);
     window.addEventListener("dblclick", (e) => { if (!isHubHit(e)) return; clearTimeout(clkTmr); flashHud("\u23ED Next Track"); window.chrome?.webview?.postMessage(JSON.stringify({ type: "media", action: "next" })); }, true);
     
@@ -1691,12 +1735,12 @@ syncUI(); requestAnimationFrame(render);
   })();
   (function wireHoverMediaBar(){
     const bar = document.getElementById("hubMediaBar"), osd = document.getElementById("hubOsd"); if (!bar) return;
-    const showToast = (t) => { if (!osd || !window._hubPos) return; osd.textContent = t; osd.style.left = hub.x + "px"; osd.style.top = (hub.y + 96) + "px"; osd.style.opacity = "1"; clearTimeout(window._osdT); window._osdT = setTimeout(() => osd.style.opacity = "0", 950); };
+    const showToast = (t) => { if (!osd || !window._hubPos) return; osd.textContent = t; osd.style.left = window._hubPos.x + "px"; osd.style.top = (window._hubPos.y + 96) + "px"; osd.style.opacity = "1"; clearTimeout(window._osdT); window._osdT = setTimeout(() => osd.style.opacity = "0", 950); };
     bar.querySelectorAll("button").forEach(b => b.onclick = (ev) => { ev.stopPropagation(); const a = b.dataset.act; showToast(a === "prev" ? "\u23EE Prev" : a === "next" ? "\u23ED Next" : "\u23EF Play / Pause"); window.chrome?.webview?.postMessage(JSON.stringify({ type: "media", action: a })); });
     window.addEventListener("mousemove", (e) => {
       if (!window._hubPos || (typeof dragMode !== "undefined" && dragMode)) { bar.style.opacity = "0"; bar.style.pointerEvents = "none"; return; }
-      const near = Math.hypot(e.clientX - hub.x, e.clientY - hub.y) <= (window._hubPos.r + 25) || bar.matches(":hover");
-      bar.style.left = hub.x + "px"; bar.style.top = (hub.y + 58) + "px";
+      const near = Math.hypot(e.clientX - window._hubPos.x, e.clientY - window._hubPos.y) <= (window._hubPos.r + 25) || bar.matches(":hover");
+      bar.style.left = window._hubPos.x + "px"; bar.style.top = (window._hubPos.y + 58) + "px";
       bar.style.opacity = near ? "1" : "0"; bar.style.pointerEvents = near ? "auto" : "none";
     }, true);
   })();
@@ -1805,8 +1849,8 @@ syncUI(); requestAnimationFrame(render);
             const len = (24 + (i % 5) * 16) * (0.5 + 0.6 * Math.sin(cycle * Math.PI)) * bass;
             const rEnd = Math.min(outerR + 145, rStart + len);
             const cA = Math.cos(ang), sA = Math.sin(ang);
-            const x2 = hub.x + cA * rEnd, y2 = hub.y + sA * rEnd;
-            ctx.moveTo(hub.x + cA * rStart, hub.y + sA * rStart);
+            const x2 = window._hubPos.x + cA * rEnd, y2 = window._hubPos.y + sA * rEnd;
+            ctx.moveTo(window._hubPos.x + cA * rStart, window._hubPos.y + sA * rStart);
             ctx.lineTo(x2, y2);
             if (Math.sin(cycle * Math.PI) > 0.35) tips.push(x2, y2, i % 3 === 0 ? 2.4 : 1.6);
           }
@@ -1834,8 +1878,8 @@ syncUI(); requestAnimationFrame(render);
           const rEnd = Math.min(outerR + 145, rStart + streakLen);
           const col = pal[i % 3];
           const al = Math.sin(cycle * Math.PI) * 0.92;
-          const x1 = hub.x + Math.cos(ang) * rStart, y1 = hub.y + Math.sin(ang) * rStart;
-          const x2 = hub.x + Math.cos(ang) * rEnd, y2 = hub.y + Math.sin(ang) * rEnd;
+          const x1 = window._hubPos.x + Math.cos(ang) * rStart, y1 = window._hubPos.y + Math.sin(ang) * rStart;
+          const x2 = window._hubPos.x + Math.cos(ang) * rEnd, y2 = window._hubPos.y + Math.sin(ang) * rEnd;
           const grad = ctx.createLinearGradient(x1, y1, x2, y2);
           grad.addColorStop(0, col + "00"); grad.addColorStop(0.55, col + "aa"); grad.addColorStop(1, "#ffffff");
           ctx.strokeStyle = grad; ctx.lineWidth = (i % 4 === 0 ? 2.4 : 1.3); ctx.globalAlpha = al;
@@ -1857,7 +1901,7 @@ syncUI(); requestAnimationFrame(render);
             const tri = Math.abs(((f * 12 + nowT * (band === 0 ? 0.65 : -0.5)) % 2) - 1) * 2 - 1;
             const mod = 0.55 + 0.45 * Math.sin(f * Math.PI * 6 - nowT * 0.9);
             const rr = outerR + 26 + band * 24 + tri * (18 + 10 * bass) * mod;
-            const px = hub.x + Math.cos(ang) * rr, py = hub.y + Math.sin(ang) * rr;
+            const px = window._hubPos.x + Math.cos(ang) * rr, py = window._hubPos.y + Math.sin(ang) * rr;
             if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
             if (i % 3 === 0 && i < pts) {
               ctx.fillStyle = pal[(band + 1) % 3]; ctx.globalAlpha = 0.85;
@@ -1880,7 +1924,7 @@ syncUI(); requestAnimationFrame(render);
           ctx.strokeStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 14;
           ctx.lineWidth = (2.6 * (1 - life) + 0.7) * (0.85 + 0.25 * bass);
           ctx.globalAlpha = al;
-          ctx.beginPath(); ctx.arc(hub.x, hub.y, rr, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(window._hubPos.x, window._hubPos.y, rr, 0, Math.PI * 2); ctx.stroke();
         }
         
       } else if (mood === "astralweb") {
@@ -1890,7 +1934,7 @@ syncUI(); requestAnimationFrame(render);
         for (let i = 0; i < nCnt; i++) {
           const ang = (i / nCnt) * Math.PI * 2 + Math.sin(nowT * 0.35 + i * 1.4) * 0.16;
           const rr = outerR + 24 + ((i * 53) % 88) + Math.cos(nowT * 0.55 + i) * 14;
-          nodes.push({ x: hub.x + Math.cos(ang) * rr, y: hub.y + Math.sin(ang) * rr, col: pal[i % 3], maj: i % 4 === 0 });
+          nodes.push({ x: window._hubPos.x + Math.cos(ang) * rr, y: window._hubPos.y + Math.sin(ang) * rr, col: pal[i % 3], maj: i % 4 === 0 });
         }
         for (let i = 0; i < nodes.length; i++) {
           for (let j = i + 1; j < nodes.length; j++) {
@@ -1922,7 +1966,7 @@ syncUI(); requestAnimationFrame(render);
               const wave = Math.sin(f * Math.PI * 4 + nowT * (band === 1 ? -0.9 : 0.8) + band * 1.8) * (34 + 12 * bass) * env
                          + Math.cos(f * Math.PI * 6 - nowT * 0.55 + strand * 0.25) * (10 + strand * 3);
               const rr = outerR + 18 + band * 24 + strand * 3.8 + wave;
-              const px = hub.x + Math.cos(ang) * rr, py = hub.y + Math.sin(ang) * rr;
+              const px = window._hubPos.x + Math.cos(ang) * rr, py = window._hubPos.y + Math.sin(ang) * rr;
               if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
             }
             ctx.strokeStyle = c; ctx.shadowColor = c; ctx.shadowBlur = strand === 2 ? 18 : 6;
@@ -1942,7 +1986,7 @@ syncUI(); requestAnimationFrame(render);
           const driftA = baseA + Math.sin(nowT * 0.35 + i * 1.7) * 0.14;
           const tw = 0.30 + 0.70 * Math.pow(0.5 + 0.5 * Math.sin(nowT * 1.25 + i * 1.31), 2);
           const rr = outerR - 15 + ((i * 67) % 115) + Math.cos(nowT * 0.5 + i) * 10;
-          const sx = hub.x + Math.cos(driftA) * rr, sy = hub.y + Math.sin(driftA) * rr; const edgeFade = Math.max(0, Math.min(1, Math.min(sx, ov.width - sx, sy, ov.height - sy) / 65));
+          const sx = window._hubPos.x + Math.cos(driftA) * rr, sy = window._hubPos.y + Math.sin(driftA) * rr; const edgeFade = Math.max(0, Math.min(1, Math.min(sx, ov.width - sx, sy, ov.height - sy) / 65));
           const rad = 2.1 * (0.65 + 0.65 * tw);
           ctx.globalAlpha = Math.min(1, tw * 0.96); ctx.fillStyle = pal[i % 3]; ctx.shadowColor = pal[i % 3]; ctx.shadowBlur = 13;
           ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill();
@@ -1954,7 +1998,7 @@ syncUI(); requestAnimationFrame(render);
           const driftA = baseA + Math.sin(nowT * 0.28 + i * 1.4) * 0.15;
           const tw = 0.28 + 0.72 * Math.pow(0.5 + 0.5 * Math.sin(nowT * 1.35 + i * 1.17), 2);
           const rr = outerR - 25 + ((i * 73) % 120) + Math.cos(nowT * 0.45 + i) * 12;
-          const sx = hub.x + Math.cos(driftA) * rr, sy = hub.y + Math.sin(driftA) * rr; const edgeFade = Math.max(0, Math.min(1, Math.min(sx, ov.width - sx, sy, ov.height - sy) / 65));
+          const sx = window._hubPos.x + Math.cos(driftA) * rr, sy = window._hubPos.y + Math.sin(driftA) * rr; const edgeFade = Math.max(0, Math.min(1, Math.min(sx, ov.width - sx, sy, ov.height - sy) / 65));
           const col = pal[i % 3];
           if (i % 5 === 0) {
             // Large dreamy out-of-focus teal/aqua bokeh sphere
@@ -1986,7 +2030,7 @@ syncUI(); requestAnimationFrame(render);
           const tw = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(nowT * 1.45 + i * 1.23), 2);
           const fall = ((nowT * 18 + i * 29) % 45) - 22;
           const rr = outerR - 20 + ((i * 79) % 120);
-          const sx = hub.x + Math.cos(driftA) * rr, sy = hub.y + Math.sin(driftA) * rr; const edgeFade = Math.max(0, Math.min(1, Math.min(sx, ov.width - sx, sy, ov.height - sy) / 65)) + fall;
+          const sx = window._hubPos.x + Math.cos(driftA) * rr, sy = window._hubPos.y + Math.sin(driftA) * rr; const edgeFade = Math.max(0, Math.min(1, Math.min(sx, ov.width - sx, sy, ov.height - sy) / 65)) + fall;
           const col = pal[i % 3];
           if (i % 7 === 0) {
             // Warm out-of-focus golden bokeh orb
@@ -2021,7 +2065,7 @@ syncUI(); requestAnimationFrame(render);
         const pulse = Math.pow(0.5 + 0.5 * Math.sin(nowT + sp.ph), sp.big ? 3 : 2);
         const tw = 0.25 + 0.75 * pulse;
         const rr = sp.r + Math.sin(nowT * 0.6 + sp.ph) * 4 * bass;
-        const sx = hub.x + Math.cos(sp.a) * rr, sy = hub.y + Math.sin(sp.a) * rr;
+        const sx = window._hubPos.x + Math.cos(sp.a) * rr, sy = window._hubPos.y + Math.sin(sp.a) * rr;
         const rad = sp.sz * (0.6 + 0.9 * tw) * (sp.big ? bass : 1);
         ctx.globalAlpha = Math.min(1, tw);
         ctx.fillStyle = sp.col; ctx.shadowColor = sp.col; ctx.shadowBlur = sp.big ? 18 : 10;
@@ -2033,7 +2077,7 @@ syncUI(); requestAnimationFrame(render);
       for (let k = 0; k < 2; k++) {
         const ang = nowT * (k === 0 ? 0.45 : -0.3) + k * Math.PI;
         const orbR = (k === 0 ? 155 : 215) * ((typeof cfg !== "undefined" && cfg.clkSz) ? cfg.clkSz : 1);
-        const gx = hub.x + Math.cos(ang) * orbR, gy = hub.y + Math.sin(ang) * orbR;
+        const gx = window._hubPos.x + Math.cos(ang) * orbR, gy = window._hubPos.y + Math.sin(ang) * orbR;
         const grad = ctx.createRadialGradient(gx, gy, 0, gx, gy, 28);
         grad.addColorStop(0, "rgba(253,230,138,0.95)"); grad.addColorStop(0.45, "rgba(52,211,153,0.48)"); grad.addColorStop(1, "rgba(16,185,129,0)");
         ctx.globalAlpha = 0.95; ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(gx, gy, 28, 0, Math.PI * 2); ctx.fill();
@@ -2109,7 +2153,7 @@ syncUI(); requestAnimationFrame(render);
 
     { cat: "sys", title: "Sensor Rings (Telemetry Data & Colors)", ids: ["cSenNums", "sCpu", "colCpu", "sRam", "colRam", "sBat", "colBat", "sTemp", "colTemp", "sNet", "colNet", "sDisk", "colDisk"] },
     { cat: "sys", title: "Window & Startup", ids: ["sMonitor", "cPinDesk", "cStartup", "cLock", "cLiteMode", "rOpacity"] },
-    { cat: "sys", title: "Profile Backup & Sharing", ids: ["btnExport", "btnImport", "btnReset"] }
+    { cat: "sys", title: "Profile Backup & Sharing", ids: ["btnExport", "btnImport", "btnCopyCode", "btnPasteCode", "tShareCode", "btnReset"] }
   ];
 
   // Unwrap any legacy wrappers first so rows can move cleanly
@@ -2439,6 +2483,7 @@ syncUI(); requestAnimationFrame(render);
 })();
 </script>
 </body></html>
+
 
 
 
