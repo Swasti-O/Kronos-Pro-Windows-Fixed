@@ -548,6 +548,97 @@
         }
         ctx.fill();
       }
+    } else if (vStyle === "dnahelix") {
+      const steps = 48; ctx.lineCap = "round";
+      for (let s = 0; s < 2; s++) {
+        strokeGlow(() => {
+          ctx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const f = i / steps, a = f * Math.PI * 2, bVal = getBandVal(f, 1.35);
+            const wave = Math.sin(a * 6 + nowMs * 0.004 + s * Math.PI) * (6 + bVal * 22);
+            const rr = vizR + (14 + wave) * vSize;
+            const px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+        }, 2.1 * vThick, pal[s], pal[2], amp > 0.008 ? 0.94 : 0.38);
+      }
+      strokeGlow(() => {
+        ctx.beginPath();
+        for (let i = 0; i < steps; i++) {
+          const f = i / steps, a = f * Math.PI * 2, bVal = getBandVal(f, 1.35);
+          const w1 = Math.sin(a * 6 + nowMs * 0.004) * (6 + bVal * 22);
+          const r1 = vizR + (14 + w1) * vSize, r2 = vizR + (14 - w1) * vSize;
+          ctx.moveTo(kx + Math.cos(a) * r1, ky + Math.sin(a) * r1);
+          ctx.lineTo(kx + Math.cos(a) * r2, ky + Math.sin(a) * r2);
+        }
+      }, 1.3 * vThick, pal[2], pal[0], amp > 0.008 ? 0.85 : 0.30);
+    } else if (vStyle === "blackhole") {
+      for (let ring = 0; ring < 3; ring++) {
+        strokeGlow(() => {
+          ctx.beginPath();
+          for (let i = 0; i <= 144; i++) {
+            const f = i / 144, a = f * Math.PI * 2, bVal = getBandVal(f, 1.4);
+            const lens = Math.pow(Math.abs(Math.sin(a + nowMs * 0.0012)), 2.2) * (10 + bVal * 28);
+            const rr = vizR + (4 + ring * 7 + lens + bVal * 16) * vSize;
+            const px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+        }, (2.4 - ring * 0.5) * vThick, pal[ring], pal[(ring + 1) % 3], amp > 0.008 ? 0.90 : 0.36);
+      }
+      for (let j = 0; j < 2; j++) {
+        const ja = (j === 0 ? -Math.PI / 2 : Math.PI / 2) + Math.sin(nowMs * 0.002) * 0.08;
+        const jLen = (18 + amp * 58) * vSize;
+        strokeGlow(() => {
+          ctx.beginPath();
+          ctx.moveTo(kx + Math.cos(ja) * vizR, ky + Math.sin(ja) * vizR);
+          ctx.lineTo(kx + Math.cos(ja) * (vizR + jLen), ky + Math.sin(ja) * (vizR + jLen));
+        }, 3.0 * vThick, "#ffffff", pal[2], amp > 0.01 ? 0.92 : 0.25);
+      }
+    } else if (vStyle === "seismic") {
+      const segs = 180;
+      strokeGlow(() => {
+        ctx.beginPath();
+        for (let i = 0; i <= segs; i++) {
+          const f = i / segs, a = f * Math.PI * 2, bVal = getBandVal(f, 1.45);
+          const jitter = Math.sin(i * 2.7 + nowMs * 0.025) * Math.cos(i * 1.3 - nowMs * 0.018);
+          const rr = vizR + (12 + jitter * bVal * 38) * vSize;
+          const px = kx + Math.cos(a) * rr, py = ky + Math.sin(a) * rr;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      }, 1.7 * vThick, pal[0], pal[1], amp > 0.008 ? 0.94 : 0.38);
+    } else if (vStyle === "cyberrain") {
+      const cols = 64;
+      for (let cIdx = 0; cIdx < 3; cIdx++) {
+        ctx.fillStyle = pal[cIdx]; ctx.globalAlpha = amp > 0.008 ? 0.92 : 0.32; ctx.beginPath();
+        for (let i = cIdx; i < cols; i += 3) {
+          const f = i / cols, a = f * Math.PI * 2, bVal = getBandVal(f, 1.4);
+          const drop = ((nowMs * (0.0007 + (i % 5) * 0.00015) + i * 0.19) % 1);
+          const span = (12 + bVal * 46) * vSize;
+          for (let d = 0; d < 4; d++) {
+            const frac = (drop + d * 0.22) % 1;
+            const rr = vizR + (3 + frac * span), sz = (1.3 + (1 - frac) * 1.4) * vThick;
+            ctx.rect(kx + Math.cos(a) * rr - sz * 0.5, ky + Math.sin(a) * rr - sz * 0.5, sz, sz * 1.8);
+          }
+        }
+        ctx.fill();
+      }
+    } else if (vStyle === "lissajous") {
+      for (let loop = 0; loop < 2; loop++) {
+        strokeGlow(() => {
+          ctx.beginPath();
+          for (let i = 0; i <= 180; i++) {
+            const t = (i / 180) * Math.PI * 2, bVal = getBandVal(i / 180, 1.35);
+            const mod = Math.sin(t * 3 + nowMs * 0.003 + loop * 1.2) * Math.cos(t * 2 - nowMs * 0.002) * (8 + bVal * 32);
+            const rr = vizR + (14 + mod) * vSize;
+            const px = kx + Math.cos(t) * rr, py = ky + Math.sin(t) * rr;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+        }, (2.1 - loop * 0.6) * vThick, pal[loop], pal[2], amp > 0.008 ? 0.92 : 0.36);
+      }
     } else {
       const bars = vStyle === "rays" ? 48 : 72; ctx.lineCap = "round";
       for (let cIdx = 0; cIdx < 3; cIdx++) {
@@ -562,3 +653,4 @@
     }
   }
 };
+
