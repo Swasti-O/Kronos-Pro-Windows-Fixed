@@ -6,6 +6,11 @@
 
 ## Key Features
 
+### Beat-Reactive Pulse, World Clock 2nd Timezone, 52 Visualizers & Quick Profile Slots (v3.0.0)
+- **Beat-Reactive Center Hub & Ring Pulse:** Toggleable sub-bass reactive glow and stroke pulse on the Center Hub hero digits and Clock Rings (**Settings -> Media -> Visualizer Ring FX**).
+- **World Clock (2nd Timezone Indicator):** Display a secondary timezone readout (`UTC`, `NYC`, `LON`, `FRA`, `DXB`, `IST`, `SGP`, `TYO`, `SYD`, `SFO`) in the Center Hub alongside a matching diamond pip on the Hour ring (**Settings -> Clock & Hub**).
+- **52 Radial Audio Visualizer Engines:** Added **DNA Chromatic Helix**, **Black Hole Accretion Disk**, **Seismic Richter Needle**, **Cyber Rain Matrix**, and **Harmonic Lissajous Scope** to `src/visualizers.js`.
+- **Live Now-Playing Track Ticker & Per-Ring Controls:** Compact live track/artist ticker inside the Media Controls Pill (with toggle), click-any-sensor-ring to launch **Task Manager**, independent **Clock/Sensor Ring Opacity** sliders, and **5 Quick-Switch Profile Slots**.
 ### Modular Visualizer Engine, Smooth Multi-Stop Gradients & Shareable Preset Codes (v2.8.0)
 - **Modular `src/visualizers.js` Architecture:** Extracted all 47 radial audio visualizer engines into a dedicated `window.KronosVisualizers` module with full in-app auto-updater support and removed legacy files.
 - **Smooth 3-Stop Gradient Interpolation:** Added a **Smooth 3-Stop Gradient** toggle in the Visualizer Color drawer so custom 3-color palettes and themes blend smoothly across inner, mid, and outer stops.
@@ -112,5 +117,6 @@
 ## License
 
 This project is open-source and available under the **MIT License**.
+
 
 
