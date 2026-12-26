@@ -1,0 +1,25 @@
+name: Build Windows Installer (.exe & .msi)
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: src-tauri
+          tagName: v3.1.0
+          releaseName: "Kronos Pro Windows v3.1.0"
+          releaseBody: "Standalone Windows 10/11 desktop orbital chronograph and live hardware telemetry widget."
+          releaseDraft: false
+          prerelease: false
