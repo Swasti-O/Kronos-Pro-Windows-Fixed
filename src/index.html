@@ -266,7 +266,7 @@
   <label class="row"><span>Show Center Hero</span><input type="checkbox" id="cShowHero" checked></label>
   <div class="row"><span>Date Format</span><select id="sDateFmt"><option value="MY">DEC 2026</option><option value="DMY">17 DEC 2026</option><option value="ISO">2026-12-17</option><option value="SLASH">17/12/2026</option></select></div>
   <label class="row"><span>Show Weekday</span><input type="checkbox" id="cShowDay" checked></label>
-    <label class="row"><span>Show AM/PM Badge</span><input type="checkbox" id="cShowAmpm" checked></label>
+    <label class="row"><span>Show AM/PM Badge</span><input type="checkbox" id="cShowAmpm" checked></label><label class="row"><span>World Clock (2nd Timezone)</span><input type="checkbox" id="cWorldClk"></label><div class="row"><span>2nd Timezone</span><select id="sWorldTz"><option value="0|UTC">UTC / GMT (+0)</option><option value="-5|NYC">New York (UTC-5)</option><option value="-8|SFO">San Francisco (UTC-8)</option><option value="0|LON">London (UTC+0)</option><option value="1|FRA">Frankfurt (UTC+1)</option><option value="4|DXB">Dubai (UTC+4)</option><option value="5.5|IST">Mumbai / Pune (UTC+5:30)</option><option value="8|SGP">Singapore (UTC+8)</option><option value="9|TYO">Tokyo (UTC+9)</option><option value="10|SYD">Sydney (UTC+10)</option></select></div>
   <label class="row"><span>Pomodoro Audio Chime</span><input type="checkbox" id="cPomoChime" checked></label>
   <label class="row"><span>Auto Focus / Break Cycle</span><input type="checkbox" id="cPomoAuto" checked></label>
   <div class="sec-title">System Telemetry Rings</div>
@@ -1449,6 +1449,19 @@ if (cfg.audioViz !== false && _hasAudio) {
     const cxPos = kx + Math.cos(capA) * cr, cyPos = ky + Math.sin(capA) * cr;
     drawCapsule(cxPos, cyPos, r.txt, _pillCol, cfg.bezel, true, capA);
     capHits.push({ kind: r.kind, x: cxPos, y: cyPos });
+    if (r.kind === "hr" && cfg.worldClk && widgetMode === "clock") {
+      const [offStr] = (cfg.worldTz || "0|UTC").split("|");
+      const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+      const wDate = new Date(utcMs + parseFloat(offStr || "0") * 3600000);
+      const wHr = wDate.getHours(), wMin = wDate.getMinutes();
+      const wFrac = cfg.h24 ? (wHr + wMin / 60) / 24 : ((wHr % 12) + wMin / 60) / 12;
+      const wAng = cStart + cSweep * Math.max(0.01, wFrac) + dialRot;
+      const wx = kx + Math.cos(wAng) * cr, wy = ky + Math.sin(wAng) * cr;
+      ctx.save(); ctx.translate(wx, wy); ctx.rotate(wAng + Math.PI / 4);
+      ctx.fillStyle = cfg.colHero; ctx.strokeStyle = "#0b0f17"; ctx.lineWidth = 1.5;
+      ctx.fillRect(-4.5, -4.5, 9, 9); ctx.strokeRect(-4.5, -4.5, 9, 9);
+      ctx.restore();
+    }
     cr -= cfg.clkSp;
   }); ctx.restore(); }
 
@@ -1521,6 +1534,16 @@ if (cfg.audioViz !== false && _hasAudio) {
     } else if (cfg.showAmpm) {
       ctx.font = `700 ${Math.round(10 * cfg.dateSz)}px ${cfg.font}, sans-serif`; ctx.fillStyle = cfg.colHr;
       ctx.fillText((cfg.h24 && widgetMode === "clock") ? "24H" : ampm, dx, dy + (cfg.showDay ? 43 : 29) * cfg.dateSz);
+    }
+    if (cfg.worldClk && widgetMode === "clock") {
+      const [offStr, tzCode] = (cfg.worldTz || "0|UTC").split("|");
+      const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+      const wDate = new Date(utcMs + parseFloat(offStr || "0") * 3600000);
+      const wH = String(wDate.getHours()).padStart(2, "0"), wM = String(wDate.getMinutes()).padStart(2, "0");
+      const wyOff = (cfg.showDay ? 43 : 29) + (cfg.showAmpm ? 13 : 0);
+      ctx.font = `700 ${Math.round(9 * cfg.dateSz)}px ${cfg.font}, sans-serif`;
+      ctx.fillStyle = cfg.colMin || "#818cf8";
+      ctx.fillText(`${tzCode || "UTC"} ${wH}:${wM}`, dx, dy + wyOff * cfg.dateSz);
     }
   }
   ctx.restore();
@@ -1602,6 +1625,11 @@ if (cfg.liteMode === undefined) { cfg.liteMode = (navigator.deviceMemory && navi
 const _cLite = document.getElementById("cLiteMode");
 if (_cLite) { _cLite.checked = !!cfg.liteMode; _cLite.addEventListener("change", () => { cfg.liteMode = _cLite.checked; saveCfg(); }); }
 syncUI(); requestAnimationFrame(render);
+(function initWorldClockControls(){
+  const cb = document.getElementById("cWorldClk"), sel = document.getElementById("sWorldTz");
+  if (cb) { cb.checked = !!cfg.worldClk; cb.onchange = () => { cfg.worldClk = cb.checked; saveCfg(); }; }
+  if (sel) { sel.value = cfg.worldTz || "0|UTC"; sel.onchange = () => { cfg.worldTz = sel.value; saveCfg(); }; }
+})();
 (function initBeatPulseControls(){
   const cb = document.getElementById("cBeatPulse"), sl = document.getElementById("rBeatPulse"), vb = document.getElementById("vBeatPulse");
   if (cb) { cb.checked = !!cfg.beatPulse; cb.onchange = () => { cfg.beatPulse = cb.checked; saveCfg(); }; }
@@ -2235,7 +2263,7 @@ canvas.addEventListener("click", () => {
     { cat: "style", title: "Master Colors & Glow", ids: ["colHr", "colMin", "colSec", "colHero", "rTrkOp", "rGlow"] },
 
     { cat: "clock", title: "Clock Rings (Mechanics & Dial)", ids: ["cTriple", "c24h", "sDial", "sBezel", "cDialNums", "cRotDial", "cCcw", "cQuartz"] },
-    { cat: "clock", title: "Center Hub & Date", ids: ["cShowHero", "sDateFmt", "cShowDay", "cShowAmpm"] },
+    { cat: "clock", title: "Center Hub & Date", ids: ["cShowHero", "sDateFmt", "cShowDay", "cShowAmpm", "cWorldClk", "sWorldTz"] },
     { cat: "clock", title: "Built-in Pomodoro & Stopwatch", ids: ["cPomoChime", "cPomoAuto", "pPhase", "pDec", "pInc", "pTog", "pRst", "swTog", "swLap", "swRst"] },
 
     { cat: "layout", title: "Element Visibility (Show / Hide)", ids: ["cShowClkRings", "cShowSenRings", "cShowHub", "cVisAudio", "cVisMedia", "cShowAmbFx"] }, { cat: "layout", title: "Clock Rings Geometry", ids: ["cDrag", "rClkDia", "rClkSp", "rClkArc", "rRot", "rHero", "rDate"] },
@@ -2578,6 +2606,7 @@ canvas.addEventListener("click", () => {
 })();
 </script>
 </body></html>
+
 
 
 
