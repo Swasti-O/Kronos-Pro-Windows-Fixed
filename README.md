@@ -6,6 +6,16 @@
 
 ## Key Features
 
+### Modular Visualizer Engine, Smooth Multi-Stop Gradients & Shareable Preset Codes (v2.8.0)
+- **Modular `src/visualizers.js` Architecture:** Extracted all 47 radial audio visualizer engines into a dedicated `window.KronosVisualizers` module with full in-app auto-updater support and removed legacy files.
+- **Smooth 3-Stop Gradient Interpolation:** Added a **Smooth 3-Stop Gradient** toggle in the Visualizer Color drawer so custom 3-color palettes and themes blend smoothly across inner, mid, and outer stops.
+- **1-Click Shareable Preset Codes (`KRONOS28:...`):** Copy or paste your entire clock, sensor, and visualizer configuration as a single compact text code right inside **Settings -> System -> Profile Backup & Sharing**.
+- **Outer Visualizer Clipping & GDI Safety Fixes:** Widened the `SetWindowRgn` click-through boundary for wide particle visualizers (`Cosmic Dust`, `Milky Way`), fixed Center Hub hover media bar coordinates, and tightened Win32 GDI region handle cleanup.
+### Modular Visualizer Engine, Smooth Multi-Stop Gradients & Shareable Preset Codes (v2.8.0)
+- **Modular `src/visualizers.js` Architecture:** Extracted all 47 radial audio visualizer engines into a dedicated `window.KronosVisualizers` module with full in-app auto-updater support and removed legacy files.
+- **Smooth 3-Stop Gradient Interpolation:** Added a **Smooth 3-Stop Gradient** toggle in the Visualizer Color drawer so custom 3-color palettes and themes blend smoothly across inner, mid, and outer stops.
+- **1-Click Shareable Preset Codes (`KRONOS28:...`):** Copy or paste your entire clock, sensor, and visualizer configuration as a single compact text code right inside **Settings -> System -> Profile Backup & Sharing**.
+- **Outer Visualizer Clipping & GDI Safety Fixes:** Widened the `SetWindowRgn` click-through boundary for wide particle visualizers (`Cosmic Dust`, `Milky Way`), fixed Center Hub hover media bar coordinates, and tightened Win32 GDI region handle cleanup.
 ### Particle & Cosmic Visualizer Engines, Onboarding Guide & Deep-Sleep Optimization (v2.7.0)
 - **47 Radial Visualizer Styles:** Added **✨ Cosmic Dust & Implosion** (900-particle orbital dust cloud + deep center-implosion suction) plus 16 new cosmic, particle, halftone, ribbon-mesh, and nebula engines.
 - **1-Click Starter Layouts & First-Launch Welcome Guide:** Added a dismissible quick-start onboarding card (`? Guide` in Settings), live **Layout Mode** shortcut banner, balanced out-of-the-box proportions, and 1-click **Samurai Split-Arc** & **Minimal Halo** starter layouts right at the top of the **Style** tab.
@@ -94,11 +104,13 @@
 * `README.md` — Documentation
 * `.gitignore` — Excludes local WebView2 cache & logs
 * `src/KronosDesktopWidget.ps1` — Native Win32/WPF transparent window host, hotkey & telemetry bridge
-* `src/index.html` — HTML5 Canvas chronograph engine, interactive modes & settings drawer
+* src/index.html — HTML5 Canvas chronograph engine, interactive modes & settings drawer
+* src/visualizers.js — Modular 47-style HTML5 Canvas audio visualizer renderer
 
 ---
 
 ## License
 
 This project is open-source and available under the **MIT License**.
+
 
