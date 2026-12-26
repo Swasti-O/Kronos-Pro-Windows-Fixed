@@ -191,7 +191,7 @@ $hitTimer.Add_Tick({
         $comb = [KronosRgn]::CreateEllipticRgn($dx - $dr, $dy - $dr, $dx + $dr, $dy + $dr)
         foreach ($extra in @($hz.sen, $hz.date)) { if ($extra -and $extra.r -gt 5) { $ex = [int]($extra.x * $dpi); $ey = [int]($extra.y * $dpi); $er = [int]($extra.r * $dpi); $re = [KronosRgn]::CreateEllipticRgn($ex - $er, $ey - $er, $ex + $er, $ey + $er); [KronosRgn]::CombineRgn($comb, $comb, $re, 2) | Out-Null; [KronosRgn]::DeleteObject($re) | Out-Null } }
         if ($hz.rects) { foreach ($rc in $hz.rects) { $r2 = [KronosRgn]::CreateRectRgn([int]($rc[0]*$dpi), [int]($rc[1]*$dpi), [int]($rc[2]*$dpi), [int]($rc[3]*$dpi)); [KronosRgn]::CombineRgn($comb, $comb, $r2, 2) | Out-Null; [KronosRgn]::DeleteObject($r2) | Out-Null } }
-        [KronosRgn]::SetWindowRgn($hwnd, $comb, $true) | Out-Null
+        if ([KronosRgn]::SetWindowRgn($hwnd, $comb, $true) -eq 0) { [KronosRgn]::DeleteObject($comb) | Out-Null }
     } catch {}
 })
 $hitTimer.Start()
@@ -338,16 +338,16 @@ $wv.add_CoreWebView2InitializationCompleted({
             try {
                 $b = "https://github." + "com/Swasti-O/Kronos-Pro-Windows-Fixed/raw/main/src"; $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
                 $u8 = New-Object System.Text.UTF8Encoding($false); $u8b = New-Object System.Text.UTF8Encoding($true)
-                $fH = Join-Path $env:TEMP "k_upd.html"; $fP = Join-Path $env:TEMP "k_upd.ps1"; $fV = Join-Path $env:TEMP "k_upd.txt"
+                $fH = Join-Path $env:TEMP "k_upd.html"; $fP = Join-Path $env:TEMP "k_upd.ps1"; $fV = Join-Path $env:TEMP "k_upd.txt"; $fJ = Join-Path $env:TEMP "k_upd_viz.js"
                 curl.exe -sL -H "Cache-Control: no-cache" --ssl-no-revoke --max-time 15 "$b/index.html?t=$ts" -o $fH
-                curl.exe -sL -H "Cache-Control: no-cache" --ssl-no-revoke --max-time 15 "$b/KronosDesktopWidget.ps1?t=$ts" -o $fP
+                curl.exe -sL -H "Cache-Control: no-cache" --ssl-no-revoke --max-time 15 "$b/KronosDesktopWidget.ps1?t=$ts" -o $fP; curl.exe -sL -H "Cache-Control: no-cache" --ssl-no-revoke --max-time 15 "$b/visualizers.js?t=$ts" -o $fJ
                 curl.exe -sL -H "Cache-Control: no-cache" --ssl-no-revoke --max-time 10 "$b/version.txt?t=$ts" -o $fV
                 $newHtml = if (Test-Path $fH) { [System.IO.File]::ReadAllText($fH, $u8) } else { "" }
                 $newPs   = if (Test-Path $fP) { [System.IO.File]::ReadAllText($fP, $u8b) } else { "" }
                 $newVer  = if (Test-Path $fV) { ([System.IO.File]::ReadAllText($fV, $u8)).Trim() } else { "" }
                 if ($newHtml.Length -gt 5000 -and $newPs.Length -gt 2000) {
                     [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "index.html"), $newHtml, $u8)
-                    [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "KronosDesktopWidget.ps1"), $newPs, $u8b)
+                    [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "KronosDesktopWidget.ps1"), $newPs, $u8b); if (Test-Path $fJ) { $newJs = [System.IO.File]::ReadAllText($fJ, $u8); if ($newJs.Length -gt 1000) { [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "visualizers.js"), $newJs, $u8) } }
                     [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot "version.txt"), $newVer, $u8)
                     try { $script:kronosMutex.ReleaseMutex(); $script:kronosMutex.Dispose() } catch {}
                     Start-Process "powershell.exe" "-NoProfile -Sta -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot 'KronosDesktopWidget.ps1')`""
@@ -442,6 +442,7 @@ $win.Add_Closed({
 })
 
 $win.ShowDialog() | Out-Null
+
 
 
 
