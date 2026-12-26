@@ -149,7 +149,7 @@
   <div class="col"><div class="col-head"><span>Visualizer Thickness</span><span id="vAudioThick">100%</span></div><input type="range" id="rAudioThick" min="30" max="300" step="10" value="100"></div>
   <div class="col"><div class="col-head"><span>Visualizer Arc Sweep</span><span id="vVizArcDeg">360&deg;</span></div><input type="range" id="rVizArcDeg" min="40" max="360" step="2" value="360"></div>
   <div class="col"><div class="col-head"><span>Visualizer Rotation</span><span id="vVizRot">135&deg;</span></div><input type="range" id="rVizRot" min="0" max="360" step="5" value="135"></div>
-  <div class="col"><div class="col-head"><span>Visualizer Neon Glow</span><span id="vAudioGlow">65%</span></div><input type="range" id="rAudioGlow" min="0" max="100" step="5" value="65"></div>
+  <div class="col"><div class="col-head"><span>Visualizer Neon Glow</span><span id="vAudioGlow">65%</span></div><input type="range" id="rAudioGlow" min="0" max="100" step="5" value="65"></div><label class="row"><span>Beat-Reactive Hub &amp; Ring Pulse</span><input type="checkbox" id="cBeatPulse"></label><div class="col"><div class="col-head"><span>Beat Pulse Intensity</span><span id="vBeatPulse">50%</span></div><input type="range" id="rBeatPulse" min="10" max="150" step="10" value="50"></div>
   <div class="row"><span>Peak Limit Curve</span><select id="sVizCurve"><option value="linear">Linear (Direct)</option><option value="punch">Punchy (Explosive Drops)</option><option value="soft">Soft Limiter (Smooth Cap)</option></select></div>
   <div class="col"><div class="col-head"><span>Bass Gain (Low)</span><span id="vVizBass">100%</span></div><input type="range" id="rVizBass" min="20" max="250" step="10" value="100"></div>
   <div class="col"><div class="col-head"><span>Bass Max Reach Limit</span><span id="vVizBassCap">135%</span></div><input type="range" id="rVizBassCap" min="20" max="150" step="5" value="135"></div>
@@ -1443,7 +1443,7 @@ if (cfg.audioViz !== false && _hasAudio) {
     const arcEnd = cfg.rotDial ? cStart : capA;
 
     drawTrack(kx, ky, cr, cStart, cSweep, (((cfg.colHero || "").toLowerCase() === "#10b981") ? "#fde047" : r.col), cfg.dial, r.max, dialRot, false);
-    ctx.save(); ctx.strokeStyle = r.col; ctx.lineWidth = cfg.arcW; ctx.lineCap = "round"; ctx.shadowColor = r.col; ctx.shadowBlur = cfg.glow;
+    const _bassKick = (cfg.beatPulse && window._bands) ? Math.min(1, (window._bands[0] || 0) * (cfg.beatPulseAmt ?? 0.5)) : 0; ctx.save(); ctx.strokeStyle = r.col; ctx.lineWidth = cfg.arcW * (1 + _bassKick * 0.45); ctx.lineCap = "round"; ctx.shadowColor = r.col; ctx.shadowBlur = cfg.glow + _bassKick * 16;
     ctx.beginPath(); ctx.arc(kx, ky, cr, arcStart, arcEnd, cfg.ccw); ctx.stroke(); ctx.restore();
     const _pillCol = r.col;
     const cxPos = kx + Math.cos(capA) * cr, cyPos = ky + Math.sin(capA) * cr;
@@ -1496,7 +1496,7 @@ if (cfg.audioViz !== false && _hasAudio) {
         ? `${String(dispHr).padStart(2,"0")}:${String(min).padStart(2,"0")}`
         : (cfg.triple ? String(now.getDate()).padStart(2, "0") : String(dispHr).padStart(2, "0"));
       ctx.font = `800 ${Math.round((widgetMode === "clock" ? 44 : 32) * cfg.hero)}px ${cfg.font}, sans-serif`;
-      ctx.fillStyle = cfg.colHero; ctx.shadowColor = cfg.colHero; ctx.shadowBlur = cfg.glow;
+      const _hubKick = (cfg.beatPulse && window._bands) ? Math.min(1, (window._bands[0] || 0) * (cfg.beatPulseAmt ?? 0.5)) : 0; ctx.fillStyle = cfg.colHero; ctx.shadowColor = cfg.colHero; ctx.shadowBlur = cfg.glow + _hubKick * 22;
       ctx.fillText(heroVal, dx, dy - 14 * cfg.dateSz);
       ctx.shadowBlur = 0;
     }
@@ -1602,6 +1602,15 @@ if (cfg.liteMode === undefined) { cfg.liteMode = (navigator.deviceMemory && navi
 const _cLite = document.getElementById("cLiteMode");
 if (_cLite) { _cLite.checked = !!cfg.liteMode; _cLite.addEventListener("change", () => { cfg.liteMode = _cLite.checked; saveCfg(); }); }
 syncUI(); requestAnimationFrame(render);
+(function initBeatPulseControls(){
+  const cb = document.getElementById("cBeatPulse"), sl = document.getElementById("rBeatPulse"), vb = document.getElementById("vBeatPulse");
+  if (cb) { cb.checked = !!cfg.beatPulse; cb.onchange = () => { cfg.beatPulse = cb.checked; saveCfg(); }; }
+  if (sl && vb) {
+    const cur = Math.round((cfg.beatPulseAmt ?? 0.5) * 100);
+    sl.value = cur; vb.textContent = cur + "%";
+    sl.oninput = () => { cfg.beatPulseAmt = parseInt(sl.value, 10) / 100; vb.textContent = sl.value + "%"; saveCfg(); };
+  }
+})();
 (function initQuickProfileSlots(){
   let activeSlot = 0;
   const loadSlots = () => { try { return JSON.parse(localStorage.getItem("kronos_slots_v1") || "[]"); } catch { return []; } };
@@ -2235,7 +2244,7 @@ canvas.addEventListener("click", () => {
     { cat: "layout", title: "Shared Ring & Capsule Scale", ids: ["rArcW", "rCapSz", "rFontSz", "cCapRot", "rClkOp", "rSenOp"] },
 
     { cat: "media", title: "Media Controls Pill", ids: ["cMediaPill", "cMediaTicker", "rMediaSz", "rMediaOp"] },
-    { cat: "media", title: "Visualizer Ring FX", ids: ["cAudioViz", "vizPresetBar", "sAudioStyle", "sAudioCol", "vizManualColors", "rAudioSens", "rAudioGlow", "sVizCurve", "rVizBass", "rVizBassCap", "rVizMid", "rVizMidCap", "rVizTreb", "rVizTrebCap", "rVizSmooth", "rVizSpin", "sVizSym", "sVizArc"] },
+    { cat: "media", title: "Visualizer Ring FX", ids: ["cAudioViz", "vizPresetBar", "sAudioStyle", "sAudioCol", "vizManualColors", "rAudioSens", "rAudioGlow", "cBeatPulse", "rBeatPulse", "sVizCurve", "rVizBass", "rVizBassCap", "rVizMid", "rVizMidCap", "rVizTreb", "rVizTrebCap", "rVizSmooth", "rVizSpin", "sVizSym", "sVizArc"] },
 
     { cat: "sys", title: "Sensor Rings (Telemetry Data & Colors)", ids: ["cSenNums", "sCpu", "colCpu", "sRam", "colRam", "sBat", "colBat", "sTemp", "colTemp", "sNet", "colNet", "sDisk", "colDisk"] },
     { cat: "sys", title: "Window & Startup", ids: ["sMonitor", "cPinDesk", "cStartup", "cLock", "cLiteMode", "rOpacity"] },
@@ -2569,6 +2578,7 @@ canvas.addEventListener("click", () => {
 })();
 </script>
 </body></html>
+
 
 
 
