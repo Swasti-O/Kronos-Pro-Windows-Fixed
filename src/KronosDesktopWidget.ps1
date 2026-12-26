@@ -395,7 +395,7 @@ $wv.add_CoreWebView2InitializationCompleted({
             $ex = [KronosWin32]::GetWindowLong($hwnd, -20)
             if ($cmd.locked) { [KronosWin32]::SetWindowLong($hwnd, -20, ($ex -bor 0x20)) | Out-Null }
             else { [KronosWin32]::SetWindowLong($hwnd, -20, ($ex -band (-bnot 0x20))) | Out-Null }
-        } elseif ($cmd.type -eq "setOpacity") { $win.Opacity = [double]$cmd.value }
+        } elseif ($cmd.type -eq "setOpacity") { $win.Opacity = [double]$cmd.value } elseif ($cmd.type -eq "openTool") { if ($cmd.tool -eq "taskmgr") { Start-Process "taskmgr.exe" } }
         elseif ($cmd.type -eq "setStartup") {
             if ($cmd.enabled) {
                 $ws = New-Object -ComObject WScript.Shell; $sc = $ws.CreateShortcut($lnkPath)
@@ -442,6 +442,7 @@ $win.Add_Closed({
 })
 
 $win.ShowDialog() | Out-Null
+
 
 
 

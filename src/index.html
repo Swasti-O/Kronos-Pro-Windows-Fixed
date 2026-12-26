@@ -224,7 +224,7 @@
     <div class="col"><div class="col-head"><span>Neon Glow</span><span id="vGlow">10px</span></div><input type="range" id="rGlow" min="0" max="24" step="1" value="10"></div>
   <div class="col"><div class="col-head"><span>Capsule Size</span><span id="vCapSz">1.00x</span></div><input type="range" id="rCapSz" min="0.70" max="1.50" step="0.05" value="1.00"></div>
     <div class="col"><div class="col-head"><span>Time Capsule Size</span><span id="vClkCapSz">1.00x</span></div><input type="range" id="rClkCapSz" min="0.40" max="2.50" step="0.05" value="1.00"></div>
-  <label class="row"><span>Tangent-Rotated Capsules</span><input type="checkbox" id="cCapRot" checked></label>
+  <label class="row"><span>Tangent-Rotated Capsules</span><input type="checkbox" id="cCapRot" checked></label><div class="col"><div class="col-head"><span>Clock Rings Opacity</span><span id="vClkOp">100%</span></div><input type="range" id="rClkOp" min="0.15" max="1.00" step="0.05" value="1.00"></div><div class="col"><div class="col-head"><span>Sensor Rings Opacity</span><span id="vSenOp">100%</span></div><input type="range" id="rSenOp" min="0.15" max="1.00" step="0.05" value="1.00"></div>
   <div class="sec-title">Dial &amp; Bezel Style</div>
   <label class="row"><span>Triple-Ring Mode</span><input type="checkbox" id="cTriple" checked></label>
   <label class="row"><span>24-Hour Format</span><input type="checkbox" id="c24h"></label>
@@ -1319,7 +1319,7 @@ let _lastRenderTs = 0; function render(ts) { if (window._kronosPaused) { setTime
 
   senHits = [];
   let sr = w * cfg.senDia;
-  if (cfg.showSenRings !== false) sensors.forEach(s => {
+  if (cfg.showSenRings !== false) { ctx.save(); ctx.globalAlpha = (cfg.senOp ?? 1.0); sensors.forEach(s => {
     drawTrack(sx, sy, sr, sStart, sSweep, s.col, cfg.dial, 10, 0, !cfg.senNums);
     const endA = sStart + sSweep * Math.max(0.03, s.val);
     ctx.save(); ctx.strokeStyle = s.col; ctx.lineWidth = Math.max(2, cfg.arcW * 0.8); ctx.lineCap = "round"; ctx.shadowColor = s.col; ctx.shadowBlur = cfg.glow * 0.8;
@@ -1328,7 +1328,7 @@ let _lastRenderTs = 0; function render(ts) { if (window._kronosPaused) { setTime
     if (cfg.pills) drawCapsule(px, py, s.sym + " " + Math.round(s.val * 100) + "%", s.col, cfg.bezel, false, endA);
     senHits.push({ sx, sy, r: sr, px, py, sStart, sSweep, col: s.col, sym: s.sym, name: s.name, detail: s.detail });
     sr -= cfg.senSp;
-  });
+  }); ctx.restore(); }
 
   const tipEl = document.getElementById("senTip");
   let hoveredSen = null;
@@ -1347,11 +1347,11 @@ let _lastRenderTs = 0; function render(ts) { if (window._kronosPaused) { setTime
   if (hoveredSen) {
     tipEl.style.display = "block";
     tipEl.style.borderColor = hoveredSen.col;
-    tipEl.innerHTML = `<span style="color:${hoveredSen.col}">${hoveredSen.sym} ${hoveredSen.name}</span> &bull; ${hoveredSen.detail}`;
+    window._hoveredSensor = hoveredSen; tipEl.innerHTML = `<span style="color:${hoveredSen.col}">${hoveredSen.sym} ${hoveredSen.name}</span> &bull; ${hoveredSen.detail} <span style="opacity:.65;font-size:9.5px;">(Click: Task Mgr)</span>`;
     tipEl.style.left = Math.min(window.innerWidth - 165, mousePos.x + 14) + "px";
     tipEl.style.top = Math.max(10, mousePos.y - 28) + "px";
   } else {
-    tipEl.style.display = "none";
+    window._hoveredSensor = null; tipEl.style.display = "none";
   }
 
   capHits = [];
@@ -1418,7 +1418,7 @@ if (cfg.audioViz !== false && _hasAudio) {
   clkRings.push({ kind: "min", frac: minFrac, col: cfg.colMin, txt: String(min).padStart(2, "0"), max: 60 });
   clkRings.push({ kind: "sec", frac: secFrac, col: cfg.colSec, txt: String(Math.floor(sec)).padStart(2, "0"), max: 60 });
 
-  if (cfg.showClkRings !== false) clkRings.forEach(r => {
+  if (cfg.showClkRings !== false) { ctx.save(); ctx.globalAlpha = (cfg.clkOp ?? 1.0); clkRings.forEach(r => {
     const f = Math.max(0.01, r.frac);
     const dialRot = cfg.rotDial ? -(cSweep * f) : 0;
     const capA = cfg.rotDial ? cStart : (cStart + cSweep * f);
@@ -1433,7 +1433,7 @@ if (cfg.audioViz !== false && _hasAudio) {
     drawCapsule(cxPos, cyPos, r.txt, _pillCol, cfg.bezel, true, capA);
     capHits.push({ kind: r.kind, x: cxPos, y: cyPos });
     cr -= cfg.clkSp;
-  });
+  }); ctx.restore(); }
 
   const dx = cx + cfg.dateOff.x, dy = cy + cfg.dateOff.y; if (cfg.showHub !== false) {
   const months = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
@@ -1585,6 +1585,19 @@ if (cfg.liteMode === undefined) { cfg.liteMode = (navigator.deviceMemory && navi
 const _cLite = document.getElementById("cLiteMode");
 if (_cLite) { _cLite.checked = !!cfg.liteMode; _cLite.addEventListener("change", () => { cfg.liteMode = _cLite.checked; saveCfg(); }); }
 syncUI(); requestAnimationFrame(render);
+canvas.addEventListener("click", () => {
+  if (!dragMode && !isLocked && window._hoveredSensor) {
+    postHost({ type: "openTool", tool: "taskmgr" });
+  }
+});
+["rClkOp","rSenOp"].forEach((id, i) => {
+  const k = i === 0 ? "clkOp" : "senOp", vid = i === 0 ? "vClkOp" : "vSenOp";
+  const el = document.getElementById(id), vb = document.getElementById(vid);
+  if (el && vb) {
+    const cur = cfg[k] ?? 1.0; el.value = cur; vb.textContent = Math.round(cur * 100) + "%";
+    el.addEventListener("input", () => { cfg[k] = parseFloat(el.value); vb.textContent = Math.round(cfg[k] * 100) + "%"; saveCfg(); });
+  }
+});
   (function(){
     const cV=document.getElementById("cAudioViz"), sS=document.getElementById("sAudioStyle"), sC=document.getElementById("sAudioCol"), rS=document.getElementById("rAudioSens"), rG=document.getElementById("rAudioGap");
     if(cV){ cV.checked=(cfg.audioViz!==false); cV.onchange=e=>{ cfg.audioViz=e.target.checked; const v2=document.getElementById("cVisAudio"); if(v2) v2.checked=cfg.audioViz; saveCfg(); postHost({ type: "setElementPoll", viz: cfg.audioViz !== false, sen: cfg.showSenRings !== false }); }; }
@@ -2160,7 +2173,7 @@ syncUI(); requestAnimationFrame(render);
     { cat: "layout", title: "Element Visibility (Show / Hide)", ids: ["cShowClkRings", "cShowSenRings", "cShowHub", "cVisAudio", "cVisMedia", "cShowAmbFx"] }, { cat: "layout", title: "Clock Rings Geometry", ids: ["cDrag", "rClkDia", "rClkSp", "rClkArc", "rRot", "rHero", "rDate"] },
     { cat: "layout", title: "Sensor Rings Geometry", ids: ["rSenDia", "rSenSp", "rSenArc", "rSenRot", "cSenCcw"] },
     { cat: "layout", title: "Visualizer Ring Geometry", ids: ["rAudioGap", "rAudioSize", "rAudioThick", "rVizArcDeg", "rVizRot"] },
-    { cat: "layout", title: "Shared Ring & Capsule Scale", ids: ["rArcW", "rCapSz", "rFontSz", "cCapRot"] },
+    { cat: "layout", title: "Shared Ring & Capsule Scale", ids: ["rArcW", "rCapSz", "rFontSz", "cCapRot", "rClkOp", "rSenOp"] },
 
     { cat: "media", title: "Media Controls Pill", ids: ["cMediaPill", "cMediaTicker", "rMediaSz", "rMediaOp"] },
     { cat: "media", title: "Visualizer Ring FX", ids: ["cAudioViz", "vizPresetBar", "sAudioStyle", "sAudioCol", "vizManualColors", "rAudioSens", "rAudioGlow", "sVizCurve", "rVizBass", "rVizBassCap", "rVizMid", "rVizMidCap", "rVizTreb", "rVizTrebCap", "rVizSmooth", "rVizSpin", "sVizSym", "sVizArc"] },
@@ -2497,6 +2510,7 @@ syncUI(); requestAnimationFrame(render);
 })();
 </script>
 </body></html>
+
 
 
 
