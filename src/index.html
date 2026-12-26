@@ -285,6 +285,23 @@
     <button type="button" class="pill clp" data-lp="samurai" style="padding:6px;font-size:10.5px;text-align:center;">&#9876; Samurai Split-Arc</button>
     <button type="button" class="pill clp" data-lp="minimal" style="padding:6px;font-size:10.5px;text-align:center;">&#9898; Minimal Halo</button>
   </div>
+  <div id="slotBarWrap" style="display:flex;flex-direction:column;gap:5px;margin-bottom:6px;padding:6px 7px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);">
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:#94a3b8;">
+      <span>Quick Profile Slots</span>
+      <span id="vSlotStatus" style="color:#38bdf8;font-weight:700;">Slot 1</span>
+    </div>
+    <div id="slotBtns" style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;">
+      <button type="button" class="pill qslot" data-slot="0" style="padding:4px 0;font-size:10.5px;text-align:center;">1</button>
+      <button type="button" class="pill qslot" data-slot="1" style="padding:4px 0;font-size:10.5px;text-align:center;">2</button>
+      <button type="button" class="pill qslot" data-slot="2" style="padding:4px 0;font-size:10.5px;text-align:center;">3</button>
+      <button type="button" class="pill qslot" data-slot="3" style="padding:4px 0;font-size:10.5px;text-align:center;">4</button>
+      <button type="button" class="pill qslot" data-slot="4" style="padding:4px 0;font-size:10.5px;text-align:center;">5</button>
+    </div>
+    <div style="display:flex;gap:5px;">
+      <button type="button" class="pill" id="btnSlotSave" style="flex:1;padding:4px 6px;font-size:10.5px;text-align:center;">&#128190; Save to Slot</button>
+      <button type="button" class="pill" id="btnSlotLoad" style="flex:1;padding:4px 6px;font-size:10.5px;text-align:center;">&#128194; Load Slot</button>
+    </div>
+  </div>
   <div class="row" style="gap:6px;">
     <button class="pill" id="btnExport" style="flex:1; text-align:center;">&#11015; Export JSON</button>
     <button class="pill" id="btnImport" style="flex:1; text-align:center;">&#11014; Import JSON</button>
@@ -1585,6 +1602,48 @@ if (cfg.liteMode === undefined) { cfg.liteMode = (navigator.deviceMemory && navi
 const _cLite = document.getElementById("cLiteMode");
 if (_cLite) { _cLite.checked = !!cfg.liteMode; _cLite.addEventListener("change", () => { cfg.liteMode = _cLite.checked; saveCfg(); }); }
 syncUI(); requestAnimationFrame(render);
+(function initQuickProfileSlots(){
+  let activeSlot = 0;
+  const loadSlots = () => { try { return JSON.parse(localStorage.getItem("kronos_slots_v1") || "[]"); } catch { return []; } };
+  const saveSlots = (arr) => { try { localStorage.setItem("kronos_slots_v1", JSON.stringify(arr)); } catch {} };
+  const refreshSlotUI = () => {
+    const slots = loadSlots();
+    const st = document.getElementById("vSlotStatus");
+    if (st) st.textContent = slots[activeSlot] ? `Slot ${activeSlot + 1} (Saved)` : `Slot ${activeSlot + 1} (Empty)`;
+    document.querySelectorAll("#slotBtns .qslot").forEach(b => {
+      const idx = parseInt(b.dataset.slot, 10);
+      const isSel = idx === activeSlot, hasData = !!slots[idx];
+      b.style.borderColor = isSel ? "#38bdf8" : (hasData ? "rgba(52,211,153,0.45)" : "");
+      b.style.color = isSel ? "#38bdf8" : (hasData ? "#6ee7b7" : "");
+      b.style.background = isSel ? "rgba(56,189,248,0.18)" : "";
+    });
+  };
+  document.querySelectorAll("#slotBtns .qslot").forEach(b => {
+    b.addEventListener("click", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      activeSlot = parseInt(b.dataset.slot, 10) || 0;
+      refreshSlotUI();
+    });
+  });
+  document.getElementById("btnSlotSave")?.addEventListener("click", (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const slots = loadSlots();
+    slots[activeSlot] = JSON.parse(JSON.stringify(cfg));
+    saveSlots(slots);
+    refreshSlotUI();
+    window._flashProfileBtn && window._flashProfileBtn("btnSlotSave", `Saved #${activeSlot + 1}!`);
+  });
+  document.getElementById("btnSlotLoad")?.addEventListener("click", (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const slots = loadSlots();
+    if (!slots[activeSlot]) { window._flashProfileBtn && window._flashProfileBtn("btnSlotLoad", "Empty Slot"); return; }
+    Object.assign(cfg, defaults, JSON.parse(JSON.stringify(slots[activeSlot])));
+    _trackCache.clear(); saveCfg(); syncUI();
+    if (typeof cfg.opacity === "number") postHost({ type: "setOpacity", value: cfg.opacity });
+    window._flashProfileBtn && window._flashProfileBtn("btnSlotLoad", `Loaded #${activeSlot + 1}!`);
+  });
+  refreshSlotUI();
+})();
 canvas.addEventListener("click", () => {
   if (!dragMode && !isLocked && window._hoveredSensor) {
     postHost({ type: "openTool", tool: "taskmgr" });
@@ -2180,7 +2239,7 @@ canvas.addEventListener("click", () => {
 
     { cat: "sys", title: "Sensor Rings (Telemetry Data & Colors)", ids: ["cSenNums", "sCpu", "colCpu", "sRam", "colRam", "sBat", "colBat", "sTemp", "colTemp", "sNet", "colNet", "sDisk", "colDisk"] },
     { cat: "sys", title: "Window & Startup", ids: ["sMonitor", "cPinDesk", "cStartup", "cLock", "cLiteMode", "rOpacity"] },
-    { cat: "sys", title: "Profile Backup & Sharing", ids: ["btnExport", "btnImport", "btnCopyCode", "btnPasteCode", "tShareCode", "btnReset"] }
+    { cat: "sys", title: "Profile Backup & Sharing", ids: ["slotBarWrap", "btnExport", "btnImport", "btnCopyCode", "btnPasteCode", "tShareCode", "btnReset"] }
   ];
 
   // Unwrap any legacy wrappers first so rows can move cleanly
@@ -2510,6 +2569,7 @@ canvas.addEventListener("click", () => {
 })();
 </script>
 </body></html>
+
 
 
 
